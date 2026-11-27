@@ -31,12 +31,6 @@ The usual workaround is depth. Stack enough layers and information from a three-
 
 ## The idea
 
-<figure>
-<img src="/assets/fig/mace-messages.png" alt="Many-body message construction from a product basis" width="2967" height="1707">
-<figcaption><b>Many-body messages.</b> Instead of summing over neighbours one at a time, MACE forms products of the neighbour basis, so a single message can depend on several neighbours jointly — the construction borrowed from the atomic cluster expansion.
-<br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields</a>, NeurIPS 2022 &#183; paper figure, Figure 1</span></figcaption>
-</figure>
-
 MACE builds the message from a **product basis** in the style of the atomic cluster expansion (ACE). Each neighbour is first written out in a fixed set of basis functions, and multiplying $\nu$ of those together gives messages that are genuinely $(\nu+1)$-body — a four-body message sees three neighbours at once, and sees them jointly.
 
 Everything stays **equivariant**: rotate the molecule and the internal features rotate with it rather than being scrambled or discarded. For a scalar like energy you could get away with invariance, but forces are vectors, and equivariant features carry directional information that invariant ones throw away.

@@ -31,12 +31,6 @@ MACE는 message passing 기반 interatomic potential이고, 논문의 논지는 
 
 ## 아이디어
 
-<figure>
-<img src="/assets/fig/mace-messages.png" alt="Many-body message construction from a product basis" width="2967" height="1707">
-<figcaption><b>원자 여러 개를 한 번에 보는 메시지.</b> 이웃을 하나씩 더하는 대신 이웃 기저의 곱을 만든다. 그래서 메시지 하나가 여러 이웃에 함께 의존할 수 있다. atomic cluster expansion에서 빌려 온 구성이다.
-<br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields</a>, NeurIPS 2022 &#183; 논문 그림, Figure 1</span></figcaption>
-</figure>
-
 MACE는 메시지를 atomic cluster expansion (ACE) 방식의 **곱 기저** (product basis)로 만든다. 먼저 이웃 하나하나를 정해진 기저 함수들로 펼쳐 쓰고, 그중 $\nu$개를 곱하면 메시지 하나가 원자 $\nu+1$개를 한꺼번에 보게 된다. 원자 넷을 보는 메시지는 이웃 셋을 따로따로가 아니라 한꺼번에 본다.
 
 전부 **등변** (equivariant)으로 유지된다. 분자를 회전시키면 내부 특징이 같이 회전한다. 뒤섞이거나 버려지지 않는다. 에너지 같은 scalar뿐이라면 불변 (invariant)으로도 되겠지만 힘은 벡터이고, 등변 특징은 불변 특징이 버리는 방향 정보를 실어 나른다.
