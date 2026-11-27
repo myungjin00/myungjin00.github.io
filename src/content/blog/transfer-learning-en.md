@@ -98,7 +98,7 @@ The vocabulary gets used loosely. Sorted out:
 
 So they nest: transfer learning ⊃ pre-training and fine-tuning ⊃ self-supervised pre-training.
 
-> **The general view.** Medical imaging is the clearest analogy. A labelled chest X-ray set runs to tens of thousands of images, not the millions a model is usually trained on, but a model pre-trained on 1.2M ImageNet photographs already knows edges, textures and shapes, so it only has to learn whether a given shadow is a lesion. That is exactly why we pre-train on unlabelled molecules.
+> **The general view.** Medical imaging is the clearest analogy. Even the largest labelled chest X-ray sets hold a few hundred thousand images, and most clinical sets far fewer — not the millions a model is usually trained on, but a model pre-trained on 1.2M ImageNet photographs already knows edges, textures and shapes, so it only has to learn whether a given shadow is a lesion. That is exactly why we pre-train on unlabelled molecules.
 
 ## Summary
 

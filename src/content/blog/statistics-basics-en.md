@@ -61,7 +61,7 @@ A thousand significant genes, by construction, from pure noise. And the chance o
 | Use it when | a single false positive is costly — one confirmatory test, one clinical endpoint, a target you will spend a year on | you are screening thousands of candidates and a few bad ones in the list are tolerable |
 | Where you meet it | GWAS (genome-wide association study) 5 × 10⁻⁸ (Bonferroni over a million variants) | every `padj` column DESeq2, edgeR or limma hands you |
 
-Genomics runs on BH because FWER control at genome scale leaves nothing: the simulation below shows Bonferroni rejecting everything, which is correct when there is nothing to find and useless when there is.
+Genomics runs on BH because FWER control at genome scale leaves nothing: the simulation below shows Bonferroni rejecting nothing, which is correct when there is nothing to find and useless when there is.
 
 <mark class="blue">"FDR < 0.05" promises that of the genes you call significant, about 5% are expected to be wrong. It does **not** mean each gene has a 5% chance of being wrong.</mark> The guarantee is a property of the list, not of any row in it. A gene at `padj` = 0.049 sitting at the bottom of the list is much likelier to be a false positive than the one at 10⁻³⁰ at the top, and both are inside the same 5%.
 

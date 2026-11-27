@@ -64,7 +64,7 @@ The whole field rests on the assumption that similar structures have similar act
 
 ### 3. Imbalance and the choice of metric
 
-Toxicity labels are usually sparse in positives, and **ROC-AUC (area under the receiver operating characteristic curve) flatters that situation** because abundant negatives push it up. When the positives are what you care about, **PR-AUC (area under the precision–recall curve, also AUPR)** reflects usefulness far better. A paper reporting only ROC-AUC is worth a second look.
+Toxicity labels are usually sparse in positives, and **ROC-AUC (area under the receiver operating characteristic curve) flatters that situation** because it is computed within each class and barely registers how rare the positives are. When the positives are what you care about, **PR-AUC (area under the precision–recall curve, also AUPR)** reflects usefulness far better. A paper reporting only ROC-AUC is worth a second look.
 
 ### 4. Variance
 

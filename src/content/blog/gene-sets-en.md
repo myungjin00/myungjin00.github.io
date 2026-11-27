@@ -24,7 +24,7 @@ The four databases are not interchangeable, and knowing what each one *is* expla
 | **Reactome** | manually curated reactions, hierarchically organised, free | the deep hierarchy cuts both ways — one finding surfaces as a chain of nested pathways, and the human coverage is narrower than GO |
 | **MSigDB** (Molecular Signatures Database) | a collection of collections: H (hallmark), C2 (curated incl. KEGG/Reactome), C5 (GO), C7 (immune) | the collections overlap each other — C2 already contains KEGG and Reactome — and the sets are human gene symbols, so other species need ortholog mapping |
 
-<mark>If you want one place to start, it is the 50 **hallmark** sets.</mark> They were built specifically to fix GO's redundancy problem — coherent, non-overlapping, and small enough that a significant result is readable.
+<mark>If you want one place to start, it is the 50 **hallmark** sets.</mark> They were distilled from overlapping sets across MSigDB to cut redundancy — coherent, far less overlapping than GO, and small enough that a significant result is readable.
 
 GO's hierarchy is the thing that trips people. Annotating a gene to "T cell activation" automatically annotates it to "lymphocyte activation", "immune response", "response to stimulus". So forty significant GO terms are often **one finding reported forty times**.
 

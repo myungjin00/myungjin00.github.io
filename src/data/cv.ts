@@ -48,7 +48,7 @@ export type NewsItem = { date: string; text: string; link?: { label: string; hre
 export const news: NewsItem[] = [
   {
     date: 'Nov 2026',
-    text: '💬 Presenting SJoINT as a poster at BIOINFO/GIW ISCB-Asia 2026, Korea.',
+    text: '💬 Presented SJoINT as a poster at BIOINFO/GIW ISCB-Asia 2026, Korea.',
     link: { label: 'BIOINFO/GIW ISCB-Asia 2026', href: 'https://giw2026.ksbi.or.kr/' },
   },
   {
@@ -128,7 +128,7 @@ export const projectGroups: ProjectGroup[] = [
         title: 'Lipid abundance and lysophospholipid signaling regulate the senescence-associated secretory phenotype',
         authors: 'Lee G., Byeon S.K., Olaleye O.E., Han Y., Lee M., Vizioli M.G., Ogrodnik M., Pirius N., Sales Gomez L., Victorelli S., Khosla S., Pandey A., Passos J., Lim S., Jurk D.*',
         org: 'Collaboration with Mayo Clinic',
-        status: 'In preparation',
+        status: 'Under review',
         desc: 'How lipid abundance and lysophospholipid signalling relate to the senescence-associated secretory phenotype, across public, in vitro and in vivo senescence models.\n**My role:** the transcriptomic analysis across public, _in vitro_ and _in vivo_ senescence data.',
         tags: ['Senescence', 'SASP', 'Lipidomics', 'Aging'],
       },

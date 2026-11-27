@@ -41,7 +41,7 @@ This is the first real decision, because the class decides what comes out.
 | `AutoModelForSequenceClassification` | logits over your labels | you are fine-tuning for a task |
 | `AutoModelForCausalLM` | next-token logits | the model is a generator |
 
-`AutoModelForSequenceClassification` attaches a **freshly initialised head**, and transformers says so, naming `classifier.dense` and `classifier.out_proj`. That message is routine for a head you are about to train.
+`AutoModelForSequenceClassification` attaches a **freshly initialised head**, and transformers says so, naming the new weights: `classifier.weight` and `classifier.bias` for a BERT checkpoint, `classifier.dense` and `classifier.out_proj` for RoBERTa. That message is routine for a head you are about to train.
 
 A near-identical warning appears when you load a RoBERTa checkpoint with plain `AutoModel`, and there it means something else:
 
@@ -166,7 +166,7 @@ Four sentences: two paraphrases of the same pharmacology (`para1`, `para2`), one
 
 PubMedBERT scores 0.988 on the paraphrase, which looks excellent until you read the next column: it also scores 0.957 on a sentence about zebra finches. <mark>The whole space is squeezed into a narrow band, so a high cosine means nothing.</mark> It is a strong encoder for fine-tuning and a bad similarity metric straight out of the box.
 
-Every model here that separates the pair from the bird by more than 0.1 had further training with a sentence-level objective — retrieval pairs for MedCPT, question–passage pairs for the MS MARCO variant, synonym pairs from a biomedical vocabulary for SapBERT. If you need cosine similarity, pick one of those; if you are going to fine-tune anyway, the raw encoder is the right starting point. This is the same distinction as [linear probing versus full fine-tuning](../transfer-learning-en/).
+Each of the three biomedical checkpoints that separates the pair from the bird by more than 0.1 had further training with a sentence-level objective — retrieval pairs for MedCPT, question–passage pairs for the MS MARCO variant, synonym pairs from a biomedical vocabulary for SapBERT. If you need cosine similarity, pick one of those; if you are going to fine-tune anyway, the raw encoder is the right starting point. This is the same distinction as [linear probing versus full fine-tuning](../transfer-learning-en/).
 
 ## Housekeeping that changes the numbers
 

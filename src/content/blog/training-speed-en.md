@@ -34,7 +34,7 @@ nvidia-smi --query-gpu=index,utilization.gpu,memory.used,memory.total --format=c
 | utilisation steady above 90%, epochs still slow | the GPU is genuinely busy; the model or the batch is simply big |
 | memory near total, utilisation low | too large a batch thrashing, or something is holding tensors it should have freed |
 
-Low utilisation means the CPU (central processing unit) side — reading files, decoding, featurising, collating — cannot keep up, and **no amount of mixed precision fixes that**. High utilisation means you are already compute-bound, and the only things left are a cheaper model, a bigger batch, or more cards.
+Low utilisation means the CPU (central processing unit) side — reading files, decoding, featurising, collating — cannot keep up, and **no amount of mixed precision fixes that**. High utilisation means you are already compute-bound, and the levers left are mixed precision, a cheaper model, a bigger batch, or more cards.
 
 <figure>
 <img src="/assets/fig/gpu-timeline.svg" alt="Timelines of GPU-busy and GPU-waiting time for an input-bound run and a compute-bound run" loading="lazy" />
@@ -153,7 +153,7 @@ The first move is **[gradient accumulation](../training-basics-en/)** — severa
 
 ## torch.compile
 
-`model = torch.compile(model)` traces the model, fuses operations and generates kernels. On a dense, static model it is often a real speedup for a one-line change, so it is **worth one measured attempt**. The costs are a slow first step — tens of seconds to minutes of compilation — and recompilation whenever an input shape changes. Molecular graphs have shapes that change on every batch (different numbers of atoms, bonds and fragments per molecule), so a compiled graph neural network can **spend its life recompiling** and come out slower than the uncompiled (eager) version. Try it on fixed-shape models, measure the second epoch rather than the first, and do not bother if your batches are ragged and your model is small.
+`model = torch.compile(model)` traces the model, fuses operations and generates kernels. On a dense, static model it is often a real speedup for a one-line change, so it is **worth one measured attempt**. The costs are a slow first step — tens of seconds to minutes of compilation — and a recompile when an input shape first changes, after which PyTorch treats that dimension as dynamic and generates less specialised kernels. Molecular graphs change shape on every batch (different numbers of atoms, bonds and fragments per molecule), and message passing is full of data-dependent indexing, so a compiled graph neural network often comes out **no faster, or slower, than the uncompiled (eager) version**. Try it on fixed-shape models, measure the second epoch rather than the first, and do not bother if your batches are ragged and your model is small.
 
 ## Things that are usually not the problem
 

@@ -225,7 +225,7 @@ export const GROUPS: Group[] = [
         parts: ['pp.*  (preprocess)', 'tl.*  (tools)', 'pl.*  (plots)', 'tl.leiden', 'tl.rank_genes_groups'],
       },
       {
-        name: 'AnnData', docs: 'https://anndata.readthedocs.io/',
+        name: 'AnnData', docs: 'https://anndata.scverse.org/',
         en: 'The container: cells × genes, with per-cell and per-gene metadata and embeddings attached.',
         ko: '데이터 컨테이너. 세포 × 유전자에 세포별·유전자별 metadata와 embedding이 붙는다.',
         parts: ['.X', '.obs / .var', '.obsm / .varm', '.layers', '.uns', 'read_h5ad'],

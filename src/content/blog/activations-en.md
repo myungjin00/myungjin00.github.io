@@ -93,7 +93,7 @@ for name, act in [("sigmoid", torch.nn.Sigmoid), ("tanh", torch.nn.Tanh), ("relu
 
 The last layer of the sigmoid network gets a perfectly ordinary gradient of 0.124. The first layer gets $2.13 \times 10^{-14}$ — thirteen orders of magnitude down, which with any sane learning rate is zero. <mark>The early layers of a deep sigmoid network do not learn slowly; they do not learn.</mark> That is why deep networks did not train before 2010.
 
-Sigmoid has exactly one job left: **the output of a binary classifier**, where turning one logit — the raw unnormalised score a model emits before any squashing — into one probability in $(0,1)$ is what the loss expects. That is a different job from being a hidden-layer activation.
+Sigmoid has two jobs left. The main one is **the output of a binary classifier**, where turning one logit — the raw unnormalised score a model emits before any squashing — into one probability in $(0,1)$ is what the loss expects. The other is the gates inside LSTM and GRU cells. Neither is the job of a hidden-layer activation.
 
 ## ReLU, and what it actually fixed
 
@@ -185,7 +185,7 @@ Each name is its activation plus GLU: **SwiGLU** is the SiLU (Swish) version wri
 | | Formula | Range | Differentiable at 0 | Used now for | The one thing |
 | --- | --- | --- | --- | --- | --- |
 | **sigmoid** | $1/(1+e^{-x})$ | $(0, 1)$ | yes | binary classifier output | max derivative 0.25, so it kills deep stacks |
-| **tanh** | $\tanh x$ | $(-1, 1)$ | yes | gates in LSTM (long short-term memory) and GRU (gated recurrent unit) networks | zero-centred, but saturates just as flatly |
+| **tanh** | $\tanh x$ | $(-1, 1)$ | yes | candidate and hidden state in LSTM (long short-term memory) and GRU (gated recurrent unit) cells; the gates are sigmoid | zero-centred, but saturates just as flatly |
 | **ReLU** | $\max(0, x)$ | $[0, \infty)$ | no — a kink | the default for plain networks and CNNs (convolutional neural networks) | derivative exactly 1 when positive; units can die |
 | **Leaky ReLU** | $\max(0.01x, x)$ | $(-\infty, \infty)$ | no — a kink | GAN (generative adversarial network) discriminators, occasionally | nothing dies, but it rarely beats ReLU |
 | **ELU** | $x$, else $\alpha(e^x - 1)$ | $(-\alpha, \infty)$ | yes at $\alpha = 1$ | rare | smooth and zero-centred, at the cost of an exponential |
@@ -214,7 +214,7 @@ Then stop. **The activation is almost never where a model's problem is.** If a m
 
 - Without a non-linearity a stack of linear layers collapses to a single matrix — verified above to floating-point precision
 - Sigmoid's derivative peaks at 0.25 and tanh's at 1.0; compounded over depth, sigmoid's leaves the first layer of a 20-layer stack with a gradient of $2 \times 10^{-14}$
-- Sigmoid's one surviving job is the output of a binary classifier
+- Sigmoid survives as the output of a binary classifier and as the gates in LSTM and GRU cells, not as a hidden-layer activation
 - ReLU's derivative is exactly 1 when positive, which is why depth became trainable; its cost is units that die permanently, usually from too high a learning rate
 - Leaky ReLU, PReLU and ELU each fix that and none reliably beats plain ReLU
 - GELU is $x\,\Phi(x)$ — smooth, slightly non-monotonic, and the transformer default mostly by inheritance

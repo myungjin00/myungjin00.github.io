@@ -117,7 +117,7 @@ discussion 절은 승자를 선언하지 않는다.
 
 <figure>
 <img src="/assets/fig/gfm-adaptation.png" alt="Six adaptation strategies for a pretrained graph foundation model" width="2400" height="944" loading="lazy">
-<figcaption><b>pretraining한 것을 쓰는 여섯 가지 방법.</b> 차이는 하나다. 모델을 어디까지 건드려도 되는가. 왼쪽에서 오른쪽으로 읽으면 예산을 읽는 것이다. 모든 parameter를 갱신하는 쪽에서 하나도 갱신하지 않는 쪽까지.
+<figcaption><b>pretraining한 것을 쓰는 여섯 가지 방법.</b> 주된 차이는 모델을 어디까지 건드려도 되는가다. 파인튜닝은 모든 parameter를, distillation은 새 student 모델 전체를 학습하고, in-context learning은 하나도 갱신하지 않는다.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 6</span></figcaption>
 </figure>
 
@@ -162,7 +162,7 @@ pretext task 비교에서 밑줄 칠 곳은 가운데 줄이다. pretext task를
 - co-training은 둘을 대등하게 둔다. 공통 공간에서의 contrastive alignment, 또는 pseudo-label을 주고받는 EM 방식 교대 (GLEM)
 - pretraining은 supervised·generative·contrastive이고, contrastive는 instance-instance (InfoNCE)와 instance-context (DGI)로 갈린다
 - 지배적인 pretext task는 없다. supervised는 label이 필요하고, generative의 복원은 downstream 성능을 따라가지 않고, contrastive는 augmentation에 달려 있다
-- adaptation은 full 파인튜닝부터 PEFT, distillation, test-time adaptation, graph prompting, in-context learning, prototype까지다. 뒤의 세 개는 대체로 text-attributed graph를 전제한다
+- adaptation은 full 파인튜닝부터 PEFT, distillation, test-time adaptation, graph prompting, in-context learning, prototype까지다. in-context learning은 대체로 text-attributed graph를 전제한다
 
 ## 참고
 

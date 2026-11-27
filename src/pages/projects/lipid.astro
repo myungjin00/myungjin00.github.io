@@ -12,7 +12,7 @@ const lipid = projectGroups.find(x => x.heading === 'Manuscripts')!.items.find(p
 <Project slug="lipid"
   lede="Senescent cells accumulate lipid, and they signal. The question is whether the first has anything to do with the second."
   facts={[
-    { k: 'status', v: 'manuscript in preparation' },
+    { k: 'status', v: 'manuscript under review' },
     { k: 'collaboration', v: 'Mayo Clinic' },
     { k: 'corresponding', v: 'Dr. Diana Jurk' },
     { k: 'alongside', v: `<a href="${u('projects/masld/')}">Aging-related MASLD</a>` },
@@ -30,7 +30,7 @@ const lipid = projectGroups.find(x => x.heading === 'Manuscripts')!.items.find(p
   </figure>
   <p>Clustered on those genes, the two populations come apart: the cytokines sit with the lipid-high cells and the lipid-handling genes with the lipid-low ones.</p>
   <p><span class="role">My role</span> the transcriptomic analysis across the public, <i>in vitro</i> and <i>in vivo</i> senescence data.</p>
-  <p class="note">The manuscript is in preparation. The figures above are examples of the analysis, not figures from it.</p>
+  <p class="note">The manuscript is under review. The figures above are examples of the analysis, not figures from it.</p>
 
   <h2>The paper</h2>
   <div class="paper cell"><p class="t">{lipid.title}</p><p class="a" set:html={authors(lipid.authors)} /><p class="v">{lipid.status} · {lipid.org}</p></div>

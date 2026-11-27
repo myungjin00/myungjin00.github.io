@@ -39,7 +39,7 @@ single-cell은 둘이 정면으로 겹치는 거의 유일한 영역이다.
 | 자료 구조 (data structure) | `Seurat` 객체 | `AnnData` |
 | 스타일 | 각 단계가 객체를 반환 | 객체를 제자리에서 수정 |
 | 그림 | ggplot2 기반, 손보기 쉬움 | matplotlib 기반 |
-| 큰 데이터 | 메모리에 올림 | 행렬을 디스크에 둘 수 있음(`backed` 모드) |
+| 큰 데이터 | 기본은 메모리, Seurat v5부터 BPCells로 디스크에 둘 수 있음 | 행렬을 디스크에 둘 수 있음(`backed` 모드) |
 | 배치 통합 (batch integration) | Seurat anchors, Harmony | Harmony, scVI, BBKNN |
 | 생태계 | Bioconductor와 자연스럽게 연결 | 딥러닝 도구와 자연스럽게 연결 |
 

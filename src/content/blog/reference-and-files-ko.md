@@ -39,7 +39,7 @@ GTF는 표다. feature 하나당 한 줄이고, 염색체·시작·끝 좌표 (c
 - **GENCODE와 Ensembl** — 같은 유전자 집합이다. GENCODE는 거기에 속성 (attribute)을 더 얹어서 내보내고 사람·생쥐의 표준 선택이며, Ensembl은 포장 방식이 다르다
 - **RefSeq** — 따로 큐레이션되고, 더 보수적이며 유전자당 전사체 (transcript)가 적다
 
-셋은 유전자 식별자 (gene identifier)가 다르고, 뒤에 오는 도구가 맞춰보는 게 바로 그 식별자다. **ID 체계를 변환하면 유전자가 조용히 사라진다.** 흔하고, 눈에 안 보이는 방식으로 결과를 잃는 길이다.
+GENCODE와 Ensembl은 같은 Ensembl 유전자 식별자 (gene identifier, `ENSG…`)를 쓰고 RefSeq은 자기 ID (`NM_…`, Entrez gene ID)를 쓴다. 뒤에 오는 도구가 맞춰보는 게 바로 그 식별자다. **ID 체계를 변환하면 유전자가 조용히 사라진다.** 흔하고, 눈에 안 보이는 방식으로 결과를 잃는 길이다.
 
 ## 파일 형식, 표 하나로
 
@@ -81,7 +81,7 @@ read가 정렬을 통과하고도 matrix에 아무것도 기여하지 못할 수
 
 - **참조 유전체**는 FASTA에 든 반수체 모자이크 서열이다. **assembly 버전**은 결과의 일부이고 좌표는 버전 간에 통하지 않는다
 - 참조 유전체는 유전자 위치를 말해주지 않는다. 그건 별도의 **annotation** 파일(보통 GTF)이고, 그 출처와 버전이 count를 바꾼다
-- GENCODE와 Ensembl은 같은 유전자 집합이고 RefSeq은 따로 큐레이션된다. 셋은 유전자 ID가 다르고, 변환하면 유전자가 조용히 사라진다
+- GENCODE와 Ensembl은 같은 유전자 집합이고 RefSeq은 따로 큐레이션된다. RefSeq ID는 Ensembl ID와 달라서, 변환하면 유전자가 조용히 사라진다
 - **BED는 0-based·끝 제외, GTF는 1-based·끝 포함**
 - 정렬은 read에 위치, **CIGAR**(RNA-seq에서 `N`은 splice junction), **MAPQ**, flag를 붙인다
 - MAPQ 척도는 도구마다 다르다. STAR의 유일 매핑은 255, BWA의 최대는 60

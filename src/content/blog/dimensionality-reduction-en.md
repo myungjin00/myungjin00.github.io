@@ -88,7 +88,7 @@ UMAP is often said to preserve global structure better than t-SNE. **That claim 
 1. **Cluster separation on a UMAP is not evidence that clusters exist.** The clustering was done on the neighbour graph in PC space, and the embedding is a separate, lossy drawing of that same graph. Two clusters that overlap on the UMAP can be cleanly separated in 50 dimensions, and two that look separated can be one group that the layout happened to split. The embedding is where you *look* at a result, never where you obtain one.
 2. **The gap between two blobs means nothing.** Not their distance, not their relative sizes, not which blob sits between two others. Only membership and immediate adjacency carry information, and adjacency only weakly.
 3. **Change the seed or `n_neighbors` and the picture changes.** So any sentence that depends on the layout — "population A sits between B and C", "these two states form a continuum" — is a statement about the embedding, not the biology. Check it in PC space, or with a trajectory method, or not at all.
-4. **t-SNE and UMAP are for looking; PCA is for computing.** Clustering, differential expression, trajectory inference, nearest-neighbour label transfer, batch correction: all of these run on PCs or on a corrected latent space — the low-dimensional coordinates a model learns, in the same role the PCs play — never on the two UMAP coordinates. Running k-means on UMAP coordinates is the usual version of this mistake.
+4. **t-SNE and UMAP are for looking; PCA is for computing.** Clustering, trajectory inference, nearest-neighbour label transfer, batch correction: all of these run on PCs or on a corrected latent space — the low-dimensional coordinates a model learns, in the same role the PCs play — never on the two UMAP coordinates. Running k-means on UMAP coordinates is the usual version of this mistake.
 5. **Batch effects look exactly like biology.** The most visually striking separation in an uncorrected embedding is usually the sample or the chemistry version. Before interpreting any split, colour the same embedding by batch, and then by the obvious technical covariates — detected genes, mitochondrial fraction, cell-cycle score.
 
 <mark class="blue">A UMAP can show you that a result is implausible; it cannot show you that one is true.</mark>
@@ -110,7 +110,7 @@ sc.pp.highly_variable_genes(adata, n_top_genes=2000)
 adata = adata[:, adata.var.highly_variable].copy()
 
 sc.pp.scale(adata, max_value=10)            # centre and scale: PCA needs it
-sc.tl.pca(adata, n_comps=50)                # 1. denoise, 20,000 dims -> 50
+sc.tl.pca(adata, n_comps=50)                # 1. denoise, 2,000 dims -> 50
 
 # how many PCs are worth keeping: look at where this flattens
 sc.pl.pca_variance_ratio(adata, n_pcs=50)

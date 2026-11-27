@@ -82,10 +82,10 @@ CC(=O)Nc1ccc(O)cc1
 | 단계 | 하는 일 | 왜 이 자리인가 |
 | --- | --- | --- |
 | `Cleanup` | sanitize, 작용기 표기 정규화, 공유 결합으로 그려진 금속 분리 | 구조를 들여다보는 어떤 작업보다 정규화가 먼저여야 한다. 뒤 단계들이 읽는 결합 차수와 전하를 `Cleanup`이 바꿔 쓸 수 있다 |
-| `FragmentParent` | 짝이온·용매·물을 버리고 가장 큰 유기 조각만 남김 | 중성화 **앞**이어야 한다. 염화물 짝이온을 그 자리에서 중성화하면 HCl이 되는데, 이건 정당한 조각이라 parent 자리를 놓고 경쟁하게 된다 |
+| `FragmentParent` | 짝이온·용매·물을 버리고 가장 큰 유기 조각만 남김 | 중성화 **앞**이어야 한다. 나트륨 짝이온이 붙어 있으면 염 전체가 이미 전기적으로 중성이라 `Uncharger`가 parent의 전하를 그대로 둔다 |
 | `Uncharger` | 짝지어진 전하를 제거하고 중성 형태로 양성자를 붙이거나 뗌 | 조각 선택 **뒤**여야 한다. 어차피 버릴 이온의 양성자화 상태를 정해 봐야 의미가 없다 |
 
-순서를 거꾸로 하면 실패가 조용하게 일어난다. 먼저 중성화하면 양쪽성 이온 (zwitterion)은 `FragmentParent`가 한 분자로 알아보는 데 쓸 전하 분리를 잃는다. `Cleanup`을 건너뛰면 `N(=O)=O`로 그린 나이트로기와 `[N+](=O)[O-]`로 그린 같은 기가 중복 제거 단계까지 서로 다른 구조로 남고, 거기서 매칭이 안 된다.
+순서를 거꾸로 하면 실패가 조용하게 일어난다. 벤조산 나트륨을 먼저 중성화하면 나트륨이 아직 전하를 맞춰 주고 있어 카복실산 음이온이 그대로 남는다. 이어서 `FragmentParent`가 나트륨을 버리면 `O=C([O-])c1ccccc1`이 남고, 자유산으로 들어온 같은 화합물과 매칭이 안 된다.
 
 <mark>`FragmentParent`가 가장 큰 조각을 남기는 건 사실이 아니라 heuristic이다.</mark> 진짜 공결정 (co-crystal)이나 두 성분이 함께 약으로 쓰이는 경우에는 화합물의 절반을 버린다. 표준화 전에 조각 수를 확인하고, 버려지는 쪽이 중원자의 1/3을 넘는 항목은 따로 들여다본다.
 
@@ -286,7 +286,7 @@ print(m.GetNumConformers(), "conformer;", m.GetNumAtoms(), "atoms with H")   # 1
 
 RDKit은 일부 C++ 루틴에서 GIL (global interpreter lock)을 놓고 일부에서는 잡고 있어서, 스레드로 얻는 속도 향상이 고르지 않고 예측도 안 된다. 프로세스는 예측이 된다.
 
-중요한 규칙은 하나다. **프로세스 경계를 넘길 때 Mol 객체가 아니라 SMILES 문자열을 넘긴다.** Mol도 pickle은 되지만 왕복 비용이 이득을 먹을 만큼 크고, 기본 pickle은 모든 걸 담지도 않는다. conformer와 property는 `Chem.SetDefaultPickleProperties`가 필요하다. 문자열을 보내고, worker 안에서 Mol을 다시 만들고, 문자열로 돌려받는다.
+중요한 규칙은 하나다. **프로세스 경계를 넘길 때 Mol 객체가 아니라 SMILES 문자열을 넘긴다.** Mol도 pickle은 되지만 왕복 비용이 이득을 먹을 만큼 크고, 기본 pickle은 모든 걸 담지도 않는다. conformer는 남지만 property는 `Chem.SetDefaultPickleProperties`를 설정해야 남는다. 문자열을 보내고, worker 안에서 Mol을 다시 만들고, 문자열로 돌려받는다.
 
 ```python
 from multiprocessing import Pool

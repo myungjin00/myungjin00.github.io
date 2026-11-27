@@ -34,7 +34,7 @@ nvidia-smi --query-gpu=index,utilization.gpu,memory.used,memory.total --format=c
 | 사용률이 90% 위에서 안정적인데 에폭 (epoch)이 느림 | GPU가 실제로 바쁘다. 모델이나 batch가 그냥 큰 것 |
 | 메모리는 꽉 찼는데 사용률은 낮음 | batch가 너무 커서 메모리를 오가거나, 놓아야 할 tensor를 붙들고 있다 |
 
-사용률이 낮다는 건 CPU (central processing unit) 쪽 — 파일 읽기, 디코딩, 특징 계산, batch 모으기 — 가 못 따라간다는 뜻이고, **여기에 mixed precision을 붙여도 달라지지 않는다**. 사용률이 높으면 이미 계산이 병목이라는 뜻이라, 남은 선택은 더 가벼운 모델, 더 큰 batch, 또는 카드를 늘리는 것뿐이다.
+사용률이 낮다는 건 CPU (central processing unit) 쪽 — 파일 읽기, 디코딩, 특징 계산, batch 모으기 — 가 못 따라간다는 뜻이고, **여기에 mixed precision을 붙여도 달라지지 않는다**. 사용률이 높으면 이미 계산이 병목이라는 뜻이라, 남은 선택은 mixed precision, 더 가벼운 모델, 더 큰 batch, 또는 카드를 늘리는 것이다.
 
 <figure>
 <img src="/assets/fig/gpu-timeline.svg" alt="Timelines of GPU-busy and GPU-waiting time for an input-bound run and a compute-bound run" loading="lazy" />
@@ -153,7 +153,7 @@ with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
 
 ## torch.compile
 
-`model = torch.compile(model)`은 모델을 추적해 연산을 합치고 kernel을 생성한다. 조밀하고 모양이 고정된 모델에서는 한 줄 바꿔서 실제로 빨라지는 경우가 많으니, **한 번은 재 볼 가치가 있다**. 비용은 첫 스텝이 느린 것(컴파일에 수십 초에서 몇 분)과, 입력 모양이 바뀔 때마다 다시 컴파일한다는 것이다. 분자 그래프는 batch마다 모양이 바뀐다(분자마다 원자·결합·조각 개수가 다르다). 그래서 컴파일한 그래프 신경망은 **평생 재컴파일만 하다가** 그냥 돌리는 쪽보다 느려질 수 있다. 모양이 고정된 모델에서 시도하고, 첫 에폭이 아니라 두 번째 에폭으로 시간을 재고, batch 모양이 제각각이고 모델이 작으면 손대지 않는다.
+`model = torch.compile(model)`은 모델을 추적해 연산을 합치고 kernel을 생성한다. 조밀하고 모양이 고정된 모델에서는 한 줄 바꿔서 실제로 빨라지는 경우가 많으니, **한 번은 재 볼 가치가 있다**. 비용은 첫 스텝이 느린 것(컴파일에 수십 초에서 몇 분)과, 입력 모양이 처음 바뀔 때 한 번 다시 컴파일하고, 그 뒤로는 그 차원을 동적으로 다뤄 덜 특화된 kernel을 쓴다는 것이다. 분자 그래프는 batch마다 모양이 바뀌고(분자마다 원자·결합·조각 개수가 다르다) message passing은 데이터에 따라 달라지는 인덱싱투성이라, 컴파일한 그래프 신경망은 **그냥 돌리는 쪽보다 빠르지 않거나 오히려 느린** 경우가 많다. 모양이 고정된 모델에서 시도하고, 첫 에폭이 아니라 두 번째 에폭으로 시간을 재고, batch 모양이 제각각이고 모델이 작으면 손대지 않는다.
 
 ## 대개 문제가 아닌 것들
 

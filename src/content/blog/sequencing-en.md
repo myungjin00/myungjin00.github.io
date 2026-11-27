@@ -81,7 +81,7 @@ Quality tends to fall off toward the end of a read — the chemistry degrades ov
 - **Depth** is reads per position, **coverage** is how much was read at all; high average depth can still miss a region
 - Library size is not quality: reads concentrated in a few genes carry less than the count suggests
 - **Paired-end** reads both ends of a fragment, which pins down position; it arrives as two matched FASTQ files
-- Long reads remove the reconstruction problem at the cost of accuracy and money
+- Long reads remove the reconstruction problem at the cost of money, and of accuracy for raw (non-HiFi, non-duplex) reads
 - A FASTQ read is four lines, and the fourth is a **Phred score** per base — quality falls toward the read's end
 
 ## References

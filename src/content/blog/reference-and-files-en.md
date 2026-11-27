@@ -39,7 +39,7 @@ Counting needs both files. The aligner uses the reference to find where a read c
 - **GENCODE and Ensembl** — the same gene set. GENCODE ships it with extra attributes and is the usual choice for human and mouse; Ensembl packages it differently
 - **RefSeq** — curated independently, more conservative, fewer transcripts per gene
 
-Gene identifiers differ between them, and the identifier is what a downstream tool matches on. Converting between ID systems silently loses genes, which is a common and invisible way to lose results.
+GENCODE and Ensembl share Ensembl gene IDs (`ENSG…`); RefSeq uses its own (`NM_…`, Entrez gene IDs), and the identifier is what a downstream tool matches on. Converting between ID systems silently loses genes, which is a common and invisible way to lose results.
 
 ## The file formats, in one table
 
@@ -81,7 +81,7 @@ These counts are reported, and they are worth reading. A sample where a large fr
 
 - A **reference genome** is a haploid mosaic sequence in FASTA; its **assembly version** is part of any result, and coordinates do not transfer between versions
 - The reference does not say where genes are — that is a separate **annotation** file, usually GTF, and its source and version change the counts
-- GENCODE and Ensembl carry the same gene set; RefSeq is curated separately. Gene identifiers differ between them, and converting between them loses genes silently
+- GENCODE and Ensembl carry the same gene set; RefSeq is curated separately. RefSeq IDs differ from Ensembl's, and converting between them loses genes silently
 - **BED is 0-based and end-exclusive; GTF is 1-based and end-inclusive**
 - Alignment gives a read a position, a **CIGAR** string (where `N` in RNA-seq means a splice junction), a **MAPQ** and flags
 - MAPQ scales differ between aligners — STAR's unique is 255, BWA's maximum is 60

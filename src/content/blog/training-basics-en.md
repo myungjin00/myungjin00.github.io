@@ -175,7 +175,7 @@ plt.xlabel("epoch"); plt.ylabel("learning rate"); plt.legend()
 # warmup  epoch 0/5/30/50/99: 2.00e-04 1.00e-03 1.00e-03 1.00e-03 1.00e-03
 ```
 
-The printed numbers are the shapes. Step holds 1e-3 flat and drops tenfold at epochs 30, 60 and 90, ending at 1e-6. Cosine leaves the base rate gently (9.94e-4 after five epochs), is at exactly half of it at the midpoint, and finishes at 2.47e-7. Warmup starts at a fifth of the base rate and reaches full rate at epoch 5, where a real run would hand over to cosine.
+The printed numbers are the shapes. Step holds 1e-3 flat and drops tenfold at epochs 30, 60 and 90, ending at 1e-6. Cosine leaves the base rate gently (9.94e-4 after five epochs), is at exactly half of it at the midpoint, and finishes at 2.47e-7. Warmup starts at a fifth of the base rate and reaches full rate at epoch 4, where a real run would hand over to cosine.
 
 **Warmup exists because the first few hundred updates are the dangerous ones.** The weights are random, so the initial gradients are large; and Adam's running estimates of the gradient mean and squared magnitude have been built from a handful of batches, so the per-parameter scaling they imply is noise. A full-rate step taken on a large badly-scaled gradient can throw the weights somewhere they never recover from. Ramping up for a few hundred iterations costs nothing and removes the whole failure mode — and the larger the batch, the more it is needed.
 

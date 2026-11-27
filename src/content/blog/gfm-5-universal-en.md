@@ -56,7 +56,7 @@ OFA is the clearest instance: every task becomes "classify one subgraph that has
 
 ### Pretrain-level: domain alignment
 
-GIT (*Graph Generality Identifier on Task-Trees*) is the example the paper uses: construct task-trees as a common unit across node, link and graph tasks, pretrain contrastively over them, and align domains in that space. The move is to put the unification at the level of the pretraining unit rather than the prediction head.
+GFT is the example the paper starts from: build task-trees as a common unit across node, link and graph tasks, pretrain over them, and align domains through a shared codebook of tree patterns. GIT (*Graph Generality Identifier on Task-Trees*) later formalises why task-trees transfer. The move is to put the unification at the level of the pretraining unit rather than the prediction head.
 
 ### Adaptation-level: downstream adaptation
 
@@ -104,7 +104,7 @@ Universal is the widest claim in the paper and the one with the widest gap betwe
 - A universal GFM aims to **embed diverse graph structures into one latent space**, aligned across domains while keeping task-specific detail
 - Three design challenges — heterogeneous graphs, task conflicts, positive transfer — answered at model, pretrain and adaptation level, the same three slots as chapter 4
 - Graph-model-based: **explicit** unification rewrites the task into a shared format, **implicit** unification rewrites nothing and relies on architecture
-- Explicit unification at three granularities: link-level (GPPT, add class nodes, predict links), subgraph-level (OFA, classify a prompted subgraph, nearest prototype), tree-level (GIT, task-trees as the shared pretraining unit)
+- Explicit unification at three granularities: link-level (GPPT, add class nodes, predict links), subgraph-level (OFA, classify a prompted subgraph, nearest prototype), tree-level (GFT, then GIT; task-trees as the shared pretraining unit)
 - Language-model-based: tokenise the graph, post-train, adapt — LangGFM uses a language model alone, QueryRAG writes neighbours and labels into the prompt
 - Co-training: GOFA interleaves GNN layers into a frozen language model; GraphCLIP aligns a graph with its textual summary contrastively
 - Graph backbones are structure-aware but semantically thin, language backbones flexible but topologically weak, hybrids capable but complex — and two of the three families need the graph to come with text
