@@ -31,7 +31,7 @@ tags: [review, graph foundation models, pretraining, transfer learning]
 
 <figure>
 <img src="/assets/fig/gfm-intro.png" alt="Task-specific graph models contrasted with general-purpose graph foundation models" width="1913" height="1159" loading="lazy">
-<figcaption><b>이 논문이 말하는 전환.</b> <b>(a)</b> GFM은 여러 도메인의 그래프 말뭉치로 한 번 pretraining한 뒤, 파인튜닝·distillation·prompting·zero-shot 추론으로 node 분류, link 예측, graph 분류, graph-to-text 생성에 모두 적응시킨다. <b>(b)</b> 기존 GNN은 데이터셋 하나로 task 하나를 end-to-end로 학습한다. <mark>오른쪽 칸이 주장의 전부다. 재학습 대신 adaptation을 한다는 것.</mark>
+<figcaption><b>이 논문이 말하는 전환.</b> <b>(a)</b> GFM은 여러 도메인의 그래프 말뭉치로 한 번 pretraining한 뒤, 파인튜닝·distillation·prompting·zero-shot 추론으로 node 분류, link 예측, graph 분류, graph-to-text 생성에 모두 적응시킨다. <b>(b)</b> 기존 GNN은 데이터셋 하나로 task 하나를 end-to-end로 학습한다. <mark>가운데 칸이 주장의 전부다. 재학습 대신 adaptation을 한다는 것.</mark>
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 

@@ -39,10 +39,10 @@ Python 쓰던 사람이 가장 먼저 밟는 게 `x[-1]`이다. R에서 음수 �
 +                  lfc  = c(-1.8, 2.4, 0.3),
 +                  padj = c(1e-6, 3e-4, 0.42))
 > df
-  gene  lfc   padj
-1 TP53 -1.8 1e-06
-2 EGFR  2.4 3e-04
-3 MYC   0.3 4.2e-01
+  gene  lfc    padj
+1 TP53 -1.8 1.0e-06
+2 EGFR  2.4 3.0e-04
+3  MYC  0.3 4.2e-01
 
 > str(df)
 'data.frame':	3 obs. of  3 variables:

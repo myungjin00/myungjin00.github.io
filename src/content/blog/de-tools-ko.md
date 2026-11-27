@@ -60,7 +60,9 @@ from pydeseq2.dds import DeseqDataSet
 from pydeseq2.ds import DeseqStats
 dds = DeseqDataSet(counts=counts, metadata=meta, design="~condition")
 dds.deseq2()
-res = DeseqStats(dds, contrast=["condition", "treated", "control"]).summary()
+ds = DeseqStats(dds, contrast=["condition", "treated", "control"])
+ds.summary()                 # 표를 출력하고 None을 반환
+res = ds.results_df
 ```
 
 쓰는 이유는 하나다. **나머지 분석이 파이썬에 있을 때.** Scanpy로 single-cell을 다루다가 DE만 R로 넘어가는 건 번거롭고 재현도 어렵다.

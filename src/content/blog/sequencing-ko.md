@@ -81,7 +81,7 @@ IIIIIIIIIIIIIIIIIFFF:      ← 염기 하나당 품질 문자 하나
 - **Depth**는 위치당 read 수, **coverage**는 얼마나 읽혔는가. 평균 depth가 높아도 빠진 구간이 있을 수 있다
 - Library size는 품질이 아니다. 소수 유전자에 몰린 read는 숫자만큼의 정보를 담지 않는다
 - **Paired-end**는 조각의 양쪽 끝을 읽어 위치를 고정한다. FASTQ 파일 두 개로 온다
-- Long read는 재구성 문제를 걷어내는 대신 정확도와 비용을 치른다
+- Long read는 재구성 문제를 걷어내는 대신 비용을 치르고, HiFi·duplex가 아닌 raw read는 정확도도 치른다
 - FASTQ의 read는 네 줄이고, 네 번째 줄은 염기별 **Phred score**다. 품질은 read 끝으로 갈수록 떨어진다
 
 ## 참고문헌

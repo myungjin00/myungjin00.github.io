@@ -117,7 +117,7 @@ The discussion subsection declares no winner:
 
 <figure>
 <img src="/assets/fig/gfm-adaptation.png" alt="Six adaptation strategies for a pretrained graph foundation model" width="2400" height="944" loading="lazy">
-<figcaption><b>Six ways to use what was pretrained.</b> They differ in one thing: how much of the model you are still allowed to change. Reading left to right is reading a budget &mdash; from updating every parameter down to updating none at all.
+<figcaption><b>Six ways to use what was pretrained.</b> They differ mainly in how much of the model you are still allowed to change &mdash; every parameter in fine-tuning, a whole new student in distillation, none at all in in-context learning.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; paper figure, Fig. 6</span></figcaption>
 </figure>
 
@@ -162,7 +162,7 @@ The middle row of the pretext-task comparison is the one I would underline, for 
 - Co-training treats the two as equals: contrastive alignment in a shared space, or EM-style alternation with pseudo-labels (GLEM)
 - Pretraining is supervised, generative or contrastive; contrastive splits into instance-instance (InfoNCE) and instance-context (DGI)
 - No pretext task dominates: supervised needs labels, generative reconstruction does not track downstream performance, contrastive depends on the augmentation
-- Adaptation runs from full fine-tuning through PEFT, distillation, test-time adaptation, graph prompting, in-context learning and prototypes — the last three mostly assume text-attributed graphs
+- Adaptation runs from full fine-tuning through PEFT, distillation, test-time adaptation, graph prompting, in-context learning and prototypes — in-context learning mostly assumes text-attributed graphs
 
 ## References
 

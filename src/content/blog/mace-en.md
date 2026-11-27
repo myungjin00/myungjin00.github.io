@@ -44,7 +44,7 @@ Everything stays **equivariant**: rotate the molecule and the internal features 
 <figure>
 <img src="/assets/fig/mace-layers.png" alt="Reach as a function of layers and message body order" width="1098" height="558">
 <figcaption><b>Reach without depth.</b> With four-body messages, <b>two layers</b> cover the correlation order that a two-body model would need many layers to reach — which is also why the model is fast and parallelises well.
-<br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE</a>, NeurIPS 2022 &#183; paper figure, Figure 2</span></figcaption>
+<br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE</a>, NeurIPS 2022 &#183; paper figure, Figure 1</span></figcaption>
 </figure>
 
 ## Results outside the training distribution
@@ -64,8 +64,8 @@ So "equivariant architectures are better" and "many-body messages are better" ar
 
 Three datasets, chosen so the extrapolation argument can be tested rather than asserted.
 
-**rMD17** is ten small organic molecules sampled from molecular-dynamics trajectories, 1,000
-configurations each. MACE is at or near the best on every molecule, and the gap opens where the
+**rMD17** is ten small organic molecules sampled from molecular-dynamics trajectories; the benchmark trains on
+1,000 configurations of each. MACE is at or near the best on every molecule, and the gap opens where the
 errors are largest — aspirin force error 6.6 meV/Å against Allegro's 7.3, BOTNet's 8.5 and
 NequIP's 8.2. The paper also retrains on **50 configurations** to make the benchmark harder,
 which is the more informative run.

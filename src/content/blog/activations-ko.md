@@ -93,7 +93,7 @@ for name, act in [("sigmoid", torch.nn.Sigmoid), ("tanh", torch.nn.Tanh), ("relu
 
 sigmoid 신경망의 마지막 층은 0.124라는 지극히 평범한 gradient를 받는다. 첫 층이 받는 값은 $2.13 \times 10^{-14}$, 열세 자릿수나 작은 값이고 상식적인 learning rate에서는 0이다. <mark>깊은 sigmoid 신경망의 앞쪽 층은 느리게 배우는 게 아니라 안 배운다.</mark> 2010년 이전에 깊은 신경망이 학습되지 않던 이유가 이것이다.
 
-sigmoid에 남은 일은 정확히 하나다. **이진 분류기의 출력**이다. 모델이 아직 아무것도 거치지 않고 내놓은 값, 즉 logit 하나를 $(0,1)$ 확률 하나로 바꾸는 것이 손실 함수가 기대하는 입력이다. 은닉층 activation과는 다른 일이다.
+sigmoid에 남은 일은 둘이다. 주된 일은 **이진 분류기의 출력**이다. 모델이 아직 아무것도 거치지 않고 내놓은 값, 즉 logit 하나를 $(0,1)$ 확률 하나로 바꾸는 것이 손실 함수가 기대하는 입력이다. 다른 하나는 LSTM·GRU 안의 gate다. 둘 다 은닉층 activation과는 다른 일이다.
 
 ## ReLU가 실제로 고친 것
 
@@ -185,7 +185,7 @@ $$
 | | 식 | 범위 | 0에서 미분 가능 | 지금 쓰이는 곳 | 꼭 알아둘 것 |
 | --- | --- | --- | --- | --- | --- |
 | **sigmoid** | $1/(1+e^{-x})$ | $(0, 1)$ | 가능 | 이진 분류기 출력 | 도함수 최댓값 0.25라 깊이 쌓으면 죽는다 |
-| **tanh** | $\tanh x$ | $(-1, 1)$ | 가능 | LSTM (long short-term memory)·GRU (gated recurrent unit)의 gate | 0 중심이지만 포화되는 건 마찬가지 |
+| **tanh** | $\tanh x$ | $(-1, 1)$ | 가능 | LSTM (long short-term memory)·GRU (gated recurrent unit)의 후보값·은닉 상태 (gate는 sigmoid) | 0 중심이지만 포화되는 건 마찬가지 |
 | **ReLU** | $\max(0, x)$ | $[0, \infty)$ | 불가능 — 꺾인다 | 일반 신경망과 CNN (convolutional neural network)의 기본값 | 양수에서 도함수가 정확히 1, 대신 유닛이 죽을 수 있다 |
 | **Leaky ReLU** | $\max(0.01x, x)$ | $(-\infty, \infty)$ | 불가능 — 꺾인다 | GAN (generative adversarial network) 판별자, 가끔 | 죽지는 않지만 ReLU를 이기는 일이 드물다 |
 | **ELU** | $x$, 음수면 $\alpha(e^x - 1)$ | $(-\alpha, \infty)$ | $\alpha = 1$이면 가능 | 드물다 | 매끄럽고 0 중심인데 지수 연산 값을 치른다 |
@@ -214,7 +214,7 @@ $$
 
 - 비선형성이 없으면 linear 층을 쌓아도 행렬 하나로 주저앉는다 — 위에서 부동소수점 정밀도까지 확인했다
 - sigmoid의 도함수는 최대 0.25, tanh는 1.0. 깊이를 따라 곱해지면 20층 신경망의 첫 층에 $2 \times 10^{-14}$짜리 gradient가 도착한다
-- sigmoid에 남은 하나의 일은 이진 분류기의 출력이다
+- sigmoid는 은닉층이 아니라 이진 분류기의 출력과 LSTM·GRU의 gate로 남았다
 - ReLU는 양수에서 도함수가 정확히 1이라 깊이를 학습 가능하게 만들었다. 대가는 영구히 죽는 유닛이고, 보통 learning rate가 너무 높아서 생긴다
 - Leaky ReLU·PReLU·ELU가 각각 그걸 고치지만, 기본 ReLU를 안정적으로 이기는 건 없다
 - GELU는 $x\,\Phi(x)$다. 매끄럽고 살짝 단조가 아니며, transformer 기본값이 된 건 대체로 상속이다

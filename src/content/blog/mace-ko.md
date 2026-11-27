@@ -44,7 +44,7 @@ MACE는 메시지를 atomic cluster expansion (ACE) 방식의 **곱 기저** (pr
 <figure>
 <img src="/assets/fig/mace-layers.png" alt="Reach as a function of layers and message body order" width="1098" height="558">
 <figcaption><b>깊이 없이 얻는 도달 범위.</b> 원자 넷을 보는 메시지를 쓰면 <b>두 층</b>으로, 쌍 메시지 모델이 여러 층을 쌓아야 닿는 상관 차수를 덮는다. 이 모델이 빠르고 병렬화가 잘 되는 이유이기도 하다.
-<br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE</a>, NeurIPS 2022 &#183; 논문 그림, Figure 2</span></figcaption>
+<br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE</a>, NeurIPS 2022 &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 
 ## 학습 분포 밖에서의 결과
@@ -64,7 +64,7 @@ MACE는 메시지를 atomic cluster expansion (ACE) 방식의 **곱 기저** (pr
 
 데이터셋 셋이고, 외삽 주장을 단언이 아니라 시험할 수 있게 고른 조합이다.
 
-**rMD17**은 분자동역학 궤적에서 뽑은 작은 유기분자 열 개이고 각각 배치 1,000개다. MACE가 모든
+**rMD17**은 분자동역학 궤적에서 뽑은 작은 유기분자 열 개이고, 벤치마크는 분자마다 배치 1,000개로 학습한다. MACE가 모든
 분자에서 최고이거나 그 언저리인데, 오차가 큰 쪽에서 격차가 벌어진다. 아스피린 힘 오차가
 6.6 meV/Å이고 Allegro 7.3, BOTNet 8.5, NequIP 8.2다. 논문은 **배치 50개**로 다시 학습시켜
 난이도를 올리기도 하는데, 그쪽이 더 많은 걸 말해 준다.

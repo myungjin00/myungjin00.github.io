@@ -176,5 +176,5 @@ Lightning에는 단서를 붙여야 한다. 평범한 지도학습 훈련에서�
 
 - [RDKit 문서](https://www.rdkit.org/docs/) · [RDKit cookbook](https://www.rdkit.org/docs/Cookbook.html)
 - [PyTorch Geometric](https://pytorch-geometric.readthedocs.io/) · [DeepChem](https://deepchem.readthedocs.io/)
-- [Scanpy](https://scanpy.readthedocs.io/) · [AnnData](https://anndata.readthedocs.io/) · [PyDESeq2](https://pydeseq2.readthedocs.io/)
+- [Scanpy](https://scanpy.readthedocs.io/) · [AnnData](https://anndata.scverse.org/) · [PyDESeq2](https://pydeseq2.readthedocs.io/)
 - [scikit-learn 사용자 가이드](https://scikit-learn.org/stable/user_guide.html) · [Polars](https://docs.pola.rs/) · [ruff](https://docs.astral.sh/ruff/)

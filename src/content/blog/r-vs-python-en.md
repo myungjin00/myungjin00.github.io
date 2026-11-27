@@ -39,7 +39,7 @@ Single-cell is almost the only place where the two overlap head-on.
 | data structure | a `Seurat` object | `AnnData` |
 | style | each step returns an object | the object is modified in place |
 | plots | ggplot2-based, easy to adjust | matplotlib-based |
-| large data | held in memory | can leave the matrix on disk (`backed` mode) |
+| large data | in memory by default; on disk via BPCells (Seurat v5) | can leave the matrix on disk (`backed` mode) |
 | batch integration | Seurat anchors, Harmony | Harmony, scVI, BBKNN |
 | ecosystem | connects naturally to Bioconductor | connects naturally to deep learning |
 

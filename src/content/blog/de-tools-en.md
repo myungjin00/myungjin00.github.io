@@ -60,7 +60,9 @@ from pydeseq2.dds import DeseqDataSet
 from pydeseq2.ds import DeseqStats
 dds = DeseqDataSet(counts=counts, metadata=meta, design="~condition")
 dds.deseq2()
-res = DeseqStats(dds, contrast=["condition", "treated", "control"]).summary()
+ds = DeseqStats(dds, contrast=["condition", "treated", "control"])
+ds.summary()                 # prints the table, returns None
+res = ds.results_df
 ```
 
 The reason to use it is simple: **the rest of your analysis is already in Python.** Handing single-cell work from Scanpy over to R just for the DE step is awkward and hurts reproducibility.

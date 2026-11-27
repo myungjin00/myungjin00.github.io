@@ -64,7 +64,7 @@ $y$가 범주면 분류 (classification), 실수면 회귀 (regression)다. 신�
 
 ### 3. 불균형 (class imbalance)과 지표
 
-독성 데이터는 보통 양성이 드물다. 이때 **ROC-AUC (area under the receiver operating characteristic curve)는 상황을 실제보다 좋게 보이게 한다.** 음성이 많으면 올라가기 때문이다. 양성 쪽이 중요한 상황에서는 **PR-AUC** (area under the precision–recall curve, AUPR)가 실제 쓸모를 더 잘 반영한다. 논문이 ROC-AUC만 보고하면 의심해볼 만하다.
+독성 데이터는 보통 양성이 드물다. 이때 **ROC-AUC (area under the receiver operating characteristic curve)는 상황을 실제보다 좋게 보이게 한다.** 클래스 안의 비율로 계산되어 양성이 얼마나 드문지를 거의 반영하지 못하기 때문이다. 양성 쪽이 중요한 상황에서는 **PR-AUC** (area under the precision–recall curve, AUPR)가 실제 쓸모를 더 잘 반영한다. 논문이 ROC-AUC만 보고하면 의심해볼 만하다.
 
 ### 4. 분산 (variance)
 

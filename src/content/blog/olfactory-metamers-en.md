@@ -79,8 +79,8 @@ Experiment 5 widens that window. Across the large predicted-similarity set it fi
 
 Then the payoff. Experiment 6 put 25 participants through **8,000 trials** of a same–different
 task on 40 pairs separated by 0.0125 to 0.2 radians, with intensity cues equalised so nothing but
-quality could be used. <mark class="blue">Below the JND, people could not tell the mixtures apart —
-including pairs built to share no molecules at all.</mark> That is a metamer in the strict sense: two
+quality could be used. <mark class="blue">Below the JND, mixtures were very hard to tell apart, and three
+pairs built to share no molecules at all could not be told apart.</mark> Those are metamers in the strict sense: two
 physically disjoint stimuli that are perceptually the same, which is what vision has had since
 trichromacy and smell has not.
 
@@ -109,7 +109,7 @@ The result worth carrying is the generalisation. A 21-dimensional hand-built spa
 - Removing self-comparisons shows the old model's real performance: r = −0.30 on real-world mixtures
 - On 44 unseen molecules the new model reached r = −0.76, better than on the data it was fitted on
 - A perfumer's rose, violet and asafoetida were predicted before anyone smelled them, matching within noise
-- Below about 0.05 radians two mixtures are indiscriminable — a metamer, with no molecules in common
+- Below about 0.05 radians two mixtures are very hard to tell apart; three such pairs with no molecules in common were metamers
 
 ## References
 

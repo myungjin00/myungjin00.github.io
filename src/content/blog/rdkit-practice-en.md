@@ -82,10 +82,10 @@ The three steps are not interchangeable.
 | Step | Does | Why here |
 | --- | --- | --- |
 | `Cleanup` | sanitises, normalises functional-group drawing, breaks covalent metal bonds | normalisation has to happen before anything inspects the structure; later steps read bond orders and charges that `Cleanup` may rewrite |
-| `FragmentParent` | drops counter-ions, solvents, water — keeps the largest organic fragment | **before** uncharging: a chloride counter-ion neutralised in place becomes HCl, a legitimate fragment that then competes to be the parent |
+| `FragmentParent` | drops counter-ions, solvents, water — keeps the largest organic fragment | **before** uncharging: while a sodium counter-ion is still attached, the salt is already net neutral and `Uncharger` leaves the parent charged |
 | `Uncharger` | removes matched charge pairs, protonates/deprotonates to the neutral form | **after** fragment selection: there is no point deciding the protonation state of ions you are about to discard |
 
-Get it the wrong way round and the failures are quiet. Uncharge first and a zwitterion loses the charge separation that `FragmentParent` would have used to recognise it as one molecule. Skip `Cleanup` and a nitro group written as `N(=O)=O` and the same group written as `[N+](=O)[O-]` stay two different structures all the way to the deduplication step, where they do not match.
+Get it the wrong way round and the failures are quiet. Uncharge sodium benzoate first and the carboxylate keeps its charge, because the sodium still balances it; `FragmentParent` then drops the sodium and leaves `O=C([O-])c1ccccc1`, which no longer matches the same compound supplied as the free acid.
 
 <mark>`FragmentParent` keeps the largest fragment, which is a heuristic, not a fact.</mark> For a genuine co-crystal or a two-component drug it throws away half the compound. Check the fragment count before standardising, and look at anything where the discarded part is more than roughly a third of the heavy atoms.
 
@@ -286,7 +286,7 @@ print(m.GetNumConformers(), "conformer;", m.GetNumAtoms(), "atoms with H")   # 1
 
 RDKit releases the global interpreter lock (GIL) in some C++ routines and holds it in others, so threads give an uneven and unpredictable speed-up. Processes are predictable.
 
-The rule that matters: **pass SMILES strings across the process boundary, not Mol objects.** A Mol pickles, but the round-trip is expensive enough to eat the gain, and the pickle does not carry everything by default — conformers and properties need `Chem.SetDefaultPickleProperties`. Send text, rebuild the Mol inside the worker, send text back.
+The rule that matters: **pass SMILES strings across the process boundary, not Mol objects.** A Mol pickles, but the round-trip is expensive enough to eat the gain, and the pickle does not carry everything by default — conformers survive, but properties are dropped unless you set `Chem.SetDefaultPickleProperties`. Send text, rebuild the Mol inside the worker, send text back.
 
 ```python
 from multiprocessing import Pool

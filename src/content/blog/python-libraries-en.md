@@ -176,5 +176,5 @@ Two of these change habits rather than code. **Parquet instead of CSV** for inte
 
 - [RDKit documentation](https://www.rdkit.org/docs/) · [RDKit cookbook](https://www.rdkit.org/docs/Cookbook.html)
 - [PyTorch Geometric](https://pytorch-geometric.readthedocs.io/) · [DeepChem](https://deepchem.readthedocs.io/)
-- [Scanpy](https://scanpy.readthedocs.io/) · [AnnData](https://anndata.readthedocs.io/) · [PyDESeq2](https://pydeseq2.readthedocs.io/)
+- [Scanpy](https://scanpy.readthedocs.io/) · [AnnData](https://anndata.scverse.org/) · [PyDESeq2](https://pydeseq2.readthedocs.io/)
 - [scikit-learn user guide](https://scikit-learn.org/stable/user_guide.html) · [Polars](https://docs.pola.rs/) · [ruff](https://docs.astral.sh/ruff/)

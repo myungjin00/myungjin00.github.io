@@ -28,7 +28,7 @@ tags: [clustering, unsupervised, single-cell]
 | --- | --- | --- | --- |
 | k-means | 둥글고 크기가 비슷한 집단 | `k`를 미리 | 볼록하지 않은 모양에서 실패, 모든 점에 라벨이 붙음 |
 | 계층적 (hierarchical) | 중첩 구조를 어느 높이에서 자른다 | linkage와 자를 높이 | 메모리 O(n²), dendrogram이 과잉 해석을 부름 |
-| DBSCAN / HDBSCAN | 군집은 밀도가 높은 영역 | 밀도 기준 | 데이터 전체에 `eps` 하나 |
+| DBSCAN / HDBSCAN | 군집은 밀도가 높은 영역 | 밀도 기준 | DBSCAN은 데이터 전체에 `eps` 하나 (HDBSCAN은 `eps` 없이 밀도가 다른 군집도 다룸) |
 | Leiden / Louvain | 군집은 kNN (k-nearest neighbour) 그래프의 커뮤니티 | resolution | resolution이 임의적. single-cell 기본값 |
 
 전사체에서 실제로 중요한 것은 마지막 줄이다. Scanpy와 Seurat 둘 다 세포 사이의 kNN 그래프를 만든 뒤 커뮤니티 탐지를 돌린다. 그래서 `k`를 묻지 않고, 대신 더 곤란한 것을 묻는다.

@@ -43,7 +43,7 @@ The term was popularised by Stanford's institute for human-centred artificial in
 
 The capability claim has three parts. Pretraining on large, diverse data yields semantic, syntactic and structural knowledge that transfers through fine-tuning, prompting or instruction tuning. In-context learning lets a model take on a new task from the input prompt alone, with no gradient update. And as models scale in size and data, they begin to show **emergent behaviours** — capabilities neither programmed nor visible in smaller models, with logical reasoning, chain-of-thought generation and tool use given as the examples.
 
-The chapter also lists what comes with that, in the only place in the paper where it appears: data and societal bias, interpretability, safety, and environmental cost. None of the four is revisited in the remaining ninety pages.
+The chapter also lists what comes with that: data and societal bias, interpretability, safety, and environmental cost. None of the four is examined in the remaining ninety pages; interpretability and ethics return only as requirements in the closing chapters.
 
 ## The five properties a GFM (graph foundation model) is supposed to have
 
@@ -65,7 +65,7 @@ A **text-attributed graph** (TAG) is defined as a graph carrying textual descrip
 
 Then the last one. A graph foundation model is defined as a model pretrained on extensive cross-domain and cross-task graph datasets that, through pretraining, acquires transferable knowledge and general-purpose capabilities, "demonstrating emergent properties and adaptability across diverse graph-based applications."
 
-<mark class="blue">Emergence is written into the definition of the object, and [chapter 8](../gfm-8-theory-en/) reports no graph result demonstrating it.</mark> The authors do not hide it: chapter 10 says plainly that the scaling trend has not yet appeared in existing GFMs. The definition therefore describes an intended class of models rather than an observed one.
+<mark class="blue">Emergence is written into the definition of the object, and [chapter 8](../gfm-8-theory-en/) shows scaling only in molecular, atomic and temporal graphs, never in a cross-domain GFM.</mark> The authors do not hide it: chapter 10 says plainly that the scaling trend has not yet appeared in existing GFMs. The definition therefore describes an intended class of models rather than an observed one.
 
 ## What I would question
 

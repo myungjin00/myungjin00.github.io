@@ -102,7 +102,7 @@ Conditions go inside `[ ]` (the `test` builtin) or `[[ ]]` (a bash keyword with 
 
 > **Two details often got wrong.**
 > The manual states that "`=` should be used with the `test` command for POSIX conformance" — POSIX (portable operating system interface) being the standard every Unix shell is expected to follow. `==` works in bash but breaks under `sh`.
-> And `\<` `\>` sort **lexicographically**, not "in ASCII order" — the real order follows the locale. They need escaping inside `[ ]` and not inside `[[ ]]`.
+> And `\<` `\>` compare strings, not numbers. Inside `[ ]` they need escaping and compare in byte (ASCII) order; inside `[[ ]]` they need none and follow the **locale**, so the two can disagree.
 
 ## Conditionals
 

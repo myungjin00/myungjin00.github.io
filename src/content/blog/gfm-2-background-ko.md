@@ -43,7 +43,7 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 
 능력에 대한 주장은 세 갈래다. 크고 다양한 데이터로 pretraining하면 의미·구문·구조 지식이 쌓이고 그것이 파인튜닝·prompting·instruction tuning으로 옮겨진다. in-context learning은 gradient 갱신 없이 입력 prompt만으로 새 과제를 받게 해 준다. 그리고 모델과 데이터가 커지면 작은 모델에서는 프로그래밍되지도 관찰되지도 않던 능력, 즉 **emergent behavior**가 나타난다. 예로 드는 것은 논리적 추론, chain-of-thought 생성, 도구 사용이다.
 
-이 장은 거기 따라오는 것도 열거하는데, 논문 전체에서 그 말이 나오는 유일한 자리다. 데이터와 사회적 편향, 해석 가능성, 안전성, 환경 비용이다. 넷 중 어느 것도 남은 90쪽에서 다시 나오지 않는다.
+이 장은 거기 따라오는 것도 열거한다. 데이터와 사회적 편향, 해석 가능성, 안전성, 환경 비용이다. 남은 90쪽에서 넷 중 어느 것도 따로 다루지 않고, 해석 가능성과 윤리만 마지막 장들에서 요구 사항으로 다시 나온다.
 
 ## GFM (graph foundation model)이 갖춰야 한다는 다섯 가지 성질
 
@@ -65,7 +65,7 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 
 그리고 마지막 하나. graph foundation model은 도메인과 과제를 넘나드는 방대한 그래프 데이터로 pretraining한 모델로 정의되고, pretraining을 통해 옮겨지는 지식과 범용 능력을 얻으며 "여러 그래프 응용에 걸쳐 emergent 성질과 적응성을 보인다"고 적혀 있다.
 
-<mark class="blue">emergence가 대상의 정의 안에 들어가 있는데, [8장](../gfm-8-theory-ko/)은 그걸 보여 주는 그래프 결과를 하나도 보고하지 않는다.</mark> 저자들이 숨긴 모순은 아니다. 10장은 그 scaling 흐름이 기존 GFM에서 아직 나타나지 않았다고 분명히 쓴다. 그래서 이 정의는 관찰된 모델 부류가 아니라 의도된 모델 부류를 가리킨다.
+<mark class="blue">emergence가 대상의 정의 안에 들어가 있는데, [8장](../gfm-8-theory-ko/)이 보여 주는 scaling은 분자·원자·시간 그래프뿐이고 여러 도메인을 아우르는 GFM의 결과는 없다.</mark> 저자들이 숨긴 모순은 아니다. 10장은 그 scaling 흐름이 기존 GFM에서 아직 나타나지 않았다고 분명히 쓴다. 그래서 이 정의는 관찰된 모델 부류가 아니라 의도된 모델 부류를 가리킨다.
 
 ## 내가 물을 것
 

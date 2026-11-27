@@ -28,7 +28,7 @@ Choosing between them is mostly choosing what shape you are willing to assume a 
 | --- | --- | --- | --- |
 | k-means | round, similar-sized groups | `k` up front | fails on anything non-convex; every point gets a label |
 | hierarchical | a nesting, cut at some height | a linkage and a cut | O(n²) memory; the dendrogram tempts over-reading |
-| DBSCAN / HDBSCAN | clusters are dense regions | a density scale | one `eps` for the whole dataset |
+| DBSCAN / HDBSCAN | clusters are dense regions | a density scale | DBSCAN: one `eps` for the whole dataset (HDBSCAN drops it and handles varying density) |
 | Leiden / Louvain | clusters are communities in a kNN (k-nearest-neighbour) graph | a resolution | resolution is arbitrary; this is the single-cell default |
 
 The last row is the one that matters in practice for transcriptomics. Scanpy and Seurat both build a kNN graph over cells and then run community detection on it, which is why neither asks you for `k` — and why both ask you for something worse.
