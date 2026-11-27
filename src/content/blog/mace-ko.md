@@ -31,6 +31,45 @@ MACE는 message passing 기반 interatomic potential이고, 논문의 논지는 
 
 ## 아이디어
 
+<figure>
+<svg viewBox="0 0 560 230" role="img" aria-label="Three panels. A pairwise message adds one term per neighbour. MACE first pools the neighbours into one atomic basis A for the centre atom, then multiplies A with itself, so one message depends on three neighbours jointly, a four-body term.">
+  <defs><marker id="mc1" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#46524D"/></marker></defs>
+  <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E4A39" text-anchor="middle">
+    <text x="95" y="22">pairwise message</text><text x="280" y="22">1. pool: atomic basis</text><text x="465" y="22">2. product: many-body</text>
+  </g>
+  <g stroke="#D3D8CE"><line x1="187" y1="34" x2="187" y2="210"/><line x1="373" y1="34" x2="373" y2="210"/></g>
+  <g stroke="#46524D" stroke-width="1.3" marker-end="url(#mc1)">
+    <line x1="52" y1="66" x2="82" y2="92"/><line x1="140" y1="66" x2="110" y2="92"/><line x1="95" y1="152" x2="95" y2="122"/>
+  </g>
+  <circle cx="280" cy="102" r="62" fill="#DCE7DF" fill-opacity=".55" stroke="#1E4A39" stroke-dasharray="4 4"/>
+  <polygon points="422,58 510,58 465,152" fill="#F6E3D3" stroke="#9A4310" stroke-width="1.3"/>
+  <g stroke="#9A4310" stroke-width="1.3"><line x1="422" y1="58" x2="465" y2="104"/><line x1="510" y1="58" x2="465" y2="104"/><line x1="465" y1="152" x2="465" y2="104"/></g>
+  <g fill="#E8A277" stroke="#9A4310" stroke-width="1.3">
+    <circle cx="95" cy="104" r="13"/><circle cx="280" cy="104" r="13"/><circle cx="465" cy="104" r="13"/>
+  </g>
+  <g fill="#FBEFE5" stroke="#9A4310" stroke-width="1.2">
+    <circle cx="44" cy="58" r="9"/><circle cx="146" cy="58" r="9"/><circle cx="95" cy="160" r="9"/>
+    <circle cx="237" cy="58" r="9"/><circle cx="323" cy="58" r="9"/><circle cx="280" cy="152" r="9"/>
+    <circle cx="422" cy="58" r="9"/><circle cx="510" cy="58" r="9"/><circle cx="465" cy="152" r="9"/>
+  </g>
+  <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#5A2A0A" text-anchor="middle">
+    <text x="95" y="108">i</text><text x="280" y="108">i</text><text x="465" y="108">i</text>
+    <text x="44" y="62">j</text><text x="146" y="62">k</text><text x="95" y="164">l</text>
+    <text x="237" y="62">j</text><text x="323" y="62">k</text><text x="280" y="156">l</text>
+    <text x="422" y="62">j</text><text x="510" y="62">k</text><text x="465" y="156">l</text>
+  </g>
+  <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#1E4A39" text-anchor="middle">
+    <text x="95" y="188">m_i = Σ_j φ(r_ij)</text><text x="280" y="188">A_i = Σ_j φ(r_ij)</text><text x="465" y="188">B_i = A_i × A_i × A_i</text>
+  </g>
+  <g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#46524D" text-anchor="middle">
+    <text x="95" y="206">each term sees one neighbour</text><text x="280" y="206">one basis per atom</text><text x="465" y="206">ν = 3: one 4-body term</text>
+  </g>
+</svg>
+
+<figcaption><b>원자 여러 개를 한 번에 보는 메시지.</b> 쌍 단위 메시지는 이웃마다 항을 하나씩 더한다. MACE는 먼저 이웃을 원자마다 기저 하나로 모으고, 그 기저를 자기 자신과 곱한다. 그래서 메시지 하나가 여러 이웃에 함께 의존한다. atomic cluster expansion에서 빌려 온 구성이다.
+<br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE</a>, NeurIPS 2022의 구성을 그린 모식도</span></figcaption>
+</figure>
+
 MACE는 메시지를 atomic cluster expansion (ACE) 방식의 **곱 기저** (product basis)로 만든다. 먼저 이웃 하나하나를 정해진 기저 함수들로 펼쳐 쓰고, 그중 $\nu$개를 곱하면 메시지 하나가 원자 $\nu+1$개를 한꺼번에 보게 된다. 원자 넷을 보는 메시지는 이웃 셋을 따로따로가 아니라 한꺼번에 본다.
 
 전부 **등변** (equivariant)으로 유지된다. 분자를 회전시키면 내부 특징이 같이 회전한다. 뒤섞이거나 버려지지 않는다. 에너지 같은 scalar뿐이라면 불변 (invariant)으로도 되겠지만 힘은 벡터이고, 등변 특징은 불변 특징이 버리는 방향 정보를 실어 나른다.
