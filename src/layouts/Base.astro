@@ -66,7 +66,7 @@ const pageTitle = title === 'Myungjin Lee' ? title : `${title} · Myungjin Lee`
   <link rel="icon" href={u('favicon.svg')} type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+KR:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&display=swap">
   {katex && <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">}
   <script is:inline>
     // runs before the body renders, so the theme never flashes. Three states: a saved light or
@@ -155,7 +155,8 @@ const pageTitle = title === 'Myungjin Lee' ? title : `${title} · Myungjin Lee`
     <div class="wrap foot">
       <a class="mail" href="mailto:myungjin00.lee@gmail.com">myungjin00.lee [at] gmail [dot] com</a>
       <span class="out">
-        {FOOT.map(f => <a href={f.href} aria-label={f.label} title={f.label} set:html={f.svg} />)}
+        {FOOT.map(f => <a href={f.href} aria-label={f.label} title={f.label} set:html={f.svg}
+          {...(f.label === 'CV (PDF)' ? { target: '_blank', rel: 'noopener' } : {})} />)}
       </span>
       <span class="copy">© 2026 Myungjin Lee<span class="foot-clock"> · <span id="seoul">Seoul</span></span><label class="season-pick in-foot"> · season <select class="season-select" aria-label="Seasonal background"><option value="auto">auto</option><option value="spring">spring</option><option value="summer">summer</option><option value="autumn">autumn</option><option value="winter">winter</option><option value="off">off</option></select></label></span>
     </div>
