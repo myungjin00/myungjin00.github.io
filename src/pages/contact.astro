@@ -40,7 +40,8 @@ const TERM = {
     <ul class="cards">
       {contact.links.map(l => (
         <li class="card">
-          <a class="main" href={l.href.startsWith('http') || l.href.startsWith('mailto') ? l.href : u(l.href)}>
+          <a class="main" href={l.href.startsWith('http') || l.href.startsWith('mailto') ? l.href : u(l.href)}
+            {...(l.label === 'CV (PDF)' ? { target: '_blank', rel: 'noopener' } : {})}>
             <span class="ic" set:html={ICON[l.label]} />
             <span class="txt"><span class="k mono">{l.label}</span><span class="v">{shown(l)}</span><span class="d">{l.desc}</span></span>
           </a>
