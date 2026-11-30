@@ -38,6 +38,7 @@ const parentLabel = parentHref
   ? (parentHref.slice(base.length).split('#')[0].split('/').filter(Boolean).pop() ?? 'home')
   : null
 const nav = [
+  { label: 'about', href: u(''), on: rel === '' },
   { label: 'research', href: u('research/'), on: path.endsWith('/research/') || path.includes('/projects/') },
   { label: 'news', href: u('news/'), on: path.endsWith('/news/') },
   { label: 'vitae', href: u('vitae/'), on: path.endsWith('/vitae/') },
@@ -152,7 +153,7 @@ const pageTitle = title === 'Myungjin Lee' ? title : `${title} · Myungjin Lee`
   <div class="push" aria-hidden="true"></div>
   <footer>
     <div class="wrap foot">
-      <a class="mail" href="mailto:leemj637@gmail.com">leemj637 [at] gmail [dot] com</a>
+      <a class="mail" href="mailto:myungjin00.lee@gmail.com">myungjin00.lee [at] gmail [dot] com</a>
       <span class="out">
         {FOOT.map(f => <a href={f.href} aria-label={f.label} title={f.label} set:html={f.svg} />)}
       </span>
@@ -377,8 +378,9 @@ const pageTitle = title === 'Myungjin Lee' ? title : `${title} · Myungjin Lee`
     .bar { flex-wrap: wrap; height: auto; padding-block: 10px 8px; row-gap: 6px; }
     .bar-right { display: contents; }
     #theme { margin-left: auto; }
-    .bar nav[aria-label="Main"] { order: 9; flex-basis: 100%; gap: 2px; margin-inline: -7px; }
-    nav a { padding: 4px 7px; }
+    /* six items fit one row at 360px: 33 mono characters plus 5px padding each side, no gap */
+    .bar nav[aria-label="Main"] { order: 9; flex-basis: 100%; gap: 0; margin-inline: -5px; }
+    nav a { padding: 4px 5px; }
   }
 
   @media (max-width: 680px) {

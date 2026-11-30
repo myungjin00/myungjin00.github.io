@@ -22,9 +22,9 @@ export const profile = {
   },
   // Place the image file at public/assets/profile_2609.jpg (portrait works best).
   photo: '/assets/profile_2609.jpg',
-  email: 'leemj637@gmail.com',
+  email: 'myungjin00.lee@gmail.com',
   links: [
-    { label: 'Email', href: 'mailto:leemj637@gmail.com' },
+    { label: 'Email', href: 'mailto:myungjin00.lee@gmail.com' },
     { label: 'GitHub', href: 'https://github.com/myungjin00' },
     { label: 'CV (PDF)', href: 'assets/MyungjinLee_CV.pdf' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/myungjin00' },
@@ -400,7 +400,7 @@ export const contact = {
   intro:
     'I am glad to hear from research teams, and from anyone working on molecular or omics data.',
   links: [
-    { label: 'Email', value: 'leemj637@gmail.com', href: 'mailto:leemj637@gmail.com', desc: 'Usually the quickest reply' },
+    { label: 'Email', value: 'myungjin00.lee@gmail.com', href: 'mailto:myungjin00.lee@gmail.com', desc: 'Usually the quickest reply' },
     { label: 'CV (PDF)', value: 'View CV', href: 'assets/MyungjinLee_CV.pdf', desc: 'Full curriculum vitae' },
     { label: 'GitHub', value: 'myungjin00', href: 'https://github.com/myungjin00', desc: 'Code & projects' },
     { label: 'LinkedIn', value: 'myungjin00', href: 'https://www.linkedin.com/in/myungjin00', desc: 'Professional profile' },
