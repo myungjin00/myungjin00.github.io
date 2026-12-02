@@ -36,7 +36,7 @@ export async function GET() {
     for (const p of group(h)) add(p.title, 'research', href, p.desc ?? p.org, p.authors, p.org, p.status, p.tags?.join(' '))
   for (const p of sec('Patents & Software Registrations')?.items ?? []) add(p.title, 'research', 'research/#patents', p.detail)
 
-  for (const p of group('Presentations')) add(p.title, 'vitae', 'vitae/#poster-presentations', p.org?.replace('Poster · ', ''), p.period)
+  for (const p of group('Presentations')) add(p.title, 'vitae', 'vitae/#presentations', p.org?.replace('Poster · ', ''), p.period)
   for (const h of ['Education', 'Research Experience', 'Honors & Awards', 'Technical Skills', 'Languages']) {
     const s = sec(h)
     for (const i of s?.items ?? []) add(i.title, 'vitae', `vitae/#${id(h)}`, i.detail, i.period)

@@ -10,18 +10,18 @@ const grp = (h: string) => projectGroups.find(g => g.heading === h)?.items ?? []
 // research in green, study in blue, skills in teal
 const TINT: Record<string, string> = { 'Research Interests': 'green', 'Research Experience': 'green', Grants: 'green', Presentations: 'green', Education: 'blue', 'Honors & Awards': 'blue', 'Technical Skills': 'ref', Languages: 'ref' }
 const order = [
-  { kind: 'vitae', h: 'Research Interests', nav: 'interests' },
+  { kind: 'vitae', h: 'Research Interests', toc: false },
   { kind: 'vitae', h: 'Education' },
   { kind: 'vitae', h: 'Research Experience', nav: 'experience' },
   { kind: 'items', h: 'Grants' },
-  { kind: 'items', h: 'Presentations', label: 'Poster Presentations', nav: 'posters' },
+  { kind: 'items', h: 'Presentations', sub: 'status' },
   { kind: 'vitae', h: 'Honors & Awards', nav: 'honors' },
   { kind: 'vitae', h: 'Technical Skills', nav: 'skills' },
-  { kind: 'vitae', h: 'Languages' },
+  { kind: 'vitae', h: 'Languages', toc: false },
 ]
 ---
 <Base title="Vitae" description="Curriculum vitae of Myungjin Lee."
-  subnav={order.map((o: any) => ({ label: o.nav ?? (o.label ?? o.h).toLowerCase(), href: `#${(o.label ?? o.h).toLowerCase().replace(/[^a-z]+/g, '-')}` }))}>
+  subnav={order.filter((o: any) => o.toc !== false).map((o: any) => ({ label: o.nav ?? (o.label ?? o.h).toLowerCase(), href: `#${(o.label ?? o.h).toLowerCase().replace(/[^a-z]+/g, '-')}` }))}>
   <section class="wrap page">
     <div class="head">
       <h1>Vitae</h1>
@@ -55,7 +55,9 @@ const order = [
         <section class="row" id={(o.label ?? o.h).toLowerCase().replace(/[^a-z]+/g, '-')} style={`--c: var(--${TINT[o.h] ?? 'green'})`}>
           <h2 class="sec">{o.label ?? o.h}</h2>
           <div>
-            {items.map((i: any) => (
+            {(o.sub ? [...new Set(items.map((i: any) => i.status))] : [null]).map((k: any) => <>
+            {k && <p class="subhead mono">{k}s</p>}
+            {items.filter((i: any) => !k || i.status === k).map((i: any) => (
               <div class="item">
                 <span class="when mono">{i.period}</span>
                 <div>
@@ -65,6 +67,7 @@ const order = [
                 </div>
               </div>
             ))}
+            </>)}
           </div>
         </section>
       )
@@ -86,6 +89,8 @@ const order = [
   .row { scroll-margin-top: 20px; margin-bottom: 40px; }
   .row :global(h2.sec) { color: var(--c); }
   .row p { margin: 0 0 8px; }
+  /* a kind of presentation inside Presentations: Posters now, Talks when there are some */
+  .subhead { font-size: calc(12px * var(--fs)); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px !important; }
   .item { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; margin-bottom: 14px; }
   @media (max-width: 560px) { .item { grid-template-columns: 1fr; gap: 2px; } }
   .when { font-size: calc(12.5px * var(--fs)); color: var(--muted); line-height: 1.9; white-space: nowrap; }
