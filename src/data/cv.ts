@@ -130,7 +130,7 @@ export const projectGroups: ProjectGroup[] = [
         org: 'Collaboration with Mayo Clinic',
         status: 'Under review',
         desc: 'How lipid abundance and lysophospholipid signalling relate to the senescence-associated secretory phenotype, across public, in vitro and in vivo senescence models.\n**My role:** the transcriptomic analysis across public, _in vitro_ and _in vivo_ senescence data.',
-        tags: ['Senescence', 'SASP', 'Lipidomics', 'Aging'],
+        tags: ['Senescence', 'SASP', 'Transcriptomics', 'Aging'],
       },
     ],
     note: '* Corresponding author. My name is shown in bold.',
@@ -284,7 +284,7 @@ export const vitae: VitaeSection[] = [
         title: 'Machine Learning & Data Mining for Bioinformatics',
         items: [
           'Network Biology',
-          'Omics-based Target Discovery',
+          'Multi-omics Integration for Target Discovery',
           'Multimodal AI for Biomedical Problems',
         ],
       },
