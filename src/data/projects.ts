@@ -13,7 +13,7 @@ export const projects: ProjectCard[] = [
   {
     slug: 'sjoint',
     title: 'SJoINT',
-    line: 'Reading a molecule twice, as atoms and as substructures, with structure-constrained cross-attention.',
+    line: 'Interpretable molecular property prediction: a molecule read as atoms and as substructures, joined by structure-constrained cross-attention.',
     axis: 'mol',
     period: 'Sep 2024 – now',
     role: 'First author',
@@ -21,7 +21,7 @@ export const projects: ProjectCard[] = [
   {
     slug: 'magnet',
     title: 'MAGNET',
-    line: 'Three ways to cut a molecule into fragments, joined into one meta-graph.',
+    line: 'Molecular property prediction from three ways of cutting a molecule into fragments, joined into one meta-graph.',
     axis: 'mol',
     period: 'Nov 2024 – now',
     role: 'Second author',
