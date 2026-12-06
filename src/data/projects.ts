@@ -40,7 +40,7 @@ export const projects: ProjectCard[] = [
     title: 'Lipids and the SASP',
     line: 'How much lipid a senescent cell carries, and how loudly it signals.',
     axis: 'cell',
-    period: 'May 2024 – now',
+    period: 'Apr 2025 – now',
     role: 'Analysis',
   },
   {
