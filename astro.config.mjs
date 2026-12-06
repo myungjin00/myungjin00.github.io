@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config'
+import { unified } from '@astrojs/markdown-remark'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { visit } from 'unist-util-visit'
@@ -31,8 +32,11 @@ export default defineConfig({
   base: (process.env.ASTRO_BASE ?? '/'),
   trailingSlash: 'always',
   markdown: {
-    remarkPlugins: [remarkMath, remarkBase],
-    rehypePlugins: [rehypeKatex, rehypeBase],
+    // the unified processor keeps the math and base-path plugins; Astro 7's default processor does not run them
+    processor: unified({
+      remarkPlugins: [remarkMath, remarkBase],
+      rehypePlugins: [rehypeKatex, rehypeBase],
+    }),
     // two themes, emitted as CSS variables rather than baked colours, because a single light
     // theme put dark syntax on a dark background the moment the page went dark
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
