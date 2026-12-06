@@ -13,7 +13,7 @@ served from a sub-path.
 ```
 src/pages/        the pages; projects/ has one page per project
 src/layouts/      Base (header, nav, search, footer) and Project
-src/data/         cv.ts is the single source for the CV, news and project data
+src/data/         cv.ts holds the CV and news, projects.ts the project cards
 src/content/blog/ the notes, in English and Korean, paired by `group`
 src/scripts/      the canvas scenes, the contact terminal, the seasonal layer
 scripts/          the self-checks (figure generation lives alongside, untracked)

@@ -70,7 +70,7 @@ It is tempting to hand DESeq2 a TPM matrix. Do not. The tools model counts, and 
 
 A gene at 10 counts and a gene at 10,000 counts can both normalise to the same value, but one is far better measured than the other. The negative binomial model DESeq2 fits uses the raw magnitude to estimate how variable a gene is, and that variance estimate is what decides significance. Feed it normalised values and it has no way to tell a confident measurement from a noisy one.
 
-So: give the tool raw counts and let it compute its own size factors. Use TPM for description — plots, comparisons between genes, input to methods that ask for abundance — and nothing else.
+<mark class="blue">So: give the tool raw counts and let it compute its own size factors.</mark> Use TPM for description — plots, comparisons between genes, input to methods that ask for abundance — and nothing else.
 
 ## Summary
 

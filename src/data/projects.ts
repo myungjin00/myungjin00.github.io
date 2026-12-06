@@ -8,7 +8,6 @@ export type ProjectCard = {
   role: string
 }
 
-// in order of importance, which is also the order I joined them
 export const projects: ProjectCard[] = [
   {
     slug: 'sjoint',

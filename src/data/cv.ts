@@ -1,43 +1,15 @@
-// =============================================================================
-//  CV CONTENT — edit this file to update the site. Nothing else needs touching.
-// =============================================================================
-
 export const profile = {
-  name: 'Myungjin Lee',
   nameKo: '이명진',
-  // First name is rendered bold, like the reference site.
-  firstName: 'Myungjin',
-  lastName: 'Lee',
-  role: 'M.E. in Computer Science & Artificial Intelligence',
-  major: 'AI in Healthcare and Medicine',
-  // Keyword line under the name — what I do. Degree/lab shown on its own line below.
   headline: 'AI for Drug Discovery · Molecular Property Prediction · Graph Learning · XAI',
   degree: 'M.E. · Post-Master Researcher',
   location: 'Seoul, South Korea',
-  lab: { label: 'PRISM Lab (Dongguk Univ.)', href: 'https://sangsoolim.notion.site' },
-  // External nav link (e.g. Notion notes/blog). Opens in a new tab.
-  notes: {
-    label: 'blog',
-    href: 'https://myungjinlee.notion.site/Myungjin-s-Notes-3baa81750c2e80388ed7e6e6676f308c',
-  },
-  // Place the image file at public/assets/profile_2609.jpg (portrait works best).
-  photo: '/assets/profile_2609.jpg',
-  email: 'myungjin00.lee@gmail.com',
-  links: [
-    { label: 'Email', href: 'mailto:myungjin00.lee@gmail.com' },
-    { label: 'GitHub', href: 'https://github.com/myungjin00' },
-    { label: 'CV (PDF)', href: 'assets/MyungjinLee_CV.pdf' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/myungjin00' },
-  ],
+  lab: { href: 'https://sangsoolim.notion.site' },
 }
 
 
-// Closing call-to-action on the About page.
-// "here" links to the CV (PDF); the word "e-mail" is rendered as a mailto link.
 export const aboutClosing = {
   before: 'More of the work is under',
   hereLabel: 'Research',
-  hereHref: 'assets/MyungjinLee_CV.pdf',
   mid: ' \u2014 the fastest way to reach me is',
   after: '.',
 }
