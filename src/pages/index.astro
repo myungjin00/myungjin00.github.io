@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
-import { news, projectGroups, profile, aboutClosing } from '../data/cv'
+import { news, projectGroups, profile, aboutClosing, contact } from '../data/cv'
 import { projects } from '../data/projects'
 import { u, tone, newsHtml } from '../lib'
 import { newsIcon } from '../data/icons'
@@ -33,7 +33,7 @@ const selected = projects.filter(p => p.slug !== 'olfactory').map(p => {
         <p>Most of it is <span class="hl">graph-based molecular representation learning</span> and <span class="hl">molecular property prediction</span> — and making those predictions legible: instead of a black-box predictor, I build attention-based models whose weights point to the substructures behind each answer. I have also worked on drug repurposing, and on <span class="hl blue">transcriptomic analysis</span> of cellular senescence and aging-related MASLD (metabolic dysfunction-associated steatotic liver disease).</p>
         <p>Next I want to carry molecular representation learning into predicting drug–target interactions and drug responses, and to integrate it with transcriptomic and other omics data, so that structure connects to what a compound does in a cell. I am looking for a research position where that work continues.</p>
       </div>
-      <p class="closing">{aboutClosing.before} <a href={u('research/')}>{aboutClosing.hereLabel}</a>{aboutClosing.mid} <a href={u('contact/')}>email</a>{aboutClosing.after}</p>
+      <p class="closing">{aboutClosing.before} <a href={u('research/')}>{aboutClosing.hereLabel}</a>{aboutClosing.mid} <a href={contact.links.find(l => l.label === 'Email')!.href}>email</a>{aboutClosing.after}</p>
     </div>
     <figure class="portrait">
       <img src={u('assets/profile_2609.jpg')} alt="Portrait of Myungjin Lee" width="520" height="693">
