@@ -43,7 +43,7 @@ export const news: NewsItem[] = [
   },
   {
     date: 'Sep 2024',
-    text: '🌱 Received a Research Subsidy for Master’s Students (IITP, MSIT) as Principal Investigator.',
+    text: '🌱 Received a Research Subsidy for Master’s Students (NRF, MSIT) as Principal Investigator.',
   },
   {
     date: 'Jan 2024',
@@ -154,7 +154,7 @@ export const projectGroups: ProjectGroup[] = [
       {
         period: 'Sep 2024 – Aug 2025',
         title: '석사과정생 연구장려금지원사업 (Research Subsidies for Master’s Students)',
-        org: 'IITP (MSIT) · No. S-2025-A0434-00016',
+        org: 'NRF (MSIT) · No. RS-2024-00466022',
         role: 'Principal Investigator',
         status: 'PI',
         desc: 'Individual grant for research on junction-tree-based multi-task molecular graph representation learning. The direction became SJoINT.',
@@ -181,7 +181,7 @@ export const projectGroups: ProjectGroup[] = [
         tags: ['Single-cell RNA-seq', 'Bulk RNA-seq', 'Omics Analysis', 'Cellular Senescence'],
       },
       {
-        period: 'Jul 2025 – Present',
+        period: 'Jul 2025 – Dec 2026',
         title: '개방형 AI 신약개발·데이터 분석 플랫폼 개발센터 (Open Platform Center for AI-Powered Drug Discovery and Analytics)',
         org: 'Bio & Medical Technology Development Program, NRF (MSIT) · No. RS-2025-18732993',
         pi: 'Dr. Minho Lee (Dongguk University)',

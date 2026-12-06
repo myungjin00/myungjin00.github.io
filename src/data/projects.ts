@@ -30,8 +30,7 @@ export const projects: ProjectCard[] = [
     title: 'Aging-related MASLD',
     line: 'A curated database of public liver transcriptomes, and what they say about aging.',
     axis: 'cell',
-    // the grant ran Mar 2025 – Feb 2026; the analysis and the manuscript did not stop with it
-    period: 'Mar 2025 – now',
+    period: 'Mar 2025 – Feb 2026',
     role: 'Participating researcher',
   },
   {
@@ -55,7 +54,7 @@ export const projects: ProjectCard[] = [
     title: 'Drug repurposing benchmark & KBDI',
     line: 'A knowledge-graph benchmark over 3,379 drugs and 935 diseases, deployed on KBDI.',
     axis: 'bridge',
-    period: 'Jul 2025 – now',
+    period: 'Jul 2025 – Dec 2026',
     role: 'Participating researcher',
   },
 ]
