@@ -54,6 +54,8 @@ const pageTitle = title === 'Myungjin Lee' ? title : `${title} · Myungjin Lee`
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{pageTitle}</title>
   <meta name="description" content={description}>
+  <!-- kept out of search on purpose (2026-12-06): visitors come through the CV and LinkedIn links -->
+  <meta name="robots" content="noindex">
   <link rel="canonical" href={new URL(path, Astro.site)}>
   <meta property="og:type" content="website">
   <meta property="og:url" content={new URL(path, Astro.site)}>

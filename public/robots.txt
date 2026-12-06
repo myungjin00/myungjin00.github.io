@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://myungjin00.github.io/sitemap-index.xml
