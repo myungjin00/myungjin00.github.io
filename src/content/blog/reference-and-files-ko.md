@@ -34,7 +34,7 @@ tags: [reference genome, annotation, GTF, BAM, file formats]
 
 GTF는 표다. feature 하나당 한 줄이고, 염색체·시작·끝 좌표 (coordinate)·strand·feature 종류(gene, transcript, exon), 그리고 마지막 열에 유전자 ID와 이름이 담긴 속성들이 들어간다.
 
-**세려면 두 파일이 다 필요하다.** 정렬 (alignment) 도구는 참조 유전체로 read가 어디서 왔는지 찾고, 세는 도구는 annotation으로 그 위치가 어느 유전자인지 정한다. annotation을 바꾸면 read가 똑같아도 count가 바뀐다. assembly와 마찬가지로 annotation의 **출처와 버전**도 method의 일부다.
+**세려면 두 파일이 다 필요하다.** 정렬 (alignment) 도구는 참조 유전체로 read가 어디서 왔는지 찾고, 세는 도구는 annotation으로 그 위치가 어느 유전자인지 정한다. <mark class="blue">annotation을 바꾸면 read가 똑같아도 count가 바뀐다. assembly와 마찬가지로 annotation의 **출처와 버전**도 method의 일부다.</mark>
 
 - **GENCODE와 Ensembl** — 같은 유전자 집합이다. GENCODE는 거기에 속성 (attribute)을 더 얹어서 내보내고 사람·생쥐의 표준 선택이며, Ensembl은 포장 방식이 다르다
 - **RefSeq** — 따로 큐레이션되고, 더 보수적이며 유전자당 전사체 (transcript)가 적다

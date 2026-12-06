@@ -7,7 +7,7 @@ updated: 2026-11
 lang: en
 group: sequence-to-protein
 topic: Bioinformatics
-subtopic: Sequences
+subtopic: Sequencing
 tags: [sequence, central dogma, alignment, MSA, proteins]
 ---
 
@@ -92,7 +92,7 @@ The chain does not stay a chain. It folds, and the folding is described in level
 
 A **domain** is a part of the chain that folds independently and often carries a function by itself. A **fold** is the overall shape a domain takes, and unrelated sequences can share one.
 
-The reason this matters for anything downstream: function lives in the tertiary structure, not the string. A drug binds a **pocket** — a cleft on the folded surface — and the residues lining that pocket can be far apart in the sequence and close together in space. Which is exactly what the coevolution signal in an MSA was pointing at.
+The reason this matters for anything downstream: <mark class="blue">function lives in the tertiary structure, not the string.</mark> A drug binds a **pocket** — a cleft on the folded surface — and the residues lining that pocket can be far apart in the sequence and close together in space. Which is exactly what the coevolution signal in an MSA was pointing at.
 
 ## Summary
 

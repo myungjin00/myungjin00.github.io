@@ -11,7 +11,7 @@ B, DIST = ROOT / 'src/content/blog', ROOT / 'dist'
 TODAY = datetime.date.today()
 
 TOPICS = {'Linux', 'Git', 'Python', 'R', 'Machine learning', 'Graphs', 'Cheminformatics', 'Bioinformatics'}
-SUBS = {'Basics', 'Evaluation', 'Representation', 'Prediction', 'Transcriptomics', 'Cell biology', 'Gene sets'}
+SUBS = {'Basics', 'Evaluation', 'Representation', 'Prediction', 'Transcriptomics', 'Cell biology', 'Gene sets', 'Sequencing'}
 CATS = {'review', 'concept', 'tutorial'}
 # renderings the house style forbids, with what to use instead
 BANNED = {

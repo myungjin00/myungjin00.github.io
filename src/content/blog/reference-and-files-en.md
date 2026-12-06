@@ -34,7 +34,7 @@ The reference tells you the letters. It does not tell you which stretches are ge
 
 A GTF is a table: one line per feature, with the chromosome, the start and end coordinate, the strand, the feature type (gene, transcript, exon) and a final column of attributes carrying the gene ID and name.
 
-Counting needs both files. The aligner uses the reference to find where a read came from; the counter uses the annotation to decide which gene that position belongs to. Change the annotation and the counts change, even with identical reads — so, like the assembly, the annotation **source and version** are part of the method:
+Counting needs both files. The aligner uses the reference to find where a read came from; the counter uses the annotation to decide which gene that position belongs to. <mark class="blue">Change the annotation and the counts change, even with identical reads — so, like the assembly, the annotation **source and version** are part of the method</mark>:
 
 - **GENCODE and Ensembl** — the same gene set. GENCODE ships it with extra attributes and is the usual choice for human and mouse; Ensembl packages it differently
 - **RefSeq** — curated independently, more conservative, fewer transcripts per gene

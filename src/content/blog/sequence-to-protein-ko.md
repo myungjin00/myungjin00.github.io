@@ -7,7 +7,7 @@ updated: 2026-11
 lang: ko
 group: sequence-to-protein
 topic: Bioinformatics
-subtopic: Sequences
+subtopic: Sequencing
 tags: [sequence, central dogma, alignment, MSA, proteins]
 ---
 
@@ -92,7 +92,7 @@ Mouse   M K T A Y I A K Q R Q I - F I K
 
 **도메인** (domain)은 사슬 중 독립적으로 접히고 혼자서도 기능을 갖는 경우가 많은 부분이다. **폴드** (fold)는 도메인이 취하는 전체 모양이고, 서로 무관한 서열이 같은 폴드를 공유할 수 있다.
 
-이것이 뒤따르는 모든 작업에서 중요한 이유는 이렇다. **기능은 문자열이 아니라 3차 구조에 있다.** 약물은 **포켓** (pocket)에 결합한다 — 접힌 표면의 틈이다 — 그리고 그 포켓을 이루는 잔기들은 서열에서는 멀리 떨어져 있고 공간에서는 붙어 있을 수 있다. MSA의 공진화 신호가 가리키던 게 바로 그것이다.
+이것이 뒤따르는 모든 작업에서 중요한 이유는 이렇다. <mark class="blue">**기능은 문자열이 아니라 3차 구조에 있다.**</mark> 약물은 **포켓** (pocket)에 결합한다 — 접힌 표면의 틈이다 — 그리고 그 포켓을 이루는 잔기들은 서열에서는 멀리 떨어져 있고 공간에서는 붙어 있을 수 있다. MSA의 공진화 신호가 가리키던 게 바로 그것이다.
 
 ## 요약
 

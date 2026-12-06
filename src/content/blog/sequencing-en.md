@@ -15,7 +15,7 @@ Every RNA-seq analysis I do starts from a count matrix, and the [note on getting
 
 ## A sequencer reads fragments, not molecules
 
-The intuition people start with is that a sequencer takes a DNA molecule and reads it from one end to the other. It does not. The sample is first broken into **short fragments**, and the machine reads a stretch from the end of each one. One such stretch is a **read**.
+The intuition people start with is that a sequencer takes a DNA molecule and reads it from one end to the other. It does not. <mark class="blue">The sample is first broken into **short fragments**, and the machine reads a stretch from the end of each one.</mark> One such stretch is a **read**.
 
 A read from the usual short-read machines is 50–300 bases long. A gene is thousands. So nothing is read whole — the original sequence has to be reconstructed afterwards, either by aligning each read back to a reference genome or by assembling the reads against each other.
 
