@@ -3,7 +3,7 @@ title: "From a GEO accession to a count matrix"
 date: 2026-06-12
 description: "What GSE, GSM, GPL and SRR actually point at · getting FASTQ out of SRA · what a FASTQ record contains and what FastQC is telling you · trim, align or pseudo-align, count · why the annotation version is part of your method · and when to just use the submitter's counts"
 category: tutorial
-updated: 2026-07
+updated: 2026-12
 lang: en
 group: geo-fastq
 topic: Bioinformatics
@@ -46,7 +46,7 @@ gzip SRR12345678_*.fastq      # fasterq-dump writes them uncompressed, and they 
 
 `--split-files` writes the two mates of a paired-end run to `_1` and `_2` (fasterq-dump's default, `--split-3`, does the same and puts unpaired reads in a third file). Merging the mates into one file — `--split-spot`, or the older `fastq-dump` run without a split option — and then treating a paired run as single-end is a common and silent error.
 
-For a whole study, the pipeline route is better than scripting it yourself:
+For a whole study, an established pipeline is an alternative to a hand-written script:
 
 ```bash
 nextflow run nf-core/fetchngs --input ids.csv --outdir fastq/   # ids.csv: one accession per line
@@ -77,7 +77,7 @@ fastqc *.fastq.gz -o qc/ -t 8
 multiqc qc/ -o qc/
 ```
 
-Run FastQC per file and **MultiQC to collapse them into one report** — with 40 samples the individual reports are unreadable and the only question that matters is which samples differ from the others.
+Run FastQC per file and **MultiQC to collapse them into one report** — with 40 samples the individual reports are hard to compare, and the main question is which samples differ from the others.
 
 | Module | What it means |
 | --- | --- |
@@ -87,7 +87,7 @@ Run FastQC per file and **MultiQC to collapse them into one report** — with 40
 | duplication | high is expected in RNA-seq — highly expressed genes are genuinely duplicated |
 | overrepresented sequences | usually rRNA or adapter; look them up before worrying |
 
-<mark>FastQC was written for genome sequencing, and some of its red crosses are normal for RNA-seq.</mark> Duplication and per-base sequence content at the start of reads are the two that scare people for no reason — the latter is random-priming bias and is expected.
+<mark>FastQC was written for genome sequencing, and some of its red crosses are normal for RNA-seq.</mark> Duplication and per-base sequence content at the start of reads are the two most often flagged without indicating a problem — the latter is random-priming bias and is expected.
 
 ## Trim, then quantify
 
@@ -117,7 +117,7 @@ Then one of two routes: map every read to a position on the genome, or skip the 
 salmon quant -i idx -l A -1 t_1.fq.gz -2 t_2.fq.gz -o out/
 ```
 
-For most differential-expression work salmon is the right default — it is an order of magnitude cheaper and the gene-level counts agree closely with the alignment route.
+For most differential-expression work salmon is a common default — it is much cheaper to run, and its gene-level counts agree closely with the alignment route.
 
 ## The parts that silently ruin an analysis
 
@@ -129,11 +129,11 @@ For most differential-expression work salmon is the right default — it is an o
 
 ## When to skip all of this
 
-Many GSEs include a processed count matrix as a supplementary file. Using it is legitimate and often correct — but know what you are accepting:
+Many GSEs include a processed count matrix as a supplementary file. Using it is legitimate, with these consequences:
 
 - it was produced by **someone else's pipeline**, with their aligner and their annotation version;
 - it cannot be combined with counts you generated yourself without a batch effect that is really a pipeline effect;
-- and if you are **merging several studies**, re-quantifying everything from FASTQ with one pipeline is usually the only way to get a comparable matrix.
+- and if you are **merging several studies**, re-quantifying everything from FASTQ with one pipeline is the standard way to get a comparable matrix.
 
 One study, one question: take the supplementary counts. Several studies, pooled: start from FASTQ.
 
@@ -146,11 +146,11 @@ One study, one question: take the supplementary counts. Several studies, pooled:
 - Trimming is often optional with modern aligners
 - **salmon** for gene counts, **STAR** when you need alignments; and `tximport` before DESeq2
 - **The annotation version, strandedness and paired-end handling** are the three that silently ruin an analysis
-- Submitter counts are fine for one study, and the wrong choice when pooling several
+- Submitter counts suit one study, and are a poor fit when pooling several
 
 ## References
 
 - [GEO documentation](https://www.ncbi.nlm.nih.gov/geo/info/overview.html) · [SRA toolkit](https://github.com/ncbi/sra-tools)
-- [nf-core/rnaseq](https://nf-co.re/rnaseq) and [nf-core/fetchngs](https://nf-co.re/fetchngs) — the pipelines worth using instead of your own scripts
+- [nf-core/rnaseq](https://nf-co.re/rnaseq) and [nf-core/fetchngs](https://nf-co.re/fetchngs) — community-maintained pipelines for these steps
 - Patro et al., [Salmon provides fast and bias-aware quantification of transcript expression](https://doi.org/10.1038/nmeth.4197), *Nat. Methods* (2017)
 - Soneson, Love & Robinson, [Differential analyses for RNA-seq: transcript-level estimates improve gene-level inferences](https://doi.org/10.12688/f1000research.7563.2), *F1000Research* (2016) — why `tximport` exists

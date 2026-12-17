@@ -1,9 +1,9 @@
 ---
 title: "전이학습: pre-training과 fine-tuning"
 date: 2025-01-17
-description: "사전학습과 fine-tuning의 두 단계 · pretext task의 답이 왜 쓸모없어도 되는가 · 학습률과 치명적 망각 · negative transfer와 백본 고르는 기준"
+description: "사전학습과 fine-tuning의 두 단계 · pretext task의 답이 목적이 아닌 이유 · 학습률과 치명적 망각 · negative transfer와 백본 고르는 기준"
 category: concept
-updated: 2025-02
+updated: 2026-12
 lang: ko
 group: transfer
 topic: Machine learning
@@ -43,7 +43,7 @@ tags: [transfer learning, pre-training, fine-tuning]
 
 ## 1단계 — pre-training
 
-큰 데이터에서 **pretext task**를 풀게 한다. 그 과제의 답 자체는 쓸모없다. 과제를 푸는 과정에서 생기는 **표현**이 목적이다.
+큰 데이터에서 **pretext task**를 풀게 한다. 그 과제의 답 자체는 이후에 쓰지 않는다. 과제를 푸는 과정에서 생기는 **표현**이 목적이다.
 
 분자 쪽에서 쓰는 pretext task들이다.
 
@@ -66,7 +66,7 @@ masking은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있�
 | **linear probing** | 고정 | 라벨이 수백 개 수준일 때, 또는 도착지가 사전학습 도메인과 가까울 때 — 표현 자체를 평가하는 방법이기도 하다 |
 | **전체 fine-tuning** | 함께 학습 | 라벨이 수천 개 이상일 때, 또는 도착지가 사전학습 도메인과 멀 때 — 보통의 경우이고, 학습률은 낮게 |
 
-전체 fine-tuning이 보통 더 좋지만, 학습률이 크면 사전학습으로 얻은 것을 **덮어써 버린다**. 사전학습 때보다 10배쯤 작은 학습률에서 시작하는 것이 보통이다.
+라벨이 충분하면 전체 fine-tuning의 점수가 더 높은 경우가 많지만, 학습률이 크면 사전학습으로 얻은 것을 **덮어써 버린다**. 사전학습 때보다 작은 학습률에서 시작하는 것이 일반적이고, 정확한 값은 validation 데이터로 조정한다.
 
 ## 왜 되는가
 
@@ -84,9 +84,9 @@ masking은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있�
 
 **2. 치명적 망각 (catastrophic forgetting).** 학습률이 높거나 에폭 (epoch)이 많으면 사전학습된 가중치가 과제 데이터에 눌려 사라진다. 결국 무작위 초기화와 다를 바 없어진다.
 
-**3. 과제에 전혀 맞지 않는 pretext task.** 사전학습이 항상 이득은 아니다. pretext task가 최종 과제와 무관한 특징만 키우면 **negative transfer**가 일어나 오히려 나빠진다. <mark class="blue">그래서 사전학습 손실이 낮다는 것만으로 좋은 백본이라고 할 수 없고, downstream 성능으로 골라야 한다.</mark>
+**3. 과제에 전혀 맞지 않는 pretext task.** 사전학습이 항상 이득은 아니다. pretext task가 최종 과제와 무관한 특징만 키우면 **negative transfer**가 일어나 오히려 나빠진다. <mark class="blue">같은 이유로 사전학습 손실이 낮다고 좋은 백본이 보장되지는 않으며, 백본은 downstream 성능으로 비교한다.</mark>
 
-**4. 평가가 오염될 때.** 사전학습 데이터에 테스트 분자가 들어 있으면 점수가 부풀려진다. 사전학습 데이터와 벤치마크의 겹침은 반드시 확인해야 한다.
+**4. 평가가 오염될 때.** 사전학습 데이터에 테스트 분자가 들어 있으면 점수가 부풀려진다. 사전학습 데이터와 벤치마크의 겹침은 따로 확인해 둘 만하다.
 
 ## 용어들의 관계
 
@@ -98,17 +98,17 @@ masking은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있�
 
 즉 포함 관계다. 전이학습 ⊃ 사전학습·fine-tuning ⊃ 자기지도 사전학습.
 
-> **일반적으로 보면.** 의료 영상이 좋은 비유다. 라벨 붙은 흉부 X-ray는 가장 큰 공개 데이터도 수십만 장이고 대부분의 임상 데이터는 훨씬 적어서 보통 학습에 쓰는 수백만 장과는 거리가 먼데, ImageNet 120만 장으로 사전학습한 모델은 이미 모서리·질감·형태를 알고 있어서 "이 음영이 병변인가"만 배우면 된다. 라벨 없는 분자로 먼저 학습시키는 이유와 정확히 같다.
+> **일반적으로 보면.** 의료 영상이 가까운 비유다. 라벨 붙은 흉부 X-ray는 가장 큰 공개 데이터도 수십만 장이고 대부분의 임상 데이터는 훨씬 적어서, 모델을 보통 학습시키는 수백만 장에 못 미친다. 그래도 ImageNet 120만 장으로 사전학습한 모델은 이미 모서리·질감·형태를 알고 있어서 "이 음영이 병변인가"만 배우면 된다. 라벨 없는 분자로 먼저 사전학습하는 것도 같은 논리다.
 
 ## 정리
 
 - 라벨 없는 큰 데이터로 표현을 배우고, 라벨 있는 작은 데이터로 마무리한다
 - encoder만 옮기고 head는 새로 붙인다
 - fine-tuning은 학습률을 낮게 — 높으면 배운 걸 지운다
-- 도메인이 멀면 안 되고, 겹침은 확인해야 하고, 백본은 downstream 성능으로 고른다
+- 도메인 간 거리를 살피고, 겹침을 확인하고, 백본은 downstream 성능으로 고른다
 
 ## 참고
 
-- Pan & Yang, [A Survey on Transfer Learning](https://doi.org/10.1109/TKDE.2009.191), *IEEE TKDE* (2010) — 용어 정리의 기준이 된 서베이
+- Pan & Yang, [A Survey on Transfer Learning](https://doi.org/10.1109/TKDE.2009.191), *IEEE TKDE* (2010) — 용어를 정리한, 널리 인용되는 서베이
 - Hu et al., [Strategies for Pre-training Graph Neural Networks](https://arxiv.org/abs/1905.12265) (ICLR 2020) — negative transfer를 분자 그래프에서 보고한 논문
-- Kornblith et al., [Do Better ImageNet Models Transfer Better?](https://arxiv.org/abs/1805.08974) (CVPR 2019) — 강한 상관이지만(고정 feature에서 $r = 0.99$, 파인튜닝에서 $0.96$), ImageNet 정확도를 올리는 정규화가 전이에 더 나쁜 feature를 남길 수 있다는 단서가 붙는다
+- Kornblith et al., [Do Better ImageNet Models Transfer Better?](https://arxiv.org/abs/1805.08974) (CVPR 2019) — 강한 상관이지만 (고정 feature에서 $r = 0.99$, fine-tuning에서 $0.96$), ImageNet 정확도를 올리는 정규화가 전이에 더 나쁜 feature를 남길 수 있다는 단서가 붙는다

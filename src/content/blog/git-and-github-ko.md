@@ -3,14 +3,14 @@ title: "Git과 GitHub"
 date: 2024-08-09
 description: "Git과 GitHub가 어떻게 다른가 · working → staging → local → remote · revert와 reset의 차이 · 커밋하면 안 되는 것들"
 category: tutorial
-updated: 2024-08
+updated: 2026-12
 lang: ko
 group: git
 topic: Git
 tags: [git, github]
 ---
 
-둘을 같은 말처럼 쓰는 경우가 많은데, 먼저 구분해 둘 필요가 있다. 어느 명령이 무슨 일을 하는지 헷갈리는 이유 대부분이 지금 둘 중 어느 쪽에 말하고 있는지 모르는 데서 온다.
+둘을 같은 말처럼 쓰는 경우가 많지만 서로 다른 것이다. 명령이 둘 중 어느 쪽을 상대하는지 알면 그 명령이 무슨 일을 하는지도 분명해진다.
 
 ## Git과 GitHub는 다르다
 
@@ -63,7 +63,7 @@ Git을 이해하는 데 필요한 핵심 개념이다. 모든 파일은 셋 중 
 | staged | 다음 commit에 넣기로 표시함 |
 | committed | 로컬 저장소에 기록됨 |
 
-staging이 왜 있는지는 처음에 잘 이해되지 않는다. 이유는 **한 번에 고친 것 중 일부만 commit할 수 있게** 하기 위해서다. 버그 수정과 오타 수정을 같이 했다면 따로 commit하는 편이 나중에 읽기 좋다.
+staging이 왜 있는지는 처음에 잘 이해되지 않는다. **한 번에 고친 것 중 일부만 commit할 수 있게** 하려는 것이다. 버그 수정과 오타 수정을 같이 했다면 따로 commit하는 편이 나중에 읽기 좋다.
 
 ## 시작하기
 
@@ -102,7 +102,7 @@ git fetch                      # 가져오기만 (합치지 않음)
 
 `origin`은 기본 원격의 이름이고, `main`은 기본 branch의 이름이다. 둘 다 관례일 뿐 바꿀 수 있다.
 
-> **`pull`은 `fetch` + `merge`이다.** 무엇이 올지 먼저 보고 싶으면 `git fetch` 다음 `git log HEAD..origin/main`으로 확인하고 합친다. `HEAD`는 지금 내가 서 있는 지점이라, 저 범위는 원격에는 있고 내게는 없는 commit들이다.
+> **`pull`은 `fetch` + `merge`이다.** 무엇이 올지 먼저 보고 싶으면 `git fetch` 다음 `git log HEAD..origin/main`으로 확인하고 합친다. `HEAD`는 지금 작업 중인 지점이라, 저 범위는 원격에는 있고 로컬에는 없는 commit들이다.
 
 ## branch
 
@@ -116,7 +116,7 @@ git merge feature-x            # 현재 branch에 feature-x를 합침
 git branch -d feature-x        # 다 쓴 branch 삭제
 ```
 
-예전 자료에는 `git checkout -b`가 나온다. 여전히 동작하지만, `checkout`이 너무 많은 일을 해서 Git 2.23부터 **`switch`** (branch 이동)와 **`restore`** (파일 되돌리기)로 나뉘었다. 새로 배운다면 이쪽이 헷갈리지 않는다.
+예전 자료에는 `git checkout -b`가 나온다. 여전히 동작하지만, `checkout`이 너무 많은 일을 해서 Git 2.23부터 **`switch`** (branch 이동)와 **`restore`** (파일 되돌리기)로 나뉘었다. 새 명령은 각각 한 가지 일만 하므로 구분하기 쉽다.
 
 ## 되돌리기 (undo)
 
@@ -155,7 +155,7 @@ Git에는 없고 GitHub가 얹은 것들이다.
 
 | 기능 | 무엇 |
 | --- | --- |
-| Pull Request | 내 브랜치를 합쳐달라고 요청하고 리뷰받는 자리 |
+| Pull Request | 내 branch를 합쳐 달라고 요청하고 리뷰받는 자리 |
 | Issues | 할 일과 버그 기록 |
 | Actions | push할 때 자동으로 돌리는 작업 (테스트, 배포) |
 | Pages | 저장소를 웹사이트로 (이 사이트도 그렇다) |
@@ -179,7 +179,7 @@ Git에는 없고 GitHub가 얹은 것들이다.
 
 **commit 메시지.** 현재형 명령문으로 짧게 쓰는 것이 관례다. `Fix data loader` 쪽이 `fixed the data loader bug`보다 낫다. 한 줄 제목 다음 빈 줄, 그 아래 이유를 적으면 충분하다.
 
-**실수로 큰 파일을 commit했을 때.** 아직 push하지 않았고 직전 commit이라면 `git reset HEAD~1`(파일은 디스크에 남는다) 후 `.gitignore`에 추가하면 된다. 이미 push했다면 기록을 다시 쓰는 작업이 필요하고 간단하지 않으므로, 애초에 `.gitignore`를 먼저 쓰는 것이 낫다.
+**실수로 큰 파일을 commit했을 때.** 아직 push하지 않았고 직전 commit이라면 `git reset HEAD~1`(파일은 디스크에 남는다) 후 `.gitignore`에 추가하면 된다. 이미 push했다면 기록을 다시 쓰는 작업이 필요하고 간단하지 않다. 첫 commit 전에 `.gitignore`를 써 두면 이런 상황을 피할 수 있다.
 
 저장소는 배포 단위이기도 하다. [Dockerfile](../docker-ko/)이 그 안에 들어 있고, image가 무엇으로 빌드되는지는 그 commit 시점의 저장소 내용이 정한다.
 

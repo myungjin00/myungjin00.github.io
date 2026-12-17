@@ -1,9 +1,9 @@
 ---
 title: "Activity-cliff awareness: putting the cliff into the loss function"
 date: 2026-11-07
-description: "Most models treat activity cliffs as a thing to measure afterwards. This one mines cliff triplets during training and adds a contrastive term, so the latent space is reshaped where the structure–activity surface is discontinuous."
+description: "An activity-cliff awareness (ACA) loss: cliff triplets are mined during training and a contrastive term is added to the regression loss, so the latent space is reshaped where the structure–activity relationship is discontinuous. Evaluated on 52 datasets across four task types."
 category: review
-updated: 2026-11
+updated: 2026-12
 lang: en
 topic: Cheminformatics
 subtopic: Prediction
@@ -19,7 +19,7 @@ draft: true
 
 ## How cliffs are usually handled
 
-[Activity cliffs](../activity-cliff-en/) are usually handled as a reporting problem: train normally, then split the test error into cliff and non-cliff and admit the cliff half is worse. The benchmark that popularised this, [MoleculeACE](../activity-cliff-en/), ends with the uncomfortable finding that fingerprints plus an SVM (support vector machine) beat graph neural networks (GNNs) on exactly those pairs.
+[Activity cliffs](../activity-cliff-en/) are usually handled at evaluation time: train normally, then split the test error into cliff and non-cliff compounds. The benchmark that established this practice, [MoleculeACE](../activity-cliff-en/), found that fingerprints plus an SVM (support vector machine) beat graph neural networks (GNNs) on exactly those compounds.
 
 <mark>This paper does something different: it puts the cliff into the loss.</mark>
 
@@ -39,25 +39,25 @@ $$
 \mathcal{L} = \mathcal{L}_{\text{reg}} + \alpha \,\mathcal{L}_{\text{triplet}}
 $$
 
-Each training step looks for *high-value* activity-cliff triplets — anchor, a molecule close in activity, and a molecule close in structure but far in activity — and penalises the arrangement where the structural neighbour is also the latent neighbour. The factor $\alpha$ sets how hard the latent space is bent.
+Each training step looks for *high-value* activity-cliff triplets — anchor, a molecule close in activity, and a molecule close in structure but far in activity — and penalises the arrangement where the structural neighbour is also the latent neighbour. Two cut-offs on the activity difference decide what counts as close and far, and the factor $\alpha$ sets how hard the latent space is bent.
 
 <figure>
 <img src="/assets/fig/aca-fig1.png" alt="The ACA loss and the ACANET architecture" width="2003" height="1637">
-<figcaption><b>Figure 1.</b> The loss and the model. <b>(a)</b> Per batch, cliff triplets are mined online and the ACA loss is computed alongside the regression term. <b>(b)</b> ACANET itself is an ordinary GNN — the contribution is the objective, not the architecture, which is why it transfers across backbones.
+<figcaption><b>Figure 1.</b> The loss and the model. <b>(a)</b> Per batch, cliff triplets are mined online and the ACA loss is computed alongside the regression term. <b>(b)</b> ACANET itself is a standard GNN (PNA by default); the contribution is the objective, and the paper tests it on four backbones — GCN, GIN, GAT and PNA.
 <br><span class="credit">Cui et al., <a href="https://doi.org/10.1038/s41467-026-75713-2"><i>Nat. Commun.</i> <b>17</b> (2026)</a> &#183; paper figure, Figure 1</span></figcaption>
 </figure>
 
-**The mining is online.** Enumerating all cliff pairs is $O(n^2)$ and most of them teach nothing; mining per batch keeps the cost down and keeps the triplets hard as training moves.
+**The mining is online.** Triplets are selected in each batch from the model's current state, which the paper describes as more efficient and scalable than mining offline; only triplets whose loss is still above zero count as high-value.
 
 ## What it does to the latent space
 
 <figure>
 <img src="/assets/fig/aca-fig6.png" alt="Chemical space and the latent spaces learned with and without ACA on the BRAF dataset" width="2000" height="2516">
-<figcaption><b>Figure 6.</b> BRAF inhibitors, in three spaces: the original chemical space, the latent space without awareness, and the latent space with it. The claim being made is visual but checkable &mdash; after training with ACA, molecules that sit together have similar activity, not just similar structure.
+<figcaption><b>Figure 6.</b> BRAF inhibitors, in three spaces: the original chemical space, the latent space without awareness, and the latent space with it. The paper reports that after training with ACA, molecules that sit together have similar activity, not just similar structure.
 <br><span class="credit">Cui et al., <a href="https://doi.org/10.1038/s41467-026-75713-2"><i>Nat. Commun.</i> <b>17</b> (2026)</a> &#183; paper figure, Figure 6</span></figcaption>
 </figure>
 
-The paper backs the picture with two quantities that move in the right direction during training: the number of mined cliff violations falls, and a **label-incoherence index** — how much a molecule's activity disagrees with its latent neighbours — drops.
+The paper backs the picture with two quantities. With ACA the number of high-value cliff-triplet violations falls steadily during training, whereas regression training alone leaves it essentially unchanged; and a **label-incoherence index** — how much a molecule's activity disagrees with its latent neighbours — is lower in the ACA latent space.
 
 ## Evaluation
 
@@ -65,14 +65,14 @@ The paper evaluates on **52 datasets across four task types**:
 
 | Task | What it tests |
 | --- | --- |
-| low-sample, narrow-scaffold series | the congeneric series a med-chem team actually works on |
-| large mixed-scaffold benchmarks | the 30 MoleculeACE targets |
-| matched-pair cliff classification | is this pair a cliff — a different question from predicting potency |
-| ADMET (absorption, distribution, metabolism, excretion, toxicity) | whether the idea survives outside bioactivity |
+| low-sample, narrow-scaffold series (9) | congeneric series from a single laboratory, as in fragment-to-lead work |
+| large mixed-scaffold benchmarks (30) | the 30 MoleculeACE targets |
+| matched-pair cliff classification (3) | is this pair a cliff — a different question from predicting potency |
+| ADMET (absorption, distribution, metabolism, excretion, toxicity) (10) | property differences between paired compounds, outside bioactivity |
 
-On the MoleculeACE 30, ACANET beats fingerprint-based models on **70–76%** of datasets, on both the overall and the cliff-restricted RMSE (root-mean-square error). The original benchmark's headline was that fingerprints win, so this is a graph model reclaiming those datasets by changing the objective rather than the architecture.
+On the MoleculeACE 30, ACANET beats fingerprint-based models on **70–76%** of datasets, on both the overall and the cliff-restricted RMSE (root-mean-square error). Cliff cut-offs and $\alpha$ are chosen per dataset by linear search under nested five-fold CV (cross-validation). The paper attributes the result to the ACA term, citing how performance changes with $\alpha$, and also reports that under a single shared configuration for all 30 datasets the ACA models outperform their non-ACA variants on most targets.
 
-For cliff classification the comparison is against the same architecture with the awareness term removed, scored by MCC (Matthews correlation coefficient):
+For cliff classification the model is ACGCN, a graph network built for matched-pair cliff prediction, trained with and without the ACA term (here a pairwise contrastive loss) and scored by MCC (Matthews correlation coefficient):
 
 | MMP (matched molecular pair) dataset | cliff-agnostic | cliff-aware |
 | --- | --- | --- |
@@ -80,28 +80,20 @@ For cliff classification the comparison is against the same architecture with th
 | Mu opioid receptor | 0.451 | 0.550 |
 | Thrombin | 0.487 | 0.510 |
 
-Same backbone, same data, only the loss differs. <mark class="blue">That is the ablation that matters, and it is the one many papers skip in favour of beating a different architecture.</mark>
+<mark class="blue">Both arms share the backbone, the data splits and the metrics; only the loss differs.</mark> The paper also reports higher AUC and F1 for the ACA variant on all three datasets.
 
-## What I would question
+## Limitations noted by the authors
 
-- **The cliff definition is now a hyperparameter.** Cliff cut-offs and $\alpha$ are tuned per dataset by linear search under nested CV (cross-validation). The nesting is the right thing to do, but it means part of the gain is a better-tuned notion of "cliff" for that dataset, not only a better model. How much, the paper does not separate.
-- **ADMET is an indirect comparison.** ACANET predicts absolute values and derives the deltas; DeepDelta is trained on pairs directly. Calling the results "comparable" across different training targets understates how different the two tasks are.
-- **A contrastive term that pushes similar structures apart has a cost somewhere.** It should blunt exactly the smoothness that makes models work on the 90% of chemistry that is not a cliff. The paper reports gains on the overall RMSE too, so empirically the trade is favourable — but the mechanism by which it avoids that cost is not explained.
-
-## How it sits next to what I do
-
-In [SJoINT](https://github.com/sslim-aidrug/SJoINT) I report on the same 30 MoleculeACE targets and treat the cliff subset as a **diagnostic**: train the representation with a contrastive objective between two views of the molecule, then check whether cliff RMSE improved. This paper makes the cliff the *target* of the contrastive term instead of a side effect of it.
-
-The two are not in conflict, and the obvious thing to try is both — view-contrastive pre-training for the representation, cliff-aware triplets during fine-tuning. The reason I had not: adding a term whose triplets depend on the labels makes the cliff metric partly self-referential, and a gain on cliff RMSE would need a negative control to be believable. This paper's answer is the ablation above. Whether a cliff is something you measure or something you train against was the open question in my own work, and that ablation is the most convincing answer I have seen to it.
+- **The cliff cut-offs depend on the dataset.** The cut-offs that yield the most mined triplets differ across datasets, reflecting different activity distributions, so the authors advise tuning them for each task and dataset.
+- **Open directions.** The authors name cliff awareness in multitask settings, generative models and protein–ligand affinity prediction, and property-specific cliff definitions for endpoints such as toxicity, drug-likeness and selectivity, as future work.
 
 ## Summary
 
-- Activity cliffs are usually measured after training; this puts them in the **loss**, as a soft-margin triplet term mined online
-- The architecture is an ordinary GNN — the contribution is the objective, which is why it transfers across backbones
-- Cliff violations and label incoherence are shown to fall during training, measured rather than asserted
+- Activity cliffs are usually measured after training; this paper puts them in the **loss**, as a soft-margin triplet term mined online
+- The architecture is a standard GNN — the contribution is the objective, tested on four backbones
+- Cliff-triplet violations fall during training and label incoherence is lower with ACA
 - **52 datasets, four task types**, including cliff classification and ADMET, not only potency regression
-- The strongest evidence is same-architecture-minus-the-term: MCC 0.373 → 0.462, 0.451 → 0.550, 0.487 → 0.510
-- The weakness is that the cliff definition itself is tuned per dataset, so some of the gain is a better-fitted threshold
+- ACGCN with and without the ACA term: MCC 0.373 → 0.462, 0.451 → 0.550, 0.487 → 0.510
 
 ## References
 

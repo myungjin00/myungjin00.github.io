@@ -1,9 +1,9 @@
 ---
 title: "Bulk and single-cell RNA-seq"
 date: 2025-11-21
-description: "Measuring an average versus measuring one cell at a time · how dropout and sparsity change the analysis · when bulk is still the right choice · why pseudobulk brings the average back"
+description: "Measuring an average versus measuring one cell at a time · how dropout and sparsity change the analysis · when bulk is sufficient · why pseudobulk brings the average back"
 category: concept
-updated: 2025-12
+updated: 2026-12
 lang: en
 group: bulk-sc
 topic: Bioinformatics
@@ -66,7 +66,7 @@ That **clustering and annotation come first** is the decisive difference. Until 
 
 ## When bulk is still right
 
-Single-cell is not automatically better.
+Neither design is better in general; the choice follows from the question.
 
 | situation | choice |
 | --- | --- |
@@ -77,7 +77,7 @@ Single-cell is not automatically better.
 | continuous change in cell state (differentiation, senescence) | single-cell |
 | a tight budget | bulk |
 
-For aging liver, "are there more senescent cells" requires single-cell. But "did this treatment change lipid metabolism" is answerable in bulk — and bulk lets you afford more samples, which is often worth more.
+For example, "does a rare cell population expand" requires single-cell. "Does this treatment shift a pathway across the tissue" can be answered in bulk, and the same budget then buys more samples, which raises statistical power.
 
 ## Pseudobulk — the average returns
 
@@ -91,7 +91,7 @@ So <u>pseudobulk</u> sums expression per sample per cell type, then runs a bulk 
 cell × gene  →  (sample × cell type) × gene  →  DESeq2
 ```
 
-Squair et al. (2021) demonstrated this systematically: cell-level tests generate false positives at scale, and pseudobulk is far more honest. [The next note](../de-tools-en/) goes into the tools.
+Squair et al. (2021) showed this systematically: methods that treat cells as replicates produce large numbers of false positives, and pseudobulk methods agree better with ground truth. [The next note](../de-tools-en/) goes into the tools.
 
 And when the samples come from more than one study, what separates them may be the study rather than the biology — [batch effects](../batch-effects-en/) are the next thing in the way.
 
@@ -101,7 +101,7 @@ And when the samples come from more than one study, what separates them may be t
 - Bulk cannot separate "everything a little" from "a few cells a lot"
 - Single-cell is 80–95% zeros, and biological zeros are indistinguishable from dropout
 - Single-cell requires **clustering and annotation first**, so unsupervised choices drive the conclusions
-- For tissue-level responses and large cohorts, bulk is still the better instrument
+- For tissue-level responses and large cohorts, bulk is usually sufficient and affords more samples
 - Treating cells as independent samples breaks the statistics — **pseudobulk** returns to the sample as the unit
 
 ## References

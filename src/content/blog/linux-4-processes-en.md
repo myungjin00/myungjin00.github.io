@@ -3,7 +3,7 @@ title: "Linux #4 — Processes and jobs"
 date: 2024-05-17
 description: "Foreground, background and detached · surviving logout with tmux · kill versus kill -9 · how not to kill someone else's job"
 category: tutorial
-updated: 2024-06
+updated: 2026-12
 lang: en
 group: linux-4
 topic: Linux
@@ -84,7 +84,7 @@ Run a command plainly and it stays in the **foreground**: it holds your terminal
   </g>
   <text x="390" y="146" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1E4A39">✓ keeps running</text>
 </svg>
-<figcaption><b>Three states.</b> Adding <code>&amp;</code> gives you the prompt back but does not survive a logout. For a long run, <code>tmux</code> is the answer.</figcaption>
+<figcaption><b>Three states.</b> Adding <code>&amp;</code> gives you the prompt back, but the job still receives SIGHUP (the hangup signal) when the terminal or SSH session closes. A <code>tmux</code> session keeps running after a disconnect, which is why it is used for long runs.</figcaption>
 </figure>
 
 ```bash
@@ -98,9 +98,9 @@ To background something already running, press `Ctrl + Z` to **suspend** it, the
 
 ## Surviving a disconnect
 
-### tmux (recommended)
+### tmux
 
-<mark class="blue">`tmux` gives you a terminal session that outlives your connection. For GPU work it is effectively required.</mark>
+<mark class="blue">`tmux` gives you a terminal session that outlives your connection, so a dropped SSH link does not end a long GPU job.</mark>
 
 ```bash
 tmux new -s train          # start a session called 'train'
@@ -132,7 +132,7 @@ nohup python train.py > train.log 2>&1 &
 echo $!                    # the PID of what you just started
 ```
 
-A **signal** is a short message the system delivers to a running process, and each kind has a name. `nohup` makes the job ignore the one sent on logout (SIGHUP). Always redirect the output to a file, or it piles up in `nohup.out`.
+A **signal** is a short message the system delivers to a running process, and each kind has a name. When the terminal or SSH connection closes, the shell sends SIGHUP to its jobs, and by default that ends them; `nohup` makes the job ignore it. (A job already running can be taken off the shell's job list with `disown`, so it is not sent SIGHUP. Whether leaving an interactive login shell with `exit` also sends SIGHUP is set by bash's `huponexit` option, off by default.) Always redirect the output to a file, or it piles up in `nohup.out`.
 
 Unlike tmux, **you cannot get the screen back.** You read the log file instead:
 
@@ -182,7 +182,7 @@ CUDA_VISIBLE_DEVICES=1 python train.py
 ## Summary
 
 - Find with `ps aux | grep` or `pgrep -af`, watch with `htop`
-- `&` returns the prompt but does not survive logout
+- `&` returns the prompt, but the job still gets SIGHUP when the terminal or SSH session closes
 - Long jobs go in **tmux**; `nohup … &` for something simple
 - `kill` first, `kill -9` last
 - Confirm ownership with `ps -o user,pid,cmd -p PID` before killing

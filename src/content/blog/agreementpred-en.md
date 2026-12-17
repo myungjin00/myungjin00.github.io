@@ -3,7 +3,7 @@ title: "AgreementPred: when you cannot train, vote"
 date: 2025-06-24
 description: "Natural products carry almost no pharmacological labels · similarity fused across 22 of 29 molecular representations · how much they agree used as the confidence · where the labels come from · and the baseline that still wins on precision"
 category: review
-updated: 2025-07
+updated: 2026-12
 lang: en
 topic: Cheminformatics
 subtopic: Prediction
@@ -19,7 +19,7 @@ tags: [review, molecular representation, similarity, natural products]
 
 Natural products are a real source of drugs — ephedrine, artemisinin, paclitaxel — and the field has moved from single isolated compounds towards the combined effects of multi-component extracts. Understanding those requires knowing what each constituent does pharmacologically.
 
-<mark>And that is the data that does not exist.</mark> Synthetic drugs come with standardised classification: ATC (anatomical therapeutic chemical) codes, MeSH (medical subject headings) terms, catalogued side effects. Natural products do not. ChEMBL and NPASS carry target-level activity — IC₅₀, Kᵢ — but going from "binds this target" to "is used clinically for this" is a leap the data does not support, because the datasets are incomplete, not just small.
+<mark>For natural products, that data is largely missing.</mark> Synthetic drugs come with standardised classification: ATC (anatomical therapeutic chemical) codes, MeSH (medical subject headings) terms, catalogued side effects. Natural products do not. ChEMBL and NPASS carry target-level activity — IC₅₀, Kᵢ — but going from "binds this target" to "is used clinically for this" is a leap the data does not support, because the datasets are incomplete, not just small.
 
 So the usual move, train a classifier on labelled examples, has no foothold. Most frameworks that do this were built for conventional drugs and inherit their label distribution.
 
@@ -42,15 +42,15 @@ traceability back to the source. That choice is why the label space stays large.
 | **Annotated-Compound** | the 9,721 annotated compounds, the pool every search runs against | 54,675 | **1,520** |
 | **AnnoCom1000** | 1,000 sampled from it, for development | 5,612 | 872 |
 | **DrugBank1000** | 1,000 drugs, to test the drug end | 6,978 | 971 |
-| **NP1000** | 1,000 natural products, to test the end that matters | 3,995 | 544 |
+| **NP1000** | 1,000 natural products, to test the natural-product end | 3,995 | 544 |
 | **Annotated-SE** | 1,376 drugs mapped to SIDER side effects | 139,516 | 4,216 |
 
-Read the last column. The natural-product set carries 544 distinct labels against the drug
-set's 971 — the label scarcity the method exists to address is visible in its own training data.
+In the last column, the natural-product set carries 544 distinct labels against the drug
+set's 971 — the label scarcity the method addresses is visible in the data itself.
 The side-effect set is the opposite extreme: 101 annotations per drug on average against 5.6 for
 categories, and a few terms like headache and nausea are so common that even random compounds
-score well on it. The paper says so, which is why the side-effect numbers should not be read
-alongside the category ones.
+score well on it. The paper attributes the high apparent performance of random
+predictions to these frequent terms, so side-effect and category numbers are not directly comparable.
 
 ## The idea
 
@@ -76,17 +76,17 @@ These disagree by design. ECFP calls two molecules similar when their local neig
 
 **Twist two: how much they agree is the signal.** Rather than averaging the representations into one score, the framework keeps them separate and computes an **agreement score** — how many representations independently recommend the same category. Predictions below a threshold are discarded.
 
-The paper's rationale for keeping them separate is this. A consensus across representations that encode *different* notions of similarity is much stronger evidence than a high score under any one of them — and it converts an unanswerable question (which fingerprint is right?) into a usable one (do they agree?).
+The paper's rationale is stated as a hypothesis: the degree to which *different* representations agree on a query's most similar compounds indicates the overall similarity of the pair, and that overall similarity indicates how likely the two are to share categories. In the paper's examples, prediction performance increased with the degree of agreement.
 
 ## Scale, and the rationale
 
-Applied to **321,605 unannotated compounds**, of which **321,596** came back with something: roughly **2.89 million** predicted category assignments in total. Each prediction comes with its **most similar compound (MSC)** — the annotated molecule that drove it — so a human can check the reasoning rather than taking a score on faith.
+Applied to **321,605 unannotated compounds**, of which **321,596** came back with something: roughly **2.89 million** predicted category assignments in total. Each prediction comes with its **most similar compound (MSC)** — the annotated molecule that drove it — so each prediction can be traced back to the compound behind it.
 
 ## What it was measured against
 
 Three baselines, on three tasks. **SD-ATC** predicts ATC classes from the Klekota–Roth substructure fingerprint by
 network-based inference; **iSEA** averages similarity over three fingerprints; **EC1024** is plain
-single-fingerprint nearest-neighbour lookup, included as the control that matters most. The ATC
+single-fingerprint nearest-neighbour lookup, included as a single-representation control. The ATC
 benchmark is the 1,151 approved drugs from iSEA's own paper, of which 1,107 had a usable CID.
 
 | | AgreementPred (MSC = 2) | EC1024 (MSC = 1) | EC1024 (MSC = 2) | iSEA | SD-ATC |
@@ -98,33 +98,24 @@ benchmark is the 1,151 approved drugs from iSEA's own paper, of which 1,107 had 
 | AnnoCom1000 — recall | **0.772** | 0.607 | 0.685 | — | 0.374 |
 | AnnoCom1000 — precision | 0.487 | **0.574** | 0.510 | — | 0.173 |
 
-Against the published methods the margin is not close: **three to four times the precision** of
-iSEA and SD-ATC at comparable recall. SD-ATC in particular falls apart on AnnoCom1000 (0.374 /
-0.173), which is fair — it was built for ATC and this task is not ATC.
+Against the published methods AgreementPred reaches **several times the precision** of
+iSEA and SD-ATC at comparable recall. SD-ATC scores lowest on AnnoCom1000 (0.374 /
+0.173); it was designed for ATC classes, and this task uses PubChem annotations.
 
-<mark class="blue">The column worth staring at is EC1024 at MSC = 1, which wins precision in all three tasks.
-Fusing 22 representations buys recall and does not beat one good fingerprint on precision.</mark>
-The paper claims superiority in the *balance* of the two, and that claim is exactly right — but it
-is a narrower claim than "fusion is better", and the bolded cells in its own table say so.
+<mark class="blue">The single-fingerprint control EC1024 at MSC = 1 has the highest precision in all three tasks;
+fusing 22 representations raises recall rather than precision.</mark>
+The paper's stated claim is superiority in the *balance* of the two.
 
-Two caveats on the comparison itself. iSEA has no entry for the two harder tasks because it averages three fingerprints over
-a thousand permutations for every drug–class pair and does not scale to a label space of
+Two details of the comparison. iSEA has no entry for the two harder tasks because it averages three fingerprints over
+a thousand permutations for every drug–class pair and the authors judged it infeasible for a label space of
 this size; its one number was **quoted from the original paper rather than re-run**. And the
-single-representation control is EC1024 at its best setting, which is the honest way to do it.
+single-representation control is EC1024, chosen as representative because ECFP performed comparably to most other representations in the paper's single-representation analysis.
 
-## What I would question
+## Limitations noted by the authors
 
-- **Agreement is still unweighted.** The r > 0.75 pruning handles near-duplicates, so the obvious objection is already answered. What remains is that the 22 survivors vote equally — a pharmacophore fingerprint and a path fingerprint count the same even though they disagree far more with each other than either does with a third circular fingerprint. Agreement among *distant* representations should be worth more, and nothing in the score says so.
-- **The threshold trades recall for precision, and recall is the point.** Filtering raises precision, and what this is for is finding pharmacology nobody has recorded. The predictions that get filtered out are also where the novel ones live.
-- **Validation is circular in the way similarity methods usually are.** Evaluated on annotated compounds, the method is scored on recovering labels that exist; the 321,605 compounds it is actually aimed at have no ground truth by construction. That is not a flaw the authors could fix, but it bounds what the numbers mean.
-
-## Why I read it
-
-It is the opposite approach to mine, on the same problem. I spend pre-training on **learning** a representation because no hand-built one is right. AgreementPred accepts that no single representation is right and **votes over many** instead.
-
-Both are answers to "which representation?" — one by learning past the question, one by refusing to answer it. And the honest comparison is that the voting approach works today on data where mine has nothing to train on. A few thousand natural products with no pharmacological labels is not a pre-training corpus.
-
-It also sharpened something about [fingerprints](../descriptors-fingerprints-en/). I had thought of the choice of fingerprint as a nuisance parameter to be swept. Treating the **spread across fingerprints as a quantity in its own right** had not occurred to me, and it is cheap to compute for any similarity-based claim. For a recommendation system meant to seed mechanistic studies I would take the per-prediction rationale over another point of accuracy.
+- **Bound to known similarity.** The authors name as the main limitation that the framework cannot "think outside the box". It relies on known, explicitly defined structural similarity, so it cannot identify compound-specific properties or a novel class of bioactivity that structurally similar compounds do not share — patterns that machine-learning or network-based methods can in principle pick up.
+- **Proposed extensions.** To mitigate this, the authors suggest adding representations beyond structure, such as physicochemical property profiles or knowledge-graph embeddings, and using natural language processing or large language models to relate annotation terms semantically, so that related annotations can be found when structural similarity is insufficient.
+- **Large-scale predictions.** The authors describe the results on the 321,605 unannotated compounds as preliminary support for the framework's predictive capability.
 
 ## Summary
 
@@ -134,9 +125,9 @@ It also sharpened something about [fingerprints](../descriptors-fingerprints-en/
 - The **agreement score** — how many representations independently agree — filters predictions, trading recall for precision
 - Applied at scale: 321,605 compounds in, 321,596 with a recommendation, ~2.89M assignments, each carrying its most similar annotated compound as a rationale
 - Labels come from six databases, and only **9,721 of 331,326 PubChem records** carried one — the premise restated as a number
-- Against iSEA and SD-ATC the precision is **three to four times higher** at comparable recall; against a single good fingerprint it wins recall and **loses precision**
-- Near-duplicate representations are pruned at r > 0.75, so what remains is that the survivors vote with equal weight
-- The idea worth stealing: **spread across representations is itself a measurable quantity**
+- Against iSEA and SD-ATC the precision is **several times higher** at comparable recall; against a single good fingerprint it wins recall and **loses precision**
+- Near-duplicate representations are pruned at r > 0.75 before fusion
+- The authors' stated main limitation: **properties not shared by structurally similar compounds cannot be predicted**
 
 ## References
 

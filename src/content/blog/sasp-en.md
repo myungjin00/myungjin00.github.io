@@ -3,15 +3,13 @@ title: "Senescence and SASP: the cells that stop dividing but keep signalling"
 date: 2026-04-24
 description: "A cell that arrests permanently but refuses to die, and then secretes · why SASP makes senescence a tissue problem rather than a cell problem · why there is no single marker · SenMayo and the gene sets · and what it does in a fatty liver"
 category: concept
-updated: 2026-05
+updated: 2026-12
 lang: en
 group: sasp
 topic: Bioinformatics
 subtopic: Cell biology
 tags: [senescence, SASP, aging, MASLD]
 ---
-
-Aging and liver disease meet at one cell state.
 
 A cell that takes enough damage has three options: repair, die, or stop dividing permanently. The third is senescence. It sounds like a safe outcome — a damaged cell that cannot become a tumour — and it would be, except that the arrested cell does not go quiet. It starts secreting a cocktail of inflammatory signals called the SASP — the senescence-associated secretory phenotype — and those signals change the behaviour of everything around it. That is why a small number of senescent cells can drive a tissue-level disease.
 
@@ -44,11 +42,11 @@ The **SASP** is the set of things a senescent cell releases:
 
 <mark>This is what makes senescence a tissue problem rather than a cell problem.</mark> An arrested cell that merely sat there would be harmless at 1% of a tissue. One that secretes IL-6 and recruits macrophages is not, and the **bystander effect** — senescent cells inducing senescence in healthy neighbours — means the population grows without new damage.
 
-It also explains why the field talks about removing them. **Senolytics** kill senescent cells selectively; **senomorphics** leave the cells but suppress the SASP. Two different bets about whether the arrest or the secretion is the problem.
+It also explains why the field talks about removing them. **Senolytics** kill senescent cells selectively; **senomorphics** leave the cells but suppress the SASP. The two approaches differ in whether they target the arrested cell or its secretion.
 
 ## There is no single marker
 
-This is the part that bites in analysis.
+This is what makes senescence hard to measure in data.
 
 | Marker | What it is | Why it is not enough |
 | --- | --- | --- |
@@ -65,19 +63,19 @@ The sets in use:
 | Set | What it is |
 | --- | --- |
 | SenMayo | 125 genes from a literature screen, weighted toward the SASP, validated across bulk and single-cell data |
-| SHGS (senescent hepatocyte gene signature) | 100 genes, obtained by inducing senescence in hepatocytes rather than curating the literature — liver-specific. The paper scores it with [GSVA (gene set variation analysis)](../gene-sets-en/) on bulk |
+| SHGS (senescent hepatocyte gene signature) | 100 genes, obtained by inducing senescence in hepatocytes rather than curating the literature — liver-specific. The paper scores it with [GSVA (gene set variation analysis)](../gene-sets-en/) on bulk data and with AUCell on single-nucleus data |
 | CellAge | 279 curated genes, each shown to drive or block senescence — a causal list, not an expression signature |
 | Reactome / MSigDB senescence sets | pathway-derived, broader and noisier |
 
-SenMayo is the one designed for the job — its emphasis on secreted factors rather than arrest markers is deliberate, because the SASP genes are more highly expressed and survive dropout better than *CDKN2A* does.
+SenMayo was built for transcriptomic data and consists largely of secreted factors. Its authors note that *CDKN2A* is expressed at low levels even in senescent cells and may not be reliably detected in scRNA-seq data, and present the gene set as a way around that limitation at the single-cell level.
 
 ## Not all of these are the same kind of list
 
 <mark>SenMayo and SHGS are **expression signatures**: genes that go up in a senescent cell, so a cell can be scored against them. CellAge is a **causal list**: genes that, when knocked down or overexpressed, push a cell into or out of senescence.</mark>
 
-Many causal genes are not themselves induced — a tumour suppressor can be required for the arrest without changing its own expression level. So scoring cells against CellAge answers something closer to *could this cell become senescent* than *is it*, and treating it as a third scoring set is the mistake to avoid. It belongs in the interpretation step, not the scoring step.
+Many causal genes are not themselves induced — a tumour suppressor can be required for the arrest without changing its own expression level. So scoring cells against CellAge answers something closer to *could this cell become senescent* than *is it*, which places it in the interpretation step rather than as a third scoring set.
 
-**SHGS is the liver-specific one**, because it was not curated from papers: senescence was induced in a hepatoma cell line in vitro and in mouse hepatocytes in vivo, and the 100 differentially expressed genes shared by both were kept. That makes it small, liver-specific, and biased toward the late senescent state — which is also its limitation, since none of that transfers to another tissue.
+**SHGS is the liver-specific one**, because it was not curated from papers: senescence was induced in a hepatoma cell line in vitro and in mouse hepatocytes in vivo, and the 100 upregulated genes shared by both were kept. The authors report that SHGS+ hepatocytes arise from p21+ hepatocytes along a senescence trajectory, and that the signature captures terminally senescent hepatocytes rather than the earlier p21+ state.
 
 ## In a fatty liver
 
@@ -97,12 +95,12 @@ In MASLD (metabolic dysfunction-associated steatotic liver disease) the sequence
 
 So senescence is a plausible mechanistic link between aging and fibrosis progression.
 
-## What bites in the data
+## Pitfalls in the data
 
 - **A senescence score in scRNA-seq (single-cell RNA sequencing) is unreliable per cell.** *CDKN2A* is lowly expressed and is dropped by dropout. Scores are only interpretable aggregated — per cell type, per sample.
 - **A SASP-weighted set scores inflammation.** SenMayo is heavy on secreted inflammatory factors, which is what makes it detectable and also what makes it hard to separate from any other inflammatory state. A high SenMayo score in inflamed tissue is not by itself evidence of senescence.
-- **Senescence is a state, not a type.** It will not come out as its own cluster. It is a gradient within hepatocytes, within stellate cells, within macrophages — which is a [clustering](../clustering-en/) problem, not a cell-type-annotation problem.
-- **Proliferation markers are the obvious negative control** and are often missing. A senescent cell must not be cycling; checking *MKI67* costs nothing.
+- **Senescence is a state, not a type.** It usually does not come out as its own cluster. It is a gradient within hepatocytes, within stellate cells, within macrophages — which is a [clustering](../clustering-en/) problem, not a cell-type-annotation problem.
+- **Proliferation markers are the natural negative control.** A senescent cell must not be cycling, and *MKI67* is a simple check.
 
 ## Summary
 
@@ -110,7 +108,7 @@ So senescence is a plausible mechanistic link between aging and fibrosis progres
 - The **SASP** is what the arrested cell secretes: cytokines, chemokines, proteases, growth factors
 - SASP makes senescence **non-cell-autonomous** — a small population changes the whole tissue, and the bystander effect grows it
 - **No single marker is definitive**, so senescence is scored as a gene set — SenMayo and SHGS are expression signatures you can score a cell against; **CellAge is a causal list and is not one**
-- SenMayo weights secreted factors on purpose, because they survive dropout where *CDKN2A* does not
+- SenMayo is largely made of secreted factors; its authors note that *CDKN2A* is often too lowly expressed to detect reliably in scRNA-seq
 - In MASLD: lipotoxic stress → hepatocyte arrest → SASP → stellate activation → fibrosis
 - Score it aggregated, not per cell; check proliferation as a negative control; and remember a SASP score is partly an inflammation score
 

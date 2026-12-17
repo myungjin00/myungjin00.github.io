@@ -1,9 +1,9 @@
 ---
 title: "Class imbalance: when the majority class is the whole model"
 date: 2025-02-14
-description: "What a 3.5% positive rate does to a model · the three places you can intervene and why they are not interchangeable · resampling, class weights and focal loss · why SMOTE does not fit molecules · the threshold nobody tunes · and when the imbalance is the point"
+description: "What a 3.5% positive rate does to a model · the three places you can intervene and why they are not interchangeable · resampling, class weights and focal loss · why SMOTE does not fit molecules · tuning the decision threshold · and when the imbalance is the point"
 category: concept
-updated: 2025-03
+updated: 2026-12
 lang: en
 group: class-imbalance
 topic: Machine learning
@@ -34,23 +34,23 @@ Loss curves do not announce this. Training converges, the accuracy is high, and 
 | **the loss** | class weights, weighted cross-entropy, focal loss | how much each example contributes to the gradient | the output probabilities stop being calibrated |
 | **the decision** | the threshold, chosen on validation | only how the score is read | nothing in the model — you need validation data and an operating point |
 
-<mark>These are not three ways of doing the same thing.</mark> The first two change what the model learns; the third changes nothing about the model and only moves where you cut its output. So they compose, and the third is the one people forget — it is also the only one that is free.
+<mark>These are not three ways of doing the same thing.</mark> The first two change what the model learns; the third changes nothing about the model and only moves where you cut its output. So they compose. The third is often left at its default, and it is the only one that needs no retraining.
 
 ## The data
 
 **Random oversampling** copies minority examples until the classes are even. The copies are identical, so a flexible model memorises them and the validation score drops while the training score climbs.
 
-**Random undersampling** deletes majority examples instead. On HIV that means throwing away most of 39,684 real measurements to keep 1,443 — on datasets this small, the data you discard costs more than the balance you gain.
+**Random undersampling** deletes majority examples instead. On HIV that means throwing away most of 39,684 real measurements to keep 1,443 — on datasets this small, that discards most of the available information.
 
-**SMOTE** (synthetic minority over-sampling technique) interpolates: it takes a minority point, picks one of its nearest minority neighbours, and creates a new point somewhere on the segment between them. It works on tabular features, and **it is a poor fit for molecules.** A [fingerprint](../descriptors-fingerprints-en/) is a bit vector of substructure presence; the midpoint between two fingerprints has fractional bits and corresponds to no molecule at all. The same holds for a learned embedding — the interpolated vector is in the feature space but not in chemical space, and you have taught the model to separate actives from inactives using points that cannot be synthesised. If the features were continuous physicochemical descriptors the objection is weaker, but still: a point halfway between two drugs is not a drug.
+**SMOTE** (synthetic minority over-sampling technique) interpolates: it takes a minority point, picks one of its nearest minority neighbours, and creates a new point somewhere on the segment between them. It works on tabular features, and **it is a poor fit for molecules.** A [fingerprint](../descriptors-fingerprints-en/) is a bit vector of substructure presence; the midpoint between two fingerprints has fractional bits and corresponds to no molecule at all. The same holds for a learned embedding — the interpolated vector is in the feature space but not in chemical space, and you have taught the model to separate actives from inactives using points that cannot be synthesised. If the features were continuous physicochemical descriptors the objection is weaker, but the interpolated point still need not correspond to any real compound.
 
 One rule that applies to all three: **resampling happens inside the fold, never before splitting.** Oversample first and copies of the same molecule land in train and test, which is the duplicate leakage from [evaluating a model](../evaluation-protocol-en/) — with the sample count inflated so the score looks stable too. In `sklearn` terms the resampler goes in the pipeline, and the pipeline goes inside the CV (cross-validation) loop.
 
 ## The loss
 
-Cheaper and usually better: leave the data alone and change what an error costs.
+A cheaper alternative is to leave the data alone and change what an error costs.
 
-**Class weights** multiply each class's loss term by a constant, conventionally inversely proportional to its frequency. `class_weight='balanced'` in `sklearn` and `pos_weight` in `BCEWithLogitsLoss` are this. It is one argument, and on the MoleculeNet classification sets it is the first thing worth trying.
+**Class weights** multiply each class's loss term by a constant, conventionally inversely proportional to its frequency. `class_weight='balanced'` in `sklearn` and `pos_weight` in `BCEWithLogitsLoss` are this. It is one argument, which makes it a common first thing to try on the MoleculeNet classification sets.
 
 **Focal loss** asks a different question. Weighting by class treats every positive as equally important, but most of the loss in an imbalanced batch comes from the many easy negatives the model already gets right. Focal loss down-weights those:
 
@@ -60,15 +60,15 @@ $$
 
 where $p_t$ is the predicted probability of the true class. At $\gamma = 0$ this is ordinary cross-entropy. For $\gamma > 0$ the factor $(1-p_t)^\gamma$ shrinks toward zero exactly where $p_t$ is already near 1, so an example the model is confident and correct about contributes almost nothing and the gradient concentrates on the hard ones. $\gamma = 2$ is the usual starting point.
 
-Both levers share a side effect worth stating now: they change the model's notion of how common a positive is, so the probabilities it reports are no longer the probabilities of the data you have.
+Both levers share a side effect worth stating now: they change the model's notion of how common a positive is, so the probabilities it reports are no longer the probabilities in the original data.
 
-## The decision — the most underrated
+## The decision threshold
 
 A classifier does not output a class. It outputs a score, and 0.5 is where someone decided to cut it. On a balanced problem that convention is harmless; at a 3.5% positive rate it is an arbitrary choice that silently sets your precision and recall.
 
-<mark class="blue">Choosing the threshold on a validation set for the operating point you actually need often beats every resampling trick, and it costs one pass over data you already have.</mark>
+<mark class="blue">Choosing the threshold on a validation set for the operating point the application needs requires no retraining and one pass over held-out data.</mark>
 
-Pick the recall you can live with and take the best precision available at that recall:
+Fix the minimum recall required and take the best precision available at that recall:
 
 ```python
 import numpy as np
@@ -82,7 +82,7 @@ Xtr, Xtmp, ytr, ytmp = train_test_split(X, y, test_size=0.4, stratify=y, random_
 Xva, Xte, yva, yte = train_test_split(Xtmp, ytmp, test_size=0.5, stratify=ytmp, random_state=0)
 m = LogisticRegression(max_iter=1000).fit(Xtr, ytr)
 
-# the threshold is chosen on validation, for the recall I can live with
+# the threshold is chosen on validation, for the minimum recall required
 p, r, t = precision_recall_curve(yva, m.predict_proba(Xva)[:, 1])
 ok = r[:-1] >= 0.50
 thr = t[ok][np.argmax(p[:-1][ok])]
@@ -96,21 +96,21 @@ for name, cut in (("default", 0.5), ("tuned", thr)):
 # tuned 0.162 precision 0.425 recall 0.532
 ```
 
-Same model, same scores, two readings of them. The default threshold quietly chose recall 0.295 — it finds fewer than a third of the positives, which for a screen is a failure nobody reported. Moving the cut to 0.162 nearly doubles recall and gives up precision to pay for it. Neither row is better in the abstract; the point is that 0.5 was never a result, and the choice should be made on purpose.
+Same model, same scores, two readings of them. The default threshold quietly chose recall 0.295 — it finds fewer than a third of the positives, which for a screen means most actives are missed. Moving the cut to 0.162 nearly doubles recall and gives up precision to pay for it. Neither row is better in the abstract; 0.5 is a convention rather than a result, and the cut is a choice to make explicitly.
 
 The threshold is a parameter, so it is chosen on validation data and never on test. Tuning it on the test set is the same mistake as early stopping there.
 
 ## What it costs
 
-Resampling and weighting both work by lying to the model about how common a positive is, and the model believes it. After either, a predicted 0.8 does not mean 80% — the scores are shifted toward the minority class by roughly the factor you applied.
+Resampling and weighting both change how common a positive appears to the model, and the model's scores reflect that altered prior. After either, a predicted 0.8 does not mean 80% — the scores are shifted toward the minority class by roughly the factor you applied.
 
-For a ranking that does not matter at all. You are going to sort compounds and take the top of the list, and a monotone distortion leaves the order intact. It matters when the number feeds a decision: a risk estimate, a cost-weighted triage, anything that combines the output with other probabilities. **If you need probabilities rather than a ranking, recalibrate afterwards on held-out data** — or skip resampling, keep the original prior, and move the threshold instead.
+For a ranking that does not matter: compounds are sorted and the top of the list is taken, and a monotone distortion leaves the order intact. It matters when the number feeds a decision: a risk estimate, a cost-weighted triage, anything that combines the output with other probabilities. **If you need probabilities rather than a ranking, recalibrate afterwards on held-out data** — or skip resampling, keep the original prior, and move the threshold instead.
 
 ## When the imbalance is the point
 
-In virtual screening the rarity is not a defect in the dataset. It is the task: there really are a few actives among a hundred thousand compounds, and a model trained on a rebalanced set has been trained for a world that does not exist. Rebalancing until the confusion matrix looks tidy optimises for a distribution you will never deploy on.
+In virtual screening the rarity is not a defect in the dataset. It is the task: there really are a few actives among a hundred thousand compounds, and a model trained on a rebalanced set has been trained on a class distribution different from the one it will be applied to.
 
-So for a screen the usual move is the plain one — keep the data as it is, report PR-AUC and enrichment instead of accuracy, and choose a threshold for the number of compounds you can actually assay. Reach for class weights if the minority gradient is genuinely being drowned, and for SMOTE on molecules, essentially never.
+For a screen, a common approach is to keep the data as it is, report PR-AUC and enrichment instead of accuracy, and choose a threshold for the number of compounds that can be assayed. Class weights help when the minority-class gradient is swamped by the majority; SMOTE on molecular fingerprints runs into the problem described above.
 
 ## Summary
 
@@ -120,7 +120,7 @@ So for a screen the usual move is the plain one — keep the data as it is, repo
 - Oversampling duplicates, undersampling discards, and **SMOTE interpolates to points that are not molecules**
 - Resampling goes **inside the fold**, after the split, or you have manufactured leakage
 - **Class weights are one argument**; focal loss adds $(1-p_t)^\gamma$ to concentrate the gradient on hard examples
-- **The threshold is the forgotten lever** — chosen on validation, for the operating point you need, never on test
+- **The threshold is a separate lever** — chosen on validation, for the operating point you need, never on test
 - Resampling and weighting **break calibration**; fine for a ranking, not for a probability
 - In virtual screening the imbalance is the task: keep the data, report PR-AUC and enrichment, choose a threshold
 

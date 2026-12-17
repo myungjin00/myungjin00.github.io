@@ -3,7 +3,7 @@ title: "Gene sets and enrichment: GO, KEGG, Reactome, Hallmark"
 date: 2026-05-15
 description: "A list of 800 genes means nothing until it is grouped into gene sets · where the sets come from and how they differ · ORA versus GSEA, and what a threshold throws away · scoring a set per cell with AUCell, GSVA and friends · and why 'immune response' keeps coming up"
 category: concept
-updated: 2026-06
+updated: 2026-12
 lang: en
 group: gene-sets
 topic: Bioinformatics
@@ -11,7 +11,7 @@ subtopic: Gene sets
 tags: [GSEA, GO, KEGG, Reactome, AUCell]
 ---
 
-A differential expression run gives you 800 significant genes. Reading them as a list tells you nothing. **Enrichment analysis is the step that turns that list into something a person can act on** — and the step where a conclusion most easily outruns the data.
+A differential expression run can return 800 significant genes. As a flat list they are hard to interpret. **Enrichment analysis is the step that turns that list into something a person can act on** — and the step where a conclusion most easily outruns the data.
 
 ## Where gene sets come from
 
@@ -24,9 +24,9 @@ The four databases are not interchangeable, and knowing what each one *is* expla
 | **Reactome** | manually curated reactions, hierarchically organised, free | the deep hierarchy cuts both ways — one finding surfaces as a chain of nested pathways, and the human coverage is narrower than GO |
 | **MSigDB** (Molecular Signatures Database) | a collection of collections: H (hallmark), C2 (curated incl. KEGG/Reactome), C5 (GO), C7 (immune) | the collections overlap each other — C2 already contains KEGG and Reactome — and the sets are human gene symbols, so other species need ortholog mapping |
 
-<mark>If you want one place to start, it is the 50 **hallmark** sets.</mark> They were distilled from overlapping sets across MSigDB to cut redundancy — coherent, far less overlapping than GO, and small enough that a significant result is readable.
+<mark>The 50 **hallmark** sets are a common place to start.</mark> They were distilled from overlapping sets across MSigDB to cut redundancy — coherent, far less overlapping than GO, and small enough that a significant result is readable.
 
-GO's hierarchy is the thing that trips people. Annotating a gene to "T cell activation" automatically annotates it to "lymphocyte activation", "immune response", "response to stimulus". So forty significant GO terms are often **one finding reported forty times**.
+GO's hierarchy is a frequent source of redundancy. Annotating a gene to "T cell activation" automatically annotates it to "lymphocyte activation", "immune response", "response to stimulus". So forty significant GO terms are often **one finding reported forty times**.
 
 ## Two ways to test: ORA and GSEA
 
@@ -56,7 +56,7 @@ The practical difference is what a threshold costs:
 | background | you must choose it | not applicable |
 | good for | a list you were handed | your own differential expression output |
 
-**The background is where ORA is most often wrong.** The universe should be the genes that *could* have been detected — the ones expressed in your tissue — not every gene in the genome. Using the genome as background makes tissue-specific sets look enriched when they are only expressed.
+**The background is a common source of error in ORA.** The universe should be the genes that *could* have been detected — the ones expressed in your tissue — not every gene in the genome. Using the genome as background makes tissue-specific sets look enriched when they are only expressed.
 
 ## Scoring a set per sample, or per cell
 
@@ -64,23 +64,23 @@ A third thing, often confused with the first two: rather than testing a set, giv
 
 | Method | How it scores | Notes |
 | --- | --- | --- |
-| **AUCell** | ranks genes within a cell, takes the area under the recovery curve (AUC) for the set | rank-based, so robust to dropout and to normalisation — the single-cell default |
+| **AUCell** | ranks genes within a cell, takes the area under the recovery curve (AUC) for the set | rank-based, so robust to dropout and to normalisation — widely used for single-cell |
 | **GSVA** (gene set variation analysis) | kernel density over the expression distribution, then a Kolmogorov–Smirnov-like statistic | sample-level, for bulk |
 | **ssGSEA** (single-sample GSEA) | GSEA run per sample | sample-level, scale-sensitive |
 | **AddModuleScore** (Seurat) | mean of the set minus the mean of a matched control set | quick; the control matching is what makes it usable |
 
-AUCell is the one to reach for in single-cell work, and the reason is [dropout](../bulk-vs-sc-en/): it uses only the **ranking** of genes within a cell, so a gene that was not captured drags the score down less than it would in a mean.
+AUCell is widely used in single-cell work because of [dropout](../bulk-vs-sc-en/): it uses only the **ranking** of genes within a cell, so a gene that was not captured drags the score down less than it would in a mean.
 
-This is how senescence sets like [SenMayo and SHGS](../sasp-en/) are scored when the data is single-cell. The SHGS paper itself works in bulk, where it uses GSVA.
+This is how senescence sets like [SenMayo and SHGS](../sasp-en/) are scored when the data is single-cell. The SHGS paper uses both: GSVA on bulk cohorts and AUCell on single-nucleus data, where it defines SHGS+ hepatocytes.
 
 ## Where enrichment analysis goes wrong
 
 - **Redundancy.** Forty GO terms describing one thing. Fix it by using hallmark sets, or by clustering the significant terms by gene overlap before reading them.
-- **Set size bias.** Very small sets are unstable; very large ones are vague. Most tools let you filter to roughly 15–500 genes, and you should.
+- **Set size bias.** Very small sets are unstable; very large ones are vague. Most tools offer a filter to roughly 15–500 genes, which removes both extremes.
 - **Multiple testing across thousands of sets.** Always report adjusted p-values, and remember the sets are not independent. Correlation between genes inflates the statistic of a competitive test — one that asks whether the set changed more than the genes outside it — so false positives survive even standard FDR (false discovery rate) correction.
-- **The literature bias.** Well-studied genes are in more sets, so "immune response" and "cell cycle" come up constantly — partly because they are real and partly because they are annotated. A hit on a famous pathway deserves more scepticism, not less.
+- **The literature bias.** Well-studied genes are in more sets, so "immune response" and "cell cycle" come up constantly — partly because they are real and partly because they are annotated.
 - **Annotation drift.** GO is updated continuously. The same analysis run a year apart gives different results, so record the version.
-- **ORA on an arbitrary cut.** Changing the significance threshold changes the enrichment result, which is a sign the analysis is fragile. GSEA avoids this entirely.
+- **ORA on an arbitrary cut.** Changing the significance threshold changes the enrichment result, so the result depends on an arbitrary choice. GSEA has no such threshold.
 
 Before the test there is a cheaper look: mark the set on the volcano and see where it sits. [Reading a differential expression result](../reading-de-en/) does that, and the picture is the argument for enrichment methods.
 
@@ -88,12 +88,12 @@ Before the test there is a cheaper look: mark the set on the volcano and see whe
 
 ## Summary
 
-- 800 genes is unreadable; enrichment groups them, and the grouping is where conclusions get overclaimed
-- GO is a hierarchy, so it is redundant by construction; KEGG is coarse and licence-restricted; Reactome is free and detailed; MSigDB hallmark is 50 de-duplicated sets and the right place to start
+- 800 genes is unreadable; enrichment groups them, and the grouping is where conclusions can outrun the data
+- GO is a hierarchy, so it is redundant by construction; KEGG is coarse and licence-restricted; Reactome is free and detailed; MSigDB hallmark is 50 de-duplicated sets and a common place to start
 - ORA needs a threshold and loses direction; GSEA uses the whole ranking and keeps it
 - A set whose members all shift slightly is invisible to ORA and obvious to GSEA — and that is what a pathway looks like
 - ORA's background should be expressed genes, not the genome
-- To score a set per cell, use AUCell — it is rank-based and survives dropout; GSVA and ssGSEA are the bulk equivalents
+- To score a set per cell, AUCell is common — it is rank-based and tolerates dropout; GSVA and ssGSEA are the bulk equivalents
 - Watch for redundancy, set-size bias, literature bias toward famous pathways, and annotation version drift
 
 ## References

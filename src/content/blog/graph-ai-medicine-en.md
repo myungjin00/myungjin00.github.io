@@ -1,9 +1,9 @@
 ---
 title: "Graph AI in medicine: what a graph buys you in the clinic"
 date: 2024-02-14
-description: "Why clinical data resists a grid and fits a graph · the model families and what each is for · injecting biology as an inductive bias · three places to fuse modalities · and the problems the field has not solved"
+description: "Why clinical data resists a grid and fits a graph · the model families and what each is for · injecting biology as an inductive bias · three places to fuse modalities · and the open challenges the authors list"
 category: review
-updated: 2024-03
+updated: 2026-12
 lang: en
 topic: Graphs
 venue: Annual Review of Biomedical Data Science
@@ -21,7 +21,7 @@ The review starts one step before architecture: the argument for *why* a graph a
 
 An electronic health record is a mixture of structured fields, semi-structured notes and unstructured free text, with missing values at rates that are themselves informative. Images, text, video and lab values arrive on different clocks and at different granularities.
 
-A grid assumes every sample has the same shape. Clinical data does not, and forcing it into one is where most of the information goes. A graph makes no such assumption: nodes can be of different types, edges can be of different types, and a patient with three visits and a patient with forty are both representable without padding either.
+A grid assumes every sample has the same shape. Clinical data does not, and forcing it into one discards information. A graph makes no such assumption: nodes can be of different types, edges can be of different types, and a patient with three visits and a patient with forty are both representable without padding either.
 
 The second argument is about knowledge. The relationships in biomedicine are **already known** — genes sit in pathways, drugs hit targets, diseases have hierarchies. A grid cannot encode that. <mark class="blue">A graph is the structure in which prior knowledge can be stated.</mark>
 
@@ -44,7 +44,7 @@ Once the data is a graph, the question becomes which graph model to run on it, a
 | Hypergraph | one edge joins *n* nodes at once | EHR data and drug–disease relations |
 | Subgraph GNN | learns over a region rather than a node | disease classification, a disease being a subgraph of many phenotype nodes |
 
-The hypergraph row is one to read twice. An ordinary edge is a pair, and a great deal of clinical structure is not a pair — a visit involves a patient, a clinician, a diagnosis and a set of orders simultaneously, and splitting it into pairs loses the fact that they co-occurred.
+The hypergraph row rests on a simple observation. An ordinary edge is a pair, and a great deal of clinical structure is not a pair — a visit involves a patient, a clinician, a diagnosis and a set of orders simultaneously, and splitting it into pairs loses the fact that they co-occurred.
 
 The review also separates **shallow from deep embeddings**. Shallow methods optimise a lookup table against a fixed notion of distance and cannot embed a node unseen during training; a GNN computes the embedding from features and neighbours, so a patient admitted tomorrow gets one.
 
@@ -66,23 +66,23 @@ The second route is to attach patients to an existing knowledge graph, and the r
 2. **Extract a patient subgraph** — pull the relevant region out of the base graph.
 3. **Build a personalised graph per patient** — processed independently of the base graph.
 
-These differ in what can be shared. In (1) patients influence each other's representations; in (3) they cannot. Which is wanted depends on whether you believe similar patients should inform each other — and on what the privacy constraints allow.
+These differ in what can be shared. In (1) patients influence each other's representations; in (3) they cannot. Which is wanted depends on whether similar patients should inform each other — and on what the privacy constraints allow.
 
 ## Where to fuse the modalities
 
-A patient arrives as images, notes and lab values at once, so the modalities have to be combined somewhere — and where you do it decides what the model can learn and what it can survive without. The review names the three options plainly, and the naming is the useful part:
+A patient arrives as images, notes and lab values at once, so the modalities have to be combined somewhere — and where you do it decides what the model can learn. The review names three options:
 
 | | Where | Trade |
 | --- | --- | --- |
-| Early | combine inputs before the model | one model over a shared feature space; with no per-modality encoder, cross-modal interactions are not fully exploited |
-| Intermediate | per-modality encoders, combined inside the model | interactions are learned, with the most room to build in prior knowledge of how modalities depend on each other; needs every modality present |
-| Late | train separately, combine the outputs | robust to a missing modality; the modalities never meet |
+| Early | combine inputs before the model | one model over a shared feature space; limited by the lack of encoders tailored to each modality |
+| Intermediate | per-modality encoders, combined inside the model | modalities are combined during the graph convolution rather than after; the most flexibility to build in prior knowledge of how modalities depend on each other |
+| Late | modality-specific models, combine their outputs | fusion at the output level; a phased approach that allows full modality-specific learning before fusion |
 
-<mark>The choice is usually made by what the data allows, not by what would work best.</mark> Late fusion wins by default in clinical settings because patients are missing modalities, not because it is the better model.
+The review does not declare one of them best. <mark>It concludes that integration methods should be developed around the characteristics of the data and the clinical use case.</mark>
 
 ## Explainability: the two things the survey separates
 
-A clinical prediction nobody can justify does not get acted on, so explanation is part of the deliverable rather than an extra. The review's contribution is to point out that the word covers two different jobs.
+A clinical prediction nobody can justify does not get acted on, so explanation is part of the deliverable rather than an extra. The review points out that the word covers two different jobs.
 
 <figure>
 <img src="/assets/fig/graphai-f4.jpg" alt="Mathematical versus user-centred explainability and the stakeholders each serves" width="1050" height="459">
@@ -92,21 +92,15 @@ A clinical prediction nobody can justify does not get acted on, so explanation i
 
 A subgraph that maximises some attribution score answers the mathematical question. Whether a clinician can act on it is a different question with a different success criterion, and the review states the two separately rather than treating explanation as one thing. Its criterion for the second is explicit: an explanation earns a clinician's trust only if it fits the clinical context and the known medical literature.
 
-## The problems it does not solve
+## Limitations noted by the authors
 
-The closing section is a list of open problems, and all five are still open:
+As a review it reports no experiments of its own; its closing section, "Challenges and Future Directions", lists five open problems for the field:
 
-- **Harmonisation and missing modalities** — graphs can hold anything, which is not the same as representing it well; clinical data is missing non-randomly, and the pattern of missingness carries signal the model usually ignores.
-- **Modality collapse** — a model leaning on a subset of the modalities and ignoring the rest, which looks like success on the metric.
-- **Scale** — biomedical graphs are large and high-dimensional, and deep GNNs over-smooth.
+- **Harmonisation and missing modalities** — measurements are not collected uniformly across patients, and much of the missingness in clinical data is non-random and may itself be informative, so it has to be modelled rather than assumed away.
+- **Modality collapse** — during learning the model focuses on a subset of the modalities and ignores the rest; the authors describe this as an active area of research.
+- **Scale** — biomedical graphs are large and high-dimensional; most GNNs are only a few layers deep, and adding layers leads to over-smoothing.
 - **Fairness** — biases in the data can be propagated through the network along with the features.
 - **Dataset shift** — medical data is recorded in a non-stationary environment, so a deployed model needs auditing and post-market surveillance.
-
-## Why I read it
-
-Separating mathematical from user-centred explanation is the part I keep coming back to, and it transfers directly to molecular work: "these atoms had the highest attention" is a mathematical explanation, while "this substructure is why the molecule is toxic" is the claim a chemist needs, and the gap between them is exactly what [attention weights do not cross on their own](../attention-en/). This is also the paper that makes my two tracks look like one subject rather than two. A molecule is a graph of atoms, a patient is a graph of events on a knowledge graph, and the machinery — message passing, attention over edges, heterogeneous node types, where to fuse — is the same machinery. The [knowledge-graph repurposing](../repurposing-en/) work and the molecular work share more than they appear to.
-
-It is a survey, so it has no result to check. What it has is vocabulary, and having the vocabulary straight is what lets you notice that a problem you are stuck on has a name somewhere else.
 
 ## Summary
 
@@ -115,8 +109,9 @@ It is a survey, so it has no result to check. What it has is vocabulary, and hav
 - **Hypergraphs** exist because much of clinical structure is *n*-ary, not pairwise
 - Shallow embeddings cannot handle a patient admitted tomorrow; a GNN can
 - Biology enters as architecture (P-NET, BINN) or by attaching patients to a knowledge graph in one of three ways, which differ in what is shared between patients
-- Fusion is early / intermediate / late, and the choice is usually forced by missing data
+- Fusion is early / intermediate / late, and the review ties the choice to data characteristics and clinical use case
 - **Mathematical and user-centred explanation are different things**, with different stakeholders and different criteria for a good answer
+- The authors list five open challenges: missing modalities, modality collapse, scale, fairness and dataset shift
 
 ## References
 

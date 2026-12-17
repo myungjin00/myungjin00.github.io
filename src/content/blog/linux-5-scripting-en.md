@@ -3,7 +3,7 @@ title: "Linux #5 — Shell scripting"
 date: 2024-06-14
 description: "Why set -euo pipefail belongs on line one · why variables need quotes · spaces inside [ ] and the comparison operators · arguments and exit codes"
 category: tutorial
-updated: 2024-07
+updated: 2026-12
 lang: en
 group: linux-5
 topic: Linux
@@ -12,7 +12,7 @@ tags: [linux, bash, shell]
 
 **Series** · [#1 The command line](../linux-1-command-line-en/) · [#2 Files and permissions](../linux-2-files-en/) · [#3 Pipes and search](../linux-3-pipes-en/) · [#4 Processes](../linux-4-processes-en/) · #5 Shell scripting
 
-<mark class="blue">Once you have typed the same thing three times, write a script.</mark>
+<mark class="blue">A sequence of commands that gets typed repeatedly can be saved as a script, so it runs the same way every time.</mark>
 
 ## A first script
 

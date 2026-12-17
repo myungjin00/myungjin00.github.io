@@ -3,7 +3,7 @@ title: "Molecular descriptors and fingerprints"
 date: 2025-05-16
 description: "Continuous descriptors and discrete fingerprints · ECFP and hash collisions · where the Tanimoto 0.85 rule comes from and where it fails · activity cliffs"
 category: concept
-updated: 2025-06
+updated: 2026-12
 lang: en
 group: descriptors
 topic: Cheminformatics
@@ -44,7 +44,7 @@ Machine learning eats numbers. A molecule is not a number. Descriptors and finge
   </g>
   <text x="372" y="181" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6E7873">… 300 dims</text>
 </svg>
-<figcaption><b>One molecule, three vectors.</b> Every slot of a descriptor has a name and a unit; every slot of a fingerprint answers "is this fragment present"; and nobody can say what a slot of a learned embedding means. The values are aspirin's.</figcaption>
+<figcaption><b>One molecule, three vectors.</b> Every slot of a descriptor has a name and a unit; every slot of a fingerprint answers "is this fragment present"; and a slot of a learned embedding has no assigned meaning. The values are aspirin's.</figcaption>
 </figure>
 
 ## Descriptors
@@ -70,7 +70,7 @@ round(Descriptors.MolWt(m), 2), round(Descriptors.MolLogP(m), 2), round(Descript
 
 **Lipinski's rule of five** is the classic use: molecular weight ≤ 500, logP ≤ 5, H-bond donors ≤ 5, acceptors ≤ 10. Four descriptors with thresholds, as a rough filter for oral absorption.
 
-Their strength is interpretation. If a model leans on logP, you immediately know what that means.
+Their strength is interpretation. If a model leans on logP, the meaning of that is directly readable.
 
 Their limit is that detail disappears. Many molecules weigh 180 with a logP of 1.3, and descriptors alone cannot say which of them is active.
 
@@ -98,7 +98,7 @@ fp = gen.GetFingerprint(m)        # 2048 bits; aspirin sets 24 of them
 
 ### Hash collisions
 
-The number of possible atom environments is effectively unbounded, and they are being squeezed into 2048 slots. So <mark>two different fragments can land on the same bit</mark>. This is a bit collision, and it is where a fingerprint quietly lies to you. Going to 4096 bits reduces it; nothing removes it.
+The number of possible atom environments is effectively unbounded, and they are being squeezed into 2048 slots. So <mark>two different fragments can land on the same bit</mark>. This is a bit collision, and it can make two molecules look more alike than they are. Going to 4096 bits reduces it; nothing removes it.
 
 ### Similarity
 
@@ -108,9 +108,9 @@ $$
 T(A, B) = \frac{|A \cap B|}{|A \cup B|}
 $$
 
-Bits set in both, over bits set in either. It runs from 0 to 1, and **0.85 is the conventional threshold** for "similar" — a convention, not a law of nature.
+Bits set in both, over bits set in either. It runs from 0 to 1, and **0.85 is the conventional threshold** for "similar" — a convention rather than a fixed rule. It is the cut-off long used in compound selection, and when Martin et al. (2002) tested it with Daylight path fingerprints they found only a 30% chance that a compound ≥ 0.85 similar to an active was itself active. The scale also depends on the fingerprint: random pairs of molecules score markedly lower with Morgan radius-2 bits than with RDKit path fingerprints ([Landrum](https://greglandrum.github.io/rdkit-blog/posts/2021-05-18-fingerprint-thresholds1.html)), so a cut-off does not carry over from one fingerprint type to another.
 
-> **The similarity principle, and where it fails.** Drug design rests on the assumption that similar structures have similar activity. But pairs exist where changing one atom moves activity a hundredfold; these are **activity cliffs**. Fingerprint similarity says 0.9, the activities say otherwise. The [MoleculeACE](https://github.com/molML/MoleculeACE) benchmark collects exactly these cases. What fails there is the *similarity measure*, not the representation: fingerprints plus a classical regressor actually [match or beat message-passing models](../activity-cliff-en/) on those pairs.
+> **The similarity principle, and where it fails.** Much of drug design rests on the assumption that similar structures have similar activity. But pairs exist where changing one atom moves activity a hundredfold; these are **activity cliffs**. Fingerprint similarity says 0.9, the activities say otherwise. The [MoleculeACE](https://github.com/molML/MoleculeACE) benchmark collects exactly these cases. MoleculeACE also reports that fingerprints plus a classical regressor [match or beat message-passing models](../activity-cliff-en/) on those pairs, so the weak point is the *similarity assumption* rather than the fingerprint as a model input.
 
 ## Descriptors, fingerprints and embeddings compared
 
@@ -129,10 +129,10 @@ Bits set in both, over bits set in either. It runs from 0 to 1, and **0.85 is th
 
 Learned representations have not displaced them in these four places.
 
-- **When data is scarce.** On a few hundred molecules, ECFP with a random forest routinely beats a graph neural network.
-- **As a baseline.** If a new model cannot beat ECFP plus random forest, it is not ready.
+- **When data is scarce.** On a few hundred molecules, ECFP with a random forest is often competitive with, or better than, a graph neural network.
+- **As a baseline.** ECFP plus random forest is the standard reference that new models are compared against.
 - **For search and clustering.** Finding similar molecules in a library of hundreds of millions is far faster with fingerprints.
-- **As a pretext task.** Asking a model to predict descriptors builds useful representations along the way — one of the objectives [MAGNET](../../projects/magnet/) uses.
+- **As a pretext task.** Asking a model to predict descriptors builds useful representations along the way.
 
 ## Summary
 
@@ -140,10 +140,11 @@ Learned representations have not displaced them in these four places.
 - Fingerprints are **discrete**, recording which substructures are present — with hash collisions
 - Tanimoto 0.85 is the usual similarity threshold, and activity cliffs break it
 - Both are fixed; a learned embedding changes with the task
-- With little data, fingerprints still win — always include them as a baseline
+- With little data, fingerprints remain competitive and serve as the standard baseline
 
 ## References
 
 - [RDKit: list of available descriptors](https://www.rdkit.org/docs/GettingStartedInPython.html#list-of-available-descriptors)
 - [RDKit: fingerprinting and molecular similarity](https://www.rdkit.org/docs/GettingStartedInPython.html#fingerprinting-and-molecular-similarity)
 - Rogers & Hahn, [Extended-Connectivity Fingerprints](https://doi.org/10.1021/ci100050t), *J. Chem. Inf. Model.* (2010) — the ECFP paper
+- Martin, Kofron & Traphagen, [Do structurally similar molecules have similar biological activity?](https://doi.org/10.1021/jm020155c), *J. Med. Chem.* (2002) — the 0.85 threshold tested

@@ -3,7 +3,7 @@ title: "Clustering"
 date: 2024-12-13
 description: "Grouping without labels · k-means, hierarchical, DBSCAN and Leiden, and what each assumes about shape · choosing k when there is no right answer · why the resolution parameter decides your conclusions · how to tell a real cluster from a drawn one"
 category: concept
-updated: 2025-01
+updated: 2026-12
 lang: en
 group: clustering
 topic: Machine learning
@@ -13,7 +13,7 @@ tags: [clustering, unsupervised, single-cell]
 
 **Machine learning** · [#1 Machine learning and deep learning](../ml-and-dl-en/) · [#2 Supervised, unsupervised, self-supervised](../learning-paradigms-en/) · #3 Clustering · [#4 Transfer learning](../transfer-learning-en/)
 
-Clustering splits data into groups without being told what the groups are. It is the [unsupervised](../learning-paradigms-en/) method whose output is easiest to over-read, because <mark class="blue">every algorithm will return clusters whether or not any exist.</mark>
+Clustering splits data into groups without being told what the groups are. It is an [unsupervised](../learning-paradigms-en/) method whose output is easy to over-read, because <mark class="blue">every algorithm will return clusters whether or not any exist.</mark>
 
 ## Four algorithms, four assumptions
 
@@ -31,13 +31,13 @@ Choosing between them is mostly choosing what shape you are willing to assume a 
 | DBSCAN / HDBSCAN | clusters are dense regions | a density scale | DBSCAN: one `eps` for the whole dataset (HDBSCAN drops it and handles varying density) |
 | Leiden / Louvain | clusters are communities in a kNN (k-nearest-neighbour) graph | a resolution | resolution is arbitrary; this is the single-cell default |
 
-The last row is the one that matters in practice for transcriptomics. Scanpy and Seurat both build a kNN graph over cells and then run community detection on it, which is why neither asks you for `k` — and why both ask you for something worse.
+The last row is the one that matters in practice for transcriptomics. Scanpy and Seurat both build a kNN graph over cells and then run community detection on it, which is why neither asks for `k` — and why both ask for a resolution instead.
 
 ## There is no right k
 
 <figure>
 <img src="/assets/fig/clustering-k.svg" alt="The same points clustered into 2, 4, 7 and 11 groups" loading="lazy" />
-<figcaption><b>The same 420 points, four answers.</b> Nothing in the data says which of these is correct. Silhouette picks k = 4 here because the data was generated with four centres — on real data the curve is usually flat and the choice is yours.</figcaption>
+<figcaption><b>The same 420 points, four answers.</b> Nothing in the data says which of these is correct. Silhouette picks k = 4 here because the data was generated with four centres — on real data the curve is often flat and the choice is left to the analyst.</figcaption>
 </figure>
 
 The standard aids all measure the same kind of thing — how tight groups are relative to how far apart they are — and none of them is a test:
@@ -46,11 +46,11 @@ The standard aids all measure the same kind of thing — how tight groups are re
 - **elbow on inertia** — where adding another cluster stops helping much. Reads as a judgement call because it is one.
 - **gap statistic** — compares the inertia to what random data of the same shape would give. The closest thing here to a null.
 
-For single-cell the dial is **resolution**, not `k`, and it behaves the same way: raise it and clusters split, lower it and they merge. <mark>There is no value that is correct, so the honest move is to report the one you used and show that the conclusion survives a couple of neighbouring values.</mark>
+For single-cell the dial is **resolution**, not `k`, and it behaves the same way: raise it and clusters split, lower it and they merge. <mark>No value is correct, so the usual practice is to report the value used and show that the conclusion holds at neighbouring values.</mark>
 
 ## Before you cluster
 
-Most clustering problems are not clustering problems.
+Many problems that show up in clustering are preprocessing problems.
 
 1. **Scale the features.** k-means and kNN graphs use distance, so a variable with a larger range dominates. For expression this means normalise, log-transform, and select variable genes first.
 2. **Reduce dimensions first.** Distances become meaningless in thousands of dimensions. The standard single-cell path is PCA (principal component analysis) to ~50 components, then build the neighbour graph on those.

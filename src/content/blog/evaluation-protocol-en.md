@@ -1,9 +1,9 @@
 ---
 title: "Evaluating a model: seeds, cross-validation, splits"
 date: 2025-02-21
-description: "Why one number is never the result · what a random seed actually changes and how many to run · hold-out versus k-fold versus nested CV · random split flatters a model and scaffold split does not · the leakage checklist"
+description: "Why a single number is not a result · what a random seed actually changes and how many to run · hold-out versus k-fold versus nested CV · random split versus scaffold split · the leakage checklist"
 category: concept
-updated: 2025-03
+updated: 2026-12
 lang: en
 group: evaluation
 topic: Machine learning
@@ -11,11 +11,11 @@ subtopic: Evaluation
 tags: [evaluation, cross-validation, scaffold split, leakage]
 ---
 
-A reported score is a measurement, and a measurement without a procedure behind it means nothing. Three choices decide whether a number is believable: how many seeds, how the data was split, and whether anything leaked. <mark>Most irreproducible results in this field fail on one of those three, not on the model.</mark>
+A reported score is a measurement, and a measurement without a procedure behind it means nothing. Three choices decide whether a number is believable: how many seeds, how the data was split, and whether anything leaked. <mark>Each of the three can change a score without any change to the model, so each belongs in the report next to the number.</mark>
 
 ## One number is not a result
 
-Train the same model twice, changing nothing but the random seed, and the scores differ. On a small dataset the gap between two seeds is routinely larger than the gap between two published methods.
+Train the same model twice, changing nothing but the random seed, and the scores differ. On a small dataset the gap between two seeds can be larger than the gap between two published methods.
 
 What the seed actually controls:
 
@@ -29,9 +29,9 @@ What the seed actually controls:
 
 Fixing the seed does not guarantee identical runs on a GPU unless you also set deterministic kernels, and doing so costs speed.
 
-**So: run several seeds and report mean ± standard deviation.** Three is the floor, five to ten is defensible. The standard deviation is not decoration — it is what tells a reader whether a 0.005 improvement is real.
+**So: run several seeds and report mean ± standard deviation.** Three is a common minimum; five to ten gives a tighter estimate. The standard deviation is not decoration — it is what tells a reader whether a 0.005 improvement is real.
 
-> The one thing you must not do is run ten seeds and report the best. That is selecting on the test set, and the reported number no longer estimates anything. If seeds were used to choose, say so and report all of them.
+> Running ten seeds and reporting the best is not a valid summary. That is selecting on the test set, and the reported number no longer estimates anything. If seeds were used to choose, say so and report all of them.
 
 ## Hold-out, k-fold, nested
 
@@ -80,15 +80,15 @@ Fixing the seed does not guarantee identical runs on a GPU unless you also set d
 | **nested CV** (nested cross-validation) | hyperparameters are tuned — an inner loop tunes, an outer loop scores |
 | **repeated k-fold** | k-fold with several different partitions, for a tighter estimate |
 
-**Group k-fold** is the one that gets skipped. If ten measurements come from the same patient and they land on both sides of the split, the model can recognise the patient rather than the biology. The same applies to a congeneric series of molecules.
+**Group k-fold** is needed whenever samples are related. If ten measurements come from the same patient and they land on both sides of the split, the model can recognise the patient rather than the biology. The same applies to a congeneric series of molecules.
 
 **Nested CV** matters whenever you tune. If hyperparameters are chosen using the same folds that produce the final score, the score is optimistic — the tuning already saw that data. The unbiased form is an inner loop for selection and an outer loop for reporting.
 
-The cost: k-fold trains k models, nested CV with m inner folds trains k × m for every configuration tried. For large deep models that is often why a single hold-out is used instead, which is a defensible choice as long as it is stated.
+The cost: k-fold trains k models, nested CV with m inner folds trains k × m for every configuration tried. For large deep models that is often why a single hold-out is used instead, and the choice is then stated in the report.
 
 ## How the split is made
 
-For molecules, this choice moves the number more than the model does.
+For molecules, this choice can move the number as much as a change of model.
 
 <figure>
 <svg viewBox="0 0 640 190" role="img" aria-label="Random split versus scaffold split">
@@ -122,11 +122,11 @@ For molecules, this choice moves the number more than the model does.
 | **cluster** | cluster by fingerprint similarity (Butina), split by cluster | a tunable version of scaffold split |
 | **stratified** | preserve the label distribution | needed whenever labels are rare |
 
-A **Bemis–Murcko scaffold** is what remains after stripping every side chain: the ring systems plus the linkers between them. Two analogues in the same series collapse to the same scaffold, which is exactly the grouping you want.
+A **Bemis–Murcko scaffold** is what remains after stripping every side chain: the ring systems plus the linkers between them. Two analogues in the same series collapse to the same scaffold, which is the grouping a scaffold split relies on.
 
-On MoleculeNet tasks the same model routinely scores **ten points better** under a random split than under a scaffold split. A paper comparing its random-split number against another paper's scaffold-split number is not comparing anything.
+On MoleculeNet tasks the same model usually scores **higher under a random split** than under a scaffold split, by a margin that depends on the dataset. A random-split number and a scaffold-split number therefore cannot be compared directly.
 
-Two cautions. Scaffold split is still not prospective — a time split is closer to how a model is actually used. And implementations differ: some sort scaffolds by group size for a deterministic split, some balance the folds, and these produce different test sets from the same data. Name the implementation, not just "scaffold split".
+Two cautions. Scaffold split is still not prospective — a time split is closer to how a model is actually used. And implementations differ: some sort scaffolds by group size for a deterministic split, some balance the folds, and these produce different test sets from the same data. A report names the implementation, not just "scaffold split".
 
 ## The leakage checklist
 
@@ -145,12 +145,12 @@ Resampling to fix an imbalance is one of the easiest ways to leak — it has to 
 
 ## Summary
 
-- Report **mean ± standard deviation over several seeds**; three is the floor, five to ten is defensible
+- Report **mean ± standard deviation over several seeds**; three is a common minimum, five to ten tightens the estimate
 - Never report the best seed — that is selecting on the test set
 - train / validation / test have one job each, and the test set is looked at **once**
 - k-fold when data is small; **stratified** for imbalance, **group** for clustered samples, **nested** whenever you tune
-- For molecules the split dominates: a random split overstates by around ten points versus a scaffold split
-- A time split is closer still to the real setting, and scaffold-split implementations differ — name yours
+- For molecules the split matters: a random split usually scores higher than a scaffold split, by a dataset-dependent margin
+- A time split is closer still to the real setting, and scaffold-split implementations differ — name the one used
 - Deduplicate **before** splitting, and fit preprocessing on the training part only; shuffle the labels as a leakage check
 
 ## References

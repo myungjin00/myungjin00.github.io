@@ -1,9 +1,9 @@
 ---
 title: "Metrics: which number, and what it hides"
 date: 2025-02-07
-description: "Accuracy lies under imbalance and ROC-AUC barely notices · precision, recall, F1 and MCC · why PR-AUC collapses where ROC does not · RMSE against MAE, Pearson against Spearman · and the convention each benchmark expects"
+description: "Accuracy under imbalance and why ROC-AUC barely changes · precision, recall, F1 and MCC · why PR-AUC collapses where ROC does not · RMSE against MAE, Pearson against Spearman · and the convention each benchmark expects"
 category: concept
-updated: 2025-03
+updated: 2026-12
 lang: en
 group: metrics
 topic: Machine learning
@@ -37,7 +37,7 @@ The first question is not which metric. It is what an error costs. A false posit
 
 <figure>
 <img src="/assets/fig/metrics-imbalance.svg" alt="ROC curves, precision-recall curves and the three numbers side by side as the positive rate falls" loading="lazy" />
-<figcaption><b>The same classifier, three positive rates.</b> Computed for this note — the model's quality is held fixed and only the class balance changes. <b>(A)</b> the ROC curve barely moves. <b>(B)</b> precision–recall collapses. <b>(C)</b> and the grey bar is the accuracy of predicting "negative" every time.</figcaption>
+<figcaption><b>The same classifier, three positive rates.</b> Computed for this note — the model's quality is held fixed and only the class balance changes. <b>(A)</b> the ROC curve barely moves. <b>(B)</b> precision–recall collapses. <b>(C)</b> the grey bar is the accuracy of predicting "negative" every time.</figcaption>
 </figure>
 
 The numbers from that run. ROC-AUC is the area under the receiver operating characteristic curve; average precision summarises the precision–recall (PR) curve as a weighted mean of the precision at each threshold, using the increase in recall as the weight. It is not the trapezoidal area, which is why `average_precision_score` and `auc` on the same curve disagree.
@@ -52,13 +52,13 @@ Three things follow.
 
 **Accuracy becomes meaningless.** At 1% positives, a model that always says "no" is 99% accurate. Only the gap between a reported accuracy and the majority-class rate carries information.
 
-**ROC-AUC does not drop.** It is built from TPR (true positive rate) and FPR (false positive rate), both of which are rates within one class, so changing the class ratio leaves it where it was — the small rise above is sampling noise on 50 positives. <mark class="blue">ROC-AUC is nearly invariant to class balance, which sounds like a virtue and means it cannot tell you the task got harder.</mark>
+**ROC-AUC does not drop.** It is built from TPR (true positive rate) and FPR (false positive rate), both of which are rates within one class, so changing the class ratio leaves it where it was — the small rise above is sampling noise on 50 positives. <mark class="blue">ROC-AUC is nearly invariant to class balance, so it does not show that the task gets harder as positives become rarer.</mark>
 
-**Average precision collapses, 0.83 → 0.15.** Precision has FP in its denominator with no TN to dilute it, so it feels the shrinking positive class directly. That is the number that tracks what you would actually experience.
+**Average precision collapses, 0.83 → 0.15.** Precision has FP in its denominator with no TN to dilute it, so it feels the shrinking positive class directly. It therefore tracks how much harder the task has become.
 
 So: **report PR-AUC (area under the precision–recall curve) alongside ROC-AUC whenever positives are rare**, and remember the PR baseline is the positive rate (0.01 here) while the ROC baseline is always 0.5.
 
-**MCC** is the one-number alternative. It uses all four cells and is only high when the model does well on both classes, which makes it the right single summary under imbalance.
+**MCC** is the one-number alternative. It uses all four cells and is only high when the model does well on both classes, which is why Chicco & Jurman (2020) recommend it as a single summary under imbalance.
 
 ## Threshold or no threshold
 
@@ -66,9 +66,9 @@ So: **report PR-AUC (area under the precision–recall curve) alongside ROC-AUC 
 | --- | --- |
 | accuracy, precision, recall, F1, MCC | ROC-AUC, PR-AUC |
 
-A threshold-free metric summarises the model's ranking across every cutoff, which is right when you have not chosen one. A thresholded metric answers what happens when you deploy. Reporting only the first and deploying the second is where a good ROC-AUC turns into a disappointing system.
+A threshold-free metric summarises the model's ranking across every cutoff, which suits the case where no cutoff has been chosen yet. A thresholded metric describes behaviour at the cutoff used in deployment, so a good ROC-AUC does not by itself guarantee good performance at that cutoff.
 
-And neither says whether the probabilities mean anything. A model can rank perfectly and still be badly **calibrated** — if "0.8" does not happen 80% of the time, the score is a ranking, not a probability. A [calibration curve](../plots/#domain) is how you check, and it matters when the number feeds a decision rather than a sort.
+And neither says whether the probabilities mean anything. A model can rank perfectly and still be badly **calibrated** — if "0.8" does not happen 80% of the time, the score is a ranking, not a probability. A [calibration curve](../plots/#domain) is how you check, and calibration matters when the number feeds a decision rather than a sort.
 
 ## Regression
 
@@ -83,11 +83,11 @@ And neither says whether the probabilities mean anything. A model can rank perfe
 | **MAE** (mean absolute error) | linear in the error, robust to outliers; the convention in quantum chemistry |
 | R² | fraction of variance explained; depends on the spread of your test set, so it is not comparable across datasets |
 | Pearson | linear agreement |
-| Spearman | rank agreement — the right one when you only need the ordering |
+| Spearman | rank agreement — suited to cases where only the ordering matters |
 
-The RMSE/MAE choice is a statement about outliers. **If a single bad prediction is a catastrophe, RMSE is right; if it is one bad compound among many, MAE describes typical behaviour better.** Reporting both costs nothing and the gap between them tells the reader how heavy the tail is.
+The RMSE/MAE choice is a statement about outliers. **RMSE suits settings where a single large error is costly; MAE describes typical behaviour better when one bad compound among many matters less.** Reporting both is cheap, and the gap between them tells the reader how heavy the tail is.
 
-Pearson versus Spearman is the same kind of choice. In virtual screening you are going to take the top 100, so rank agreement is what matters and a non-linear but monotone model is fine. Panel B is that case: Pearson punishes it, Spearman does not.
+Pearson versus Spearman is the same kind of choice. In virtual screening only the top of the ranking is taken forward, so rank agreement is what matters and a non-linear but monotone model is acceptable. Panel B is that case: Pearson punishes it, Spearman does not.
 
 ## What each benchmark expects
 
@@ -99,10 +99,10 @@ Conventions exist so numbers are comparable, and deviating from one silently is 
 | MoleculeNet regression (ESOL, FreeSolv, Lipophilicity) | **RMSE** | |
 | quantum-chemistry datasets (QM7/8/9) | **MAE** | |
 | MoleculeACE | **RMSE**, reported separately on the cliff subset | see [activity cliffs](../activity-cliff-en/) |
-| virtual screening | enrichment factor, BEDROC (Boltzmann-enhanced discrimination of ROC) | they weight the top of the ranking, which is all anyone looks at |
+| virtual screening | enrichment factor, BEDROC (Boltzmann-enhanced discrimination of ROC) | they weight the top of the ranking, where compounds are selected for testing |
 | multi-task sets (ToxCast, 617 tasks) | mean over tasks | **say whether it is the mean of per-task ROC-AUCs or one pooled ROC-AUC** — they differ |
 
-That last row is a real source of incomparable numbers, and papers often do not say which they did.
+That last row is a source of incomparable numbers, and not every paper states which was used.
 
 Measuring under imbalance is one thing; [doing something about it](../class-imbalance-en/) is another, and the two are often confused.
 

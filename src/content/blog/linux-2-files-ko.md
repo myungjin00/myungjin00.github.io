@@ -3,7 +3,7 @@ title: "리눅스 #2 — 파일과 권한"
 date: 2024-03-29
 description: "mkdir -p·cp -r·mv·rm · wildcard를 rm 전에 ls로 확인하기 · rwx와 644·755·600 · 공용 서버에서 지킬 것"
 category: tutorial
-updated: 2024-04
+updated: 2026-12
 lang: ko
 group: linux-2
 topic: Linux
@@ -66,7 +66,7 @@ ls run_[1-3].log               # run_1 run_2 run_3
 cp exp_{train,test}.json ~/    # 두 파일을 한 번에
 ```
 
-> **지우기 전에 확인하는 법.** 같은 패턴을 `rm` 대신 `ls`에 먼저 넣어 본다. 목록이 생각과 같으면 그때 `rm`으로 바꾼다. 이 한 단계가 사고를 막아준다.
+> **지우기 전에 확인하는 법.** 같은 패턴을 `rm` 대신 `ls`에 먼저 넣어 본다. 목록이 생각과 같으면 그때 `rm`으로 바꾼다. 패턴이 의도보다 많은 파일을 잡는 경우를 지우기 전에 발견할 수 있다.
 
 ## 권한 (permission) 읽기
 
@@ -98,7 +98,7 @@ drwxr-xr-x  2 user  lab  4096 Nov 11 18:00 results/
 
 <figure>
 <img src="/assets/fig/linux-permissions.svg" alt="The ten permission characters split into type, user, group and other, with their octal values" loading="lazy" />
-<figcaption><b>열 글자 읽는 법.</b> 맨 앞 하나가 종류, 그다음 세 글자씩 셋 &mdash; 나, 내 그룹, 나머지 전부. 각 세 글자는 읽기 4 + 쓰기 2 + 실행 1로 읽고, <code>754</code>가 거기서 나온다. 디렉터리에서는 글자의 뜻이 달라진다. <code>x</code>는 들어갈 수 있다는 뜻이고, 안의 파일을 지울 수 있게 하는 것은 디렉터리의 <code>w</code>다.</figcaption>
+<figcaption><b>열 글자 읽는 법.</b> 맨 앞 하나가 종류, 그다음 세 글자씩 셋 &mdash; 소유자, 그룹, 나머지 전부. 각 세 글자는 읽기 4 + 쓰기 2 + 실행 1로 읽고, <code>754</code>가 거기서 나온다. 디렉터리에서는 글자의 뜻이 달라진다. <code>x</code>는 들어갈 수 있다는 뜻이고, 안의 파일을 지울 수 있게 하는 것은 디렉터리의 <code>w</code>다.</figcaption>
 </figure>
 
 ## 권한 바꾸기
@@ -147,7 +147,7 @@ chown user:lab file.txt     # 소유자:그룹
 
 연구실 서버는 여러 사람이 같이 쓴다.
 
-- **내 것만 건드린다.** 다른 사람 디렉터리에 `chmod -R`을 돌리지 않는다.
+- **자기 파일만 건드린다.** 다른 사람 디렉터리에 `chmod -R`을 돌리지 않는다.
 - **공유 데이터는 읽기 전용으로.** 같이 쓰는 데이터셋은 `644`나 `444`로 두면 실수로 덮어쓰는 일을 막는다.
 - **SSH 키는 `600`.** 더 열려 있으면 SSH가 아예 거부한다.
 - **지우기 전에 `ls`.** 특히 wildcard와 변수를 쓸 때.
@@ -160,7 +160,7 @@ du -sh results/                # 이 폴더가 얼마나 차지하나
 du -sh * | sort -hr            # 큰 것부터 (-h는 사람이 읽는 크기, -r은 내림차순)
 ```
 
-학습 산출물이 쌓이면 금방 찬다. 큰 실험을 돌리기 전에 `df -h`로 한 번 보는 습관이 좋다.
+학습 산출물이 쌓이면 금방 찬다. 큰 실험을 돌리기 전에 `df -h`로 확인하면 산출물이 들어갈 공간이 있는지 알 수 있다.
 
 ## 정리
 

@@ -3,7 +3,7 @@ title: "Data augmentation, and why molecules make it hard"
 date: 2025-03-14
 description: "Augmentation is a claim that a transformation does not change the label · what it buys and what it costs · the standard moves in images, text, graphs and molecules · and why atom masking is the one that quietly breaks"
 category: concept
-updated: 2025-04
+updated: 2026-12
 lang: en
 group: augmentation
 topic: Machine learning
@@ -11,7 +11,7 @@ subtopic: Basics
 tags: [augmentation, contrastive learning, molecular representation]
 ---
 
-With a few thousand labelled molecules, the obvious move is to make more training examples out of the ones you have. That is augmentation, and in images it works so well it is barely discussed. In molecules it is the step most likely to be wrong.
+With only a few thousand labelled molecules, a common move is to make more training examples out of the ones available. That is augmentation. In images it is standard practice; in molecules the assumption behind it rarely holds.
 
 ## What augmentation actually asserts
 
@@ -49,7 +49,7 @@ Text already shows the crack. Synonym replacement is safe until the sentence is 
 - **Perturb a bond** and you may have produced something that cannot exist.
 - **Drop a subgraph** and you have removed the functional group the property depended on.
 
-Image augmentation works because the label is robust to pixel-level change. Molecular properties are not: [activity cliffs](../activity-cliff-en/) are the extreme statement of this — one methylene changes potency a thousandfold. A model trained to treat an atom deletion as label-preserving is being taught precisely the smoothness that cliffs violate.
+Image augmentation works because the label is robust to pixel-level change. Molecular properties are not: [activity cliffs](../activity-cliff-en/) are the extreme statement of this — one methylene can change potency a thousandfold. A model trained to treat an atom deletion as label-preserving is being taught precisely the smoothness that cliffs violate.
 
 One transformation is genuinely safe.
 
@@ -64,7 +64,7 @@ m = Chem.MolFromSmiles("CC(=O)Oc1ccccc1C(=O)O")
 
 ## Where it bites hardest: contrastive learning
 
-Contrastive pre-training needs a **positive pair** — two views that should land close in the embedding space. In images you make one by augmenting twice. In molecules you have to augment, and now the whole method rests on the unsafe assumption.
+Contrastive pre-training needs a **positive pair** — two views that should land close in the embedding space. In images you make one by augmenting twice. Do the same with molecules, and the whole method rests on the unsafe assumption.
 
 If your positive pair is (molecule, molecule-with-an-atom-deleted), you are training the encoder to place a compound and a *different* compound together. The representation that results is smooth in exactly the way that fails at a cliff.
 
@@ -75,9 +75,8 @@ The way out is to find two views that are **descriptions of the same molecule** 
 | standard graph contrastive | graph, perturbed graph | yes — unsafe |
 | [MoleSG](../molesg-en/) | SMILES, graph | no |
 | 2D/3D (GraphMVP) | topology, conformer | no |
-| [SJoINT](https://github.com/sslim-aidrug/SJoINT) | atom graph, [junction tree](../fragmentation-en/) | no |
 
-That is the design decision behind all three: **a second view, not a corrupted copy.** The positive pair is free because the two descriptions were always of one molecule.
+That is the design decision behind both: **a second view, not a corrupted copy.** The positive pair is free because the two descriptions were always of one molecule.
 
 ## The costs
 
@@ -97,7 +96,7 @@ Even where augmentation is safe, it is not free.
 - **Molecules have almost no label-preserving transformation.** Delete an atom and it is a different compound, which is the same fact that produces activity cliffs
 - **SMILES enumeration is the exception** — the molecule never changed, only its serialisation
 - Contrastive learning is where this bites, because the positive pair is the augmentation itself
-- The fix is a **second view rather than a corrupted copy**: SMILES + graph, 2D + 3D, atoms + junction tree
+- The fix is a **second view rather than a corrupted copy**: SMILES + graph, 2D + 3D
 - Costs: augmenting away real signal, slower training, and hiding a small dataset instead of fixing it
 
 ## References

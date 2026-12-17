@@ -1,18 +1,18 @@
 ---
-title: "R commands you actually need"
+title: "Everyday R commands"
 date: 2026-07-17
 description: "R for someone who already writes Python · the five data structures · dplyr verbs and the pipe · factors, the classic trap · installing from CRAN and Bioconductor · a DESeq2 session end to end · what to record for reproducibility"
 category: tutorial
-updated: 2026-08
+updated: 2026-12
 lang: en
 group: r-basics
 topic: R
 tags: [R, dplyr, Bioconductor, DESeq2]
 ---
 
-Most people in this field arrive at R from Python, and for one reason: a statistical method or a Bioconductor annotation that has no Python equivalent.
+A common reason to pick up R alongside Python in this field is a statistical method or a Bioconductor annotation that has no Python equivalent.
 
-The one structural thing to internalise first: <mark class="blue">**R indexes from 1, and almost everything is a vector.**</mark> A scalar is a length-1 vector. Operations broadcast by default. Loops are rarely what you want.
+The one structural thing to internalise first: <mark class="blue">**R indexes from 1, and almost everything is a vector.**</mark> A scalar is a length-1 vector. Operations broadcast by default. Vectorised operations usually replace explicit loops.
 
 ## The five structures
 
@@ -32,7 +32,7 @@ x[x > 2]                  # 7 8
 length(x); sum(x); mean(x)
 ```
 
-`x[-1]` is the first thing that bites a Python user. In R a negative index removes that element.
+`x[-1]` is a common surprise for Python users. In R a negative index removes that element.
 
 ```r
 > df <- data.frame(gene = c("TP53", "EGFR", "MYC"),
@@ -66,7 +66,7 @@ length(x); sum(x); mean(x)
 
 ## dplyr and the pipe
 
-Base R subsetting works, but analysis code is overwhelmingly written with dplyr now.
+Base R subsetting works; dplyr is widely used in analysis code because each step is a named verb and steps chain with a pipe.
 
 ```r
 library(dplyr)
@@ -93,7 +93,7 @@ res <- df |>
 | `left_join()` | merge on a key |
 | `pivot_longer()` / `pivot_wider()` | reshape (tidyr) |
 
-`|>` is the base-R pipe, available since R 4.1 — `x |> f(y)` is `f(x, y)`. The older `%>%` from magrittr does the same thing and is still everywhere. Use `|>` in new code.
+`|>` is the base-R pipe, available since R 4.1 — `x |> f(y)` is `f(x, y)`. The older `%>%` from magrittr does the same thing and is still common in existing code. *R for Data Science* (2nd edition) uses `|>` throughout, because it is part of base R and needs no package.
 
 ```r
 counts |>
@@ -102,7 +102,7 @@ counts |>
 ```
 
 ```
-# A tibble: 4 x 3
+# A tibble: 4 × 3
   cell_type     n mean_expr
   <chr>     <int>     <dbl>
 1 B cell      673     0.401
@@ -136,7 +136,7 @@ dds$condition <- relevel(dds$condition, ref = "control")
 
 ## Formulas
 
-`~` is R's model-specification syntax, and it is why statistical code in R is so short.
+`~` is R's model-specification syntax, and it lets a whole model be written in one expression.
 
 ```r
 lm(y ~ x)              # y on x
@@ -145,7 +145,7 @@ lm(y ~ x * batch)      # plus the interaction
 ~ batch + condition    # DESeq2 design: condition adjusted for batch
 ```
 
-The last line is the design you will write most often in RNA-seq work — covered in the [differential expression tools](../de-tools-en/) note.
+The last line is a common design in RNA-seq work — covered in the [differential expression tools](../de-tools-en/) note.
 
 ## Installing packages
 
@@ -189,7 +189,7 @@ final dispersion estimates
 fitting model and testing
 ```
 
-Those six lines of progress output are the whole method: normalise for depth, estimate per-gene dispersion, shrink it towards the global trend, then test. If a step prints a warning or falls back to a different dispersion fit, read it — it usually means too few replicates or very low counts.
+Those six lines of progress output trace the method: normalise for depth, estimate per-gene dispersion, shrink it towards the global trend, then test. If a step prints a warning or falls back to a different dispersion fit, read it — it usually means too few replicates or very low counts.
 
 ```r
 res <- results(dds, contrast = c("condition", "treated", "control"))
@@ -222,13 +222,13 @@ as.data.frame(res) |>
 ```
    gene baseMean log2FoldChange     pvalue      padj
 1  CYP1A1   842.3           3.41  2.1e-24   7.8e-21
-2  SERPINE1 1530.7         -2.18  5.6e-19   1.0e-15
-3  IL6       214.9          2.76  3.3e-15   4.1e-12
+2  KRT20    1530.7         -2.18  5.6e-19   1.0e-15
+3  TFF1      214.9          2.76  3.3e-15   4.1e-12
 ```
 
 ## Plotting
 
-The first look at a differential expression result is a volcano plot — effect size across, significance up — and this is the whole of it:
+A common first look at a differential expression result is a volcano plot — effect size across, significance up:
 
 ```r
 library(ggplot2)
@@ -253,22 +253,22 @@ other attached packages:
 [1] DESeq2_1.44.0  SummarizedExperiment_1.34.0  dplyr_1.1.4  ggplot2_3.5.1
 ```
 
-Print `sessionInfo()` at the end of every analysis script and keep the output. It is the smallest thing that makes a result traceable, and the methods section usually needs exactly these version numbers.
+Printing `sessionInfo()` at the end of an analysis script and keeping the output records the R and package versions behind a result, which is also what a methods section usually reports.
 
 ## Summary
 
 - R is 1-indexed and vector-first; `x[-1]` **drops** an element
 - `str()` first, on anything you do not recognise
-- dplyr verbs plus `|>` are how analysis code is written now
+- dplyr verbs plus `|>` are a common way to write analysis code
 - **Factors**: `as.numeric()` on a factor gives level codes, and level 1 is the model's reference — `relevel()` it on purpose
-- `~` formulas are the whole model spec; `~ batch + condition` is the one to remember
+- `~` formulas are the whole model spec; `~ batch + condition` is a common RNA-seq design
 - CRAN via `install.packages()`, Bioconductor via `BiocManager::install()`, and do not mix Bioconductor versions
 - DESeq2 defaults to `padj < 0.1` — set `alpha` if you report 0.05
-- End every script with `sessionInfo()`
+- `sessionInfo()` at the end of a script records the versions
 
 ## References
 
-- Wickham, Çetinkaya-Rundel & Grolemund, [R for Data Science](https://r4ds.hadley.nz/) — the standard introduction
+- Wickham, Çetinkaya-Rundel & Grolemund, [R for Data Science](https://r4ds.hadley.nz/) — a widely used introduction
 - [Bioconductor](https://bioconductor.org/) · [DESeq2 vignette](https://bioconductor.org/packages/DESeq2/)
 - [dplyr](https://dplyr.tidyverse.org/) · [ggplot2](https://ggplot2.tidyverse.org/) · [renv](https://rstudio.github.io/renv/)
 - Love, Huber & Anders, [Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2](https://doi.org/10.1186/s13059-014-0550-8), *Genome Biol.* (2014)

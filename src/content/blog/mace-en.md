@@ -1,9 +1,9 @@
 ---
 title: "MACE: when a message carries more than two bodies"
 date: 2024-08-16
-description: "Most message-passing potentials send two-body messages, so reach has to be bought with depth. MACE builds many-body messages from a product basis, which lets two layers suffice — and changes the exponent of the learning curve, not just its offset."
+description: "Most message-passing potentials send two-body messages, so reach has to be bought with depth. MACE builds many-body messages from a product basis, which lets two layers suffice; the paper reports that this changes the exponent of the learning curve, not just its offset."
 category: review
-updated: 2024-09
+updated: 2026-12
 lang: en
 topic: Graphs
 venue: NeurIPS
@@ -12,20 +12,20 @@ group: mace
 tags: [review, equivariance, message passing, force fields]
 ---
 
-> Batatia, Ilyes, et al. "MACE: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields." *arXiv*, 15 June 2022, [arxiv.org/abs/2206.07697](https://arxiv.org/abs/2206.07697). Preprint.
-> [code](https://github.com/ACEsuit/mace)
+> Batatia, Ilyes, et al. "MACE: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields." *Advances in Neural Information Processing Systems (NeurIPS 2022)*, vol. 35, 2022, pp. 11423–11436, [doi.org/10.52202/068431-0830](https://doi.org/10.52202/068431-0830).
+> [arXiv:2206.07697](https://arxiv.org/abs/2206.07697) &#183; [code](https://github.com/ACEsuit/mace)
 
 MACE is a message-passing interatomic potential, and its argument is about what a single message is allowed to depend on.
 
 ## The problem with two-body messages
 
-A machine-learned interatomic potential predicts energy and forces from atomic positions, fast enough to replace a quantum calculation. [Message-passing](../gnn-en/) is the obvious tool: atoms are nodes, nearby atoms are neighbours, and the site energy is a readout.
+A machine-learned interatomic potential predicts energy and forces from atomic positions, fast enough to replace a quantum calculation. [Message-passing](../gnn-en/) maps onto it directly: atoms are nodes, nearby atoms are neighbours, and the site energy is a readout.
 
-Early attempts underperformed hand-built atomic descriptors. The paper's diagnosis is specific:
+The first graph-network potentials came close to, but did not improve on, methods built on hand-crafted atomic descriptors. The paper's diagnosis is specific:
 
-<mark class="blue">Almost every **MPNN (message-passing neural network)** potential sends **two-body** messages — a message depends on one neighbour at a time — and a sum of two-body terms is a limited approximator no matter how many you add.</mark>
+<mark class="blue">Most **MPNN (message-passing neural network)** potentials send **two-body** messages — a message depends on one neighbour at a time — and a sum of two-body invariant terms is not a universal approximator, however many are added.</mark>
 
-Physics does not work that way. The energy of an atom depends on the *arrangement* of its neighbours, not on each neighbour separately: a centre atom with two neighbours at 120° and the same three atoms in a line are different states, yet every distance from the centre atom is the same.
+Physically, the energy of an atom depends on the *arrangement* of its neighbours, not on each neighbour separately: a centre atom with two neighbours at 120° and the same three atoms in a line are different states, yet every distance from the centre atom is the same.
 
 The usual workaround is depth. Stack enough layers and information from a three-body arrangement eventually arrives, indirectly, after passing through intermediate nodes. That costs layers, and depth in a GNN brings [over-smoothing](../gnn-en/) with it.
 
@@ -76,34 +76,34 @@ Everything stays **equivariant**: rotate the molecule and the internal features 
 
 <figure>
 <img src="/assets/fig/mace-layers.png" alt="Energy and force errors on 3BPA against the number of layers for MACE, NequIP and BOTNet" width="1098" height="558">
-<figcaption><b>Reach without depth.</b> Error on 3BPA against the number of layers. With four-body messages MACE converges at <b>two layers</b>; the two-body models NequIP and BOTNet need up to five to converge and still stay above it — which is also why the model is fast and parallelises well.
+<figcaption><b>Reach without depth.</b> Error on 3BPA against the number of layers. With four-body messages MACE converges at <b>two layers</b>; the two-body models NequIP and BOTNet need up to five to converge and still stay above it — which the paper gives as the reason the model is fast and parallelises well.
 <br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE</a>, NeurIPS 2022 &#183; paper figure, Figure 1</span></figcaption>
 </figure>
 
-## Results outside the training distribution
+## What changes the learning curve
 
-This is not the benchmark table. It is the claim about the learning curve — test error plotted against training-set size, which for these models falls as a power law:
+Alongside the benchmark tables, the paper makes a claim about the learning curve — test error plotted against training-set size, which for these models falls as a power law:
 
 | Change | Effect on the learning curve |
 | --- | --- |
 | **higher-order (many-body) messages** | changes the **exponent** of the power law |
 | **equivariance** | **shifts** the curve, leaving the exponent alone once many-body messages are present |
 
-<mark>Those are different kinds of improvement, and the field routinely conflates them.</mark> A shift is a constant factor — you need fewer samples, by some ratio that does not change as the dataset grows. A change of exponent means the gap *widens* with more data.
+<mark>These are different kinds of improvement.</mark> An earlier NequIP study reported that adding equivariance changes the exponent; MACE reports that once many-body messages are present, it only shifts the curve. A shift is a constant factor — you need fewer samples, by some ratio that does not change as the dataset grows. A change of exponent means the gap *widens* with more data.
 
-So "equivariant architectures are better" and "many-body messages are better" are not the same statement, and the paper separates them experimentally rather than asserting both at once. Benchmarks are reported on rMD17, 3BPA and AcAc — small molecular-dynamics datasets — and some of those test sets lie outside the training distribution, where a potential has to extrapolate rather than interpolate.
+The paper separates the two effects experimentally, varying the correlation order $\nu$ and the symmetry order $L$ independently on aspirin from rMD17. Benchmarks are reported on rMD17, 3BPA and AcAc — small molecular-dynamics datasets — and some of those test sets lie outside the training distribution, where a potential has to extrapolate rather than interpolate.
 
 ## The numbers behind the claim
 
-Three datasets, chosen so the extrapolation argument can be tested rather than asserted.
+The paper reports results on three benchmarks.
 
 **rMD17** is ten small organic molecules sampled from molecular-dynamics trajectories; the benchmark trains on
-1,000 configurations of each. MACE is at or near the best on every molecule, and the gap opens where the
+950 configurations of each and validates on 50. MACE is at or near the best on every molecule, and the gap opens where the
 errors are largest — aspirin force error 6.6 meV/Å against Allegro's 7.3, BOTNet's 8.5 and
-NequIP's 8.2. The paper also retrains on **50 configurations** to make the benchmark harder,
-which is the more informative run.
+NequIP's 8.2. The paper also retrains MACE and NequIP on **50 configurations** to make the benchmark harder;
+there MACE outperforms NequIP on most molecules.
 
-**3BPA** is the one that matters. Train on 500 geometries sampled at 300 K, then test at 300 K,
+**3BPA** tests extrapolation. Train on 500 geometries sampled at 300 K, then test at 300 K,
 600 K and 1200 K — the last two are out of the training distribution — plus dihedral slices that
 cut through regions of the energy surface the model never saw.
 
@@ -114,38 +114,30 @@ cut through regions of the energy surface the model never saw.
 | dihedral slices | 23.2 / 23.1 | 16.3 / 20.0 | **7.8 / 16.5** |
 | evaluation time | 103.5 ms | 101.2 ms | **24.3 ms** |
 
-<mark>The margin widens as the test moves away from the training data: roughly level at 300 K,
-a quarter better at 1200 K, and less than half the energy error on the dihedral slices.</mark> That is
-the shape you would expect if the product basis were capturing something about the physics rather
-than fitting the sampled region, and it is a stronger argument than the headline accuracy.
+<mark>The energy margin widens as the test moves away from the training data: roughly level at 300 K,
+about a quarter lower at 1200 K, and less than half the energy error on the dihedral slices.</mark> The authors
+present this as evidence that MACE generalises better on extrapolation benchmarks.
 
-The speed column is the other half. The invariant MACE (L=0) runs about ten times faster than
-BOTNet and NequIP at similar accuracy, and even L=2 is four times faster — the consequence of
-needing two layers instead of many.
+On speed, the paper reports that the invariant MACE (L=0) runs close to ten times faster than
+BOTNet and NequIP at similar accuracy, and L=2 about four times faster, which it attributes to
+needing two layers and evaluating the costly equivariant tensor product only once.
 
-## What I would question
+## Limitations noted by the authors
 
-- **"Many-body" is doing two jobs.** The product basis buys expressiveness *and* reduces the number of layers. The ablation — retraining with one ingredient removed — separates equivariance from body order, but not body order from depth — a two-body model at matched depth would make the comparison cleaner.
-- **The benchmarks are small and clean.** rMD17 and 3BPA are exactly the regime where an ACE-style basis should shine. Whether the exponent claim survives on large, chemically diverse data is the question, and this paper does not answer it.
-- **The product basis is a strong prior.** It is a good prior for atoms in 3D, where the physics really is many-body and local. How much of that carries to a domain where edges mean something else is not obvious, and the paper does not claim it does.
-
-## Why I read it
-
-Not for force fields. For the question of **what a message is allowed to contain**, which is the same question in any message-passing model, and because this is the clearest statement of it I know.
-
-In a molecular graph my messages are two-body too: an atom aggregates from each neighbour and a learned function combines them. The usual fix for longer-range structure is depth, with the usual costs. MACE's answer — make a single message depend on several neighbours jointly — is an alternative I had not had a name for.
-
-It also reframes something in my own work. A [junction tree](../jtvae-en/) node that holds a whole ring is, in effect, a many-body term: it carries a six-atom arrangement as one object rather than as six pairwise interactions a model has to reassemble. Different mechanism, same instinct — **put the group in the message instead of hoping depth recovers it.**
+- **Speed comparisons.** Accurate timing comparisons between codes are hard to obtain and need further investigation; to keep the comparison fair, all timings in the paper were run in the MACE code, which reimplements NequIP and BOTNet.
+- **The layer study.** MACE stops improving after two layers on 3BPA because the molecule is about 9 Å across and each layer has a 5 Å cutoff.
+- **Scope.** Future work should test MACE on larger systems, including condensed phases and solids.
+- **Training data cost.** Machine-learned force fields rely on ab initio training data, which takes heavy computation and energy to generate.
 
 ## Summary
 
-- Most MPNN potentials send two-body messages, and a sum of two-body terms is a limited approximator
+- Most MPNN potentials send two-body messages, and a sum of two-body invariant terms is not a universal approximator
 - Physics is many-body: two neighbours at 120° and in a line sit at the same distances from the centre atom
 - MACE forms messages from a product basis (ACE-style), so one message depends on several neighbours jointly
 - Four-body messages mean **two layers suffice** — reach without depth, hence speed
 - Everything stays equivariant, which matters because forces are vectors
-- **Many-body messages change the exponent of the learning curve; equivariance only shifts it once those messages are present** — different kinds of improvement, usually conflated
-- The same instinct appears elsewhere: a junction-tree node holding a ring is a many-body term by another name
+- **Many-body messages change the exponent of the learning curve; equivariance only shifts it once those messages are present**
+- On 3BPA the margin over two-body models is larger at 1200 K and on the dihedral slices than at 300 K
 
 ## References
 

@@ -3,7 +3,7 @@ title: "R과 Python, 언제 무엇을"
 date: 2026-03-20
 description: "통계와 생물정보는 R, 머신러닝과 파이프라인은 Python · Seurat과 Scanpy의 차이 · 한 분석 안에서 둘을 오가는 방법 · 언어를 바꿀 때 실제로 드는 비용"
 category: tutorial
-updated: 2026-04
+updated: 2026-12
 lang: ko
 group: r-python
 topic: Bioinformatics
@@ -11,7 +11,7 @@ subtopic: Transcriptomics
 tags: [R, Python, Seurat, Scanpy]
 ---
 
-"무엇이 더 나은가"는 답이 없는 질문이다. 생물정보 분석에서 둘은 서로 다른 생태계를 갖고 있고, 선택은 대개 **하려는 일이 어느 쪽 생태계에 있는가**로 결정된다.
+"무엇이 더 나은가"에 일반적인 답은 없다. 생물정보 분석에서 둘은 서로 다른 생태계를 갖고 있고, 선택은 대개 **하려는 일이 어느 쪽 생태계에 있는가**로 결정된다.
 
 ## 어느 쪽에 무엇이 있나
 
@@ -26,9 +26,9 @@ tags: [R, Python, Seurat, Scanpy]
 | 파이프라인·자동화 (automation) | **Python** |
 | 대규모 데이터 처리 | **Python** (또는 R의 data.table) |
 
-경계가 분명하다. <mark class="blue">통계와 생물정보 패키지는 R에 두텁게 쌓여 있고, 머신러닝과 일반 프로그래밍은 Python이 압도한다.</mark>
+역사적으로 갈린 경계다. <mark class="blue">통계와 생물정보 패키지는 R에 두텁게 쌓여 있고, 머신러닝과 일반 프로그래밍은 Python에 몰려 있다.</mark>
 
-분자 쪽 작업이 Python으로 기우는 이유도 여기 있다. RDKit·PyTorch Geometric·DeepChem이 전부 Python이다. 반대로 RNA-seq에서 DESeq2를 쓰지 않을 이유를 찾기 어렵다.
+분자 쪽 작업이 Python으로 기우는 이유도 여기 있다. RDKit·PyTorch Geometric·DeepChem이 전부 Python이다. 반대로 RNA-seq 차등 발현은 보통 DESeq2·edgeR·limma로 돌리는데, 전부 R 패키지다.
 
 ## Seurat과 Scanpy
 
@@ -108,9 +108,9 @@ Seurat 객체도 같은 내용을 담지만 이름이 다르다.
 | `Idents(pbmc)` | `.obs["leiden"]` | 현재 군집 라벨 |
 | assay 여러 개 | `.obsm` / `MuData` | RNA + ADT (antibody-derived tag) 같은 multi-modal |
 
-> 자주 걸리는 함정은 행과 열의 방향이다. Seurat은 유전자 × 세포, AnnData는 세포 × 유전자다. 변환 도구가 알아서 바꿔 주지만, 행렬을 직접 꺼내 쓸 때는 `dim()`을 한 번 찍어 확인하는 게 빠르다.
+> 자주 걸리는 함정은 행과 열의 방향이다. Seurat은 유전자 × 세포, AnnData는 세포 × 유전자다. 변환 도구가 알아서 바꿔 주지만, 행렬을 직접 꺼내 쓸 때는 짐작하지 말고 `dim()`을 한 번 찍어 확인한다.
 
-단계는 사실상 같다. <mark>결과가 완전히 일치하지는 않는데, 기본값과 구현 세부가 다르기 때문이다. 그래서 두 도구의 결과를 한 논문에서 섞어 쓰면 안 된다.</mark>
+단계는 사실상 같다. <mark>결과가 완전히 일치하지는 않는데, 기본값과 구현 세부가 다르기 때문이다. 그래서 두 도구의 결과는 보통 한 분석 안에서 섞지 않는다.</mark>
 
 <figure>
 <img src="/assets/fig/seurat-anndata.svg" alt="Seurat 객체와 AnnData 객체의 자리별 대응" loading="lazy" />
@@ -137,7 +137,7 @@ library(reticulate)
 sc <- import("scanpy")
 ```
 
-R에서 Python을, Python에서 R을(`rpy2`) 부를 수 있다. 편하지만 **환경이 꼬이기 쉽다.** 특히 conda와 섞이면 디버깅이 괴롭다.
+R에서 Python을, Python에서 R을(`rpy2`) 부를 수 있다. 편하지만 **환경이 꼬이기 쉽다.** 특히 conda와 섞이면 충돌을 디버깅하기 어렵다.
 
 **3. 한쪽 구현으로 통일**
 
@@ -155,12 +155,12 @@ PyDESeq2처럼 재구현이 있으면 언어를 넘지 않아도 된다. 다만 
 
 반대로 Python으로 옮겨서 얻는 것은 **파이프라인 통합**이다. 전처리·모델·평가가 한 언어 안에 있으면 자동화와 재현이 훨씬 쉽다.
 
-둘 다 맞다. 그래서 **분석 단위로 정하되 한 분석 안에서는 섞지 않는** 쪽이 현실적이다.
+흔한 절충은 **분석 단위로 정하되 한 분석 안에서는 섞지 않는** 것이다.
 
 ## 정리
 
 - R은 **통계와 생물정보**, Python은 **머신러닝과 파이프라인** — 생태계가 결정한다
-- single-cell은 Seurat/Scanpy가 겹치지만 결과가 미세하게 다르니 **섞지 말 것**
+- single-cell은 Seurat/Scanpy가 겹치지만 결과가 미세하게 다르니 **한 분석 안에서는 섞지 않는다**
 - 오갈 때는 `h5ad` 파일 교환이 가장 튼튼하다
 - `reticulate`·`rpy2`는 편하지만 환경 문제를 부른다
 - 언어 통일의 비용은 **포기하는 도구와 재현성**이고, 이득은 **파이프라인 통합**이다

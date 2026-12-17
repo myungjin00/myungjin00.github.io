@@ -3,7 +3,7 @@ title: "군집화 (clustering)"
 date: 2024-12-13
 description: "라벨 없이 집단을 찾기 · k-means·계층적·DBSCAN·Leiden이 각각 가정하는 모양 · 정답이 없는 k를 어떻게 고르나 · resolution 하나가 결론을 정하는 이유 · 진짜 군집과 그려진 군집을 구분하는 법"
 category: concept
-updated: 2025-01
+updated: 2026-12
 lang: ko
 group: clustering
 topic: Machine learning
@@ -31,13 +31,13 @@ tags: [clustering, unsupervised, single-cell]
 | DBSCAN / HDBSCAN | 군집은 밀도가 높은 영역 | 밀도 기준 | DBSCAN은 데이터 전체에 `eps` 하나 (HDBSCAN은 `eps` 없이 밀도가 다른 군집도 다룸) |
 | Leiden / Louvain | 군집은 kNN (k-nearest neighbour) 그래프의 커뮤니티 | resolution | resolution이 임의적. single-cell 기본값 |
 
-전사체에서 실제로 중요한 것은 마지막 줄이다. Scanpy와 Seurat 둘 다 세포 사이의 kNN 그래프를 만든 뒤 커뮤니티 탐지를 돌린다. 그래서 `k`를 묻지 않고, 대신 더 곤란한 것을 묻는다.
+전사체에서 실제로 중요한 것은 마지막 줄이다. Scanpy와 Seurat 둘 다 세포 사이의 kNN 그래프를 만든 뒤 커뮤니티 탐지를 돌린다. 그래서 `k`를 묻지 않고, 대신 resolution을 묻는다.
 
 ## 올바른 k는 없다
 
 <figure>
 <img src="/assets/fig/clustering-k.svg" alt="The same points clustered into 2, 4, 7 and 11 groups" loading="lazy" />
-<figcaption><b>같은 420개 점, 네 가지 답.</b> 어느 것이 맞는지는 데이터 안에 적혀 있지 않다. 여기서 silhouette이 k = 4를 고르는 이유는 중심 4개로 만든 데이터이기 때문이고, 실제 데이터에서는 곡선이 대개 평평해서 결국 사람이 고른다.</figcaption>
+<figcaption><b>같은 420개 점, 네 가지 답.</b> 어느 것이 맞는지는 데이터 안에 적혀 있지 않다. 여기서 silhouette이 k = 4를 고르는 이유는 중심 4개로 만든 데이터이기 때문이고, 실제 데이터에서는 곡선이 평평한 경우가 많아 결국 분석자가 고른다.</figcaption>
 </figure>
 
 흔히 쓰는 보조 지표는 전부 같은 종류를 잰다. 집단이 얼마나 조밀한지를 집단끼리 얼마나 떨어져 있는지에 견준 값이다. 어느 것도 검정이 아니다.
@@ -46,11 +46,11 @@ tags: [clustering, unsupervised, single-cell]
 - **관성 (inertia)의 elbow** — 군집을 하나 더 늘려도 별로 나아지지 않는 지점. 판단처럼 읽히는 이유는 실제로 판단이기 때문이다.
 - **gap statistic** — 같은 모양의 무작위 데이터였다면 나왔을 값과 비교한다. 여기서 귀무가설에 가장 가까운 것.
 
-single-cell에서 돌리는 다이얼은 `k`가 아니라 **resolution**이고, 성질은 같다. 올리면 군집이 쪼개지고 내리면 합쳐진다. <mark>정답인 값이 없으므로 정직한 선택은 하나다. 쓴 값을 밝히고, 그 양옆 값에서도 결론이 유지되는지 보이는 것.</mark>
+single-cell에서 돌리는 다이얼은 `k`가 아니라 **resolution**이고, 성질은 같다. 올리면 군집이 쪼개지고 내리면 합쳐진다. <mark>정답인 값이 없으므로, 쓴 값을 밝히고 그 양옆 값에서도 결론이 유지되는지 보이는 것이 일반적인 관행이다.</mark>
 
 ## 군집화하기 전에
 
-군집화 문제의 대부분은 사실 군집화 문제가 아니다.
+군집화에서 드러나는 문제의 상당수는 사실 전처리 문제다.
 
 1. **특징의 스케일을 맞춘다.** k-means와 kNN 그래프는 거리를 쓰므로 범위가 큰 변수가 지배한다. 발현 데이터라면 정규화 → 로그 변환 → 변동 큰 유전자 선택이 먼저다.
 2. **차원을 먼저 줄인다.** 수천 차원에서는 거리가 의미를 잃는다. single-cell의 표준 경로는 PCA (principal component analysis)로 50차원 정도로 줄인 뒤 그 위에서 이웃 그래프를 만드는 것이다.
@@ -64,7 +64,7 @@ single-cell에서 돌리는 다이얼은 `k`가 아니라 **resolution**이고, 
 군집을 믿기 전에 해 볼 것들:
 
 - **marker가 있는지 본다.** 특이적으로 올라간 유전자가 없는 군집은 다른 무언가가 쪼개진 것일 가능성이 높다.
-- **배치·세포주기·품질 artefact가 아닌지 본다.** 같은 embedding을 샘플별, 세포주기 점수별, 미토콘드리아 비율별, 검출 유전자 수별로 색칠해 본다. 그중 하나에서 군집이 켜지면 그게 정체다.
+- **배치·세포주기·품질 artefact가 아닌지 본다.** 같은 embedding을 샘플별, 세포주기 점수별, 미토콘드리아 비율별, 검출 유전자 수별로 색칠해 본다. 그중 하나에서 군집이 도드라지면 그게 정체다.
 - **다른 resolution과 다른 seed에서도 남는지 본다.**
 - **크기를 본다.** 4만 세포 중 12개짜리 "군집"은 발견이 아니라 가설이다.
 

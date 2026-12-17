@@ -3,7 +3,7 @@ title: "From sequence to protein: the basics"
 date: 2026-11-13
 description: "The three alphabets and the one direction between them · what a gene actually hands you · how two sequences are aligned · what a multiple sequence alignment shows that one sequence cannot · and the little about folding you need before any of it means something"
 category: concept
-updated: 2026-11
+updated: 2026-12
 lang: en
 group: sequence-to-protein
 topic: Bioinformatics
@@ -11,7 +11,7 @@ subtopic: Sequencing
 tags: [sequence, central dogma, alignment, MSA, proteins]
 ---
 
-[Sequencing](../sequencing-en/) gives you letters. This note is the next step up: what the letters mean, how sequences get compared, and the little about protein folding you need before any of it is useful. It is groundwork, not a survey — I wrote it because my own work is on the molecule side and I wanted the protein side to stop being a black box.
+[Sequencing](../sequencing-en/) gives you letters. This note is the next step up: what the letters mean, how sequences get compared, and the little about protein folding you need before any of it is useful. It is groundwork, not a survey.
 
 ## Three alphabets, one direction
 

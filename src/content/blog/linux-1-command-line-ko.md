@@ -3,7 +3,7 @@ title: "리눅스 #1 — 명령줄"
 date: 2024-03-08
 description: "프롬프트 읽는 법 · 절대 경로와 상대 경로 · ls·less·tail -f로 들여다보기 · Tab과 Ctrl+R로 타이핑 줄이기"
 category: tutorial
-updated: 2024-03
+updated: 2026-12
 lang: ko
 group: linux-1
 topic: Linux
@@ -18,13 +18,16 @@ tags: [linux, shell]
 
 **셸** (shell)은 입력한 글자를 운영체제가 할 일로 바꿔주는 프로그램이다. 창과 아이콘 대신 글로 지시하는 인터페이스라고 보면 된다. 셸이 돌아가는 창이 **터미널** (terminal)이고, 두 말은 서로 섞여 쓰인다.
 
-GUI (graphical user interface)를 대신하는 게 아니라 다른 도구다. 파일 하나 여는 건 마우스가 빠르지만, <mark class="blue">**같은 일을 3,000개 파일에 반복**하는 건 셸이 압도적으로 빠르다. 연구실에서 셸을 쓰는 이유가 바로 이것이다.</mark>
+GUI (graphical user interface)를 대신하는 게 아니라 다른 도구다. 파일 하나 여는 건 마우스가 빠르지만, <mark class="blue">**같은 일을 3,000개 파일에 반복**하는 건 셸이 훨씬 빠르다. 명령 하나를 모든 파일에 한꺼번에 적용할 수 있기 때문이다.</mark>
 
-대부분의 리눅스 배포판에서 기본 셸은 **bash**이다. 지금 무엇을 쓰는지는 이렇게 확인한다.
+대부분의 리눅스 배포판에서 기본 셸은 **bash**이다. 계정에 설정된 셸과 지금 실행 중인 셸은 이렇게 확인한다.
 
 ```bash
-echo $SHELL
+echo $SHELL            # 계정에 설정된 로그인 셸
+ps -p $$ -o comm=      # 지금 실행 중인 셸
 ```
+
+`$SHELL`에는 계정에 등록된 로그인 셸이 들어 있으므로, 지금 쓰고 있는 셸과 다를 수 있다. 프롬프트에서 다른 셸을 새로 띄워도 `$SHELL`은 보통 로그인 셸을 그대로 가리킨다. `ps -p $$`는 현재 셸 프로세스 자체를 확인한다.
 
 ## 프롬프트 읽기
 
@@ -71,7 +74,7 @@ ls -l /data/projects
 
 경로를 쓰는 방법은 두 가지다.
 
-**절대 경로 (absolute path)** — `/`에서 시작한다. 내가 어디에 있든 항상 같은 곳을 가리킨다.
+**절대 경로 (absolute path)** — `/`에서 시작한다. 현재 위치와 관계없이 항상 같은 곳을 가리킨다.
 
 ```bash
 /data/projects/molecules/zinc250k.csv
@@ -92,7 +95,7 @@ data/zinc250k.csv      # 현재 위치 아래의 data 폴더
 | `~` | 내 홈 디렉터리 |
 | `-` | **직전에 있던 곳** (`cd -`로 왔다 갔다) |
 
-> 스크립트에는 절대 경로를, 터미널에서 손으로 칠 때는 상대 경로를 쓰는 편이 안전하다. 스크립트는 어디서 실행될지 모르기 때문이다.
+> 스크립트에는 보통 절대 경로를, 터미널에서 직접 입력할 때는 상대 경로를 쓴다. 스크립트는 어느 디렉터리에서든 실행될 수 있고, 그러면 상대 경로가 다른 곳을 가리키게 되기 때문이다.
 
 <figure>
 <img src="/assets/fig/linux-tree.svg" alt="The Linux filesystem as one tree, with an absolute and a relative path to the same file" loading="lazy" />
@@ -161,14 +164,14 @@ which python           # 이 명령이 실제로 어디 있는지
 type cd                # 내장 명령인지 프로그램인지
 ```
 
-`man` 안에서는 `/검색어`로 찾고 `n`으로 다음 결과로 넘어간다. 설명서가 길어 보여도 보통 **OPTIONS**와 맨 아래 **EXAMPLES**만 보면 된다.
+`man` 안에서는 `/검색어`로 찾고 `n`으로 다음 결과로 넘어간다. 설명서는 길지만, 일상적인 용도라면 보통 **OPTIONS** 절과 (있는 경우) 끝부분의 **EXAMPLES** 절로 충분하다.
 
 ## 정리
 
 - 프롬프트는 "누가, 어디서" 작업 중인지 알려준다
 - 경로는 절대(`/`에서 시작)와 상대(지금 위치에서) 두 가지
 - `pwd` `ls` `cd`로 돌아다니고, `less`와 `tail -f`로 들여다본다
-- `Tab`과 `Ctrl + R`로 타이핑이 절반으로 줄어든다
+- `Tab`과 `Ctrl + R`로 타이핑을 줄인다
 - 막히면 `man`
 
 다음 편은 [파일을 만들고 옮기고 지우는 법, 그리고 권한](../linux-2-files-ko/)이다.
@@ -176,5 +179,5 @@ type cd                # 내장 명령인지 프로그램인지
 ## 참고
 
 - [GNU Bash Reference Manual](https://www.gnu.org/software/bash/manual/)
-- [Ryan's Linux Tutorial](https://ryanstutorials.net/linuxtutorial/) — 연습 문제가 잘 되어 있다
+- [Ryan's Linux Tutorial](https://ryanstutorials.net/linuxtutorial/) — 연습 문제 포함
 - [GeeksforGeeks Linux Tutorial](https://www.geeksforgeeks.org/linux-unix/linux-tutorial/)

@@ -1,9 +1,9 @@
 ---
 title: "Taking a molecule apart: scaffolds, BRICS, functional groups, junction trees"
 date: 2025-06-20
-description: "Why break a molecule up at all · Murcko scaffolds, BRICS, RECAP, functional groups and junction trees on one molecule · the distinction that matters — cutting versus rewriting · which scheme each downstream task needs · why the fragment vocabulary explodes"
+description: "Why break a molecule up at all · Murcko scaffolds, BRICS, RECAP, functional groups and junction trees on one molecule · the difference between cutting and rewriting · which scheme each downstream task needs · why the fragment vocabulary explodes"
 category: concept
-updated: 2025-07
+updated: 2026-12
 lang: en
 group: fragmentation
 topic: Cheminformatics
@@ -11,7 +11,7 @@ subtopic: Representation
 tags: [BRICS, Murcko scaffold, junction tree, molecular representation]
 ---
 
-A molecule is a graph of atoms, and a model can read it that way. But atoms are the wrong unit for several jobs: a chemist thinks in **groups**, a synthesis plan is written in **fragments**, and a model that reports "atom 14 mattered" has explained nothing. So most of cheminformatics has some scheme for chopping a molecule into larger pieces — and the schemes are not interchangeable.
+A molecule is a graph of atoms, and a model can read it that way. For several jobs, though, a larger unit is more natural: a chemist thinks in **groups**, a synthesis plan is written in **fragments**, and an explanation that names "atom 14" is harder to act on than one that names a group. So most of cheminformatics has some scheme for chopping a molecule into larger pieces — and the schemes are not interchangeable.
 
 ## Five schemes on one molecule
 
@@ -34,38 +34,35 @@ Read the last column again. <mark class="blue">Four of these **cut** the molecul
 
 After BRICS you hold seven disconnected pieces, and whatever the whole molecule was doing is gone — a model given the pieces cannot recover how they were arranged. That is the cost [HDN-DDI](../hdn-ddi-en/) is written against, and its answer is to keep the levels in one graph.
 
-A junction tree does something different: each ring and each bond becomes a node, overlapping atoms become the edges, and the result is a **tree covering the same molecule**. Nothing is thrown away, and the cycles are gone — which is the point, because a tree is far easier to generate one node at a time than a graph with rings in it.
+A junction tree does something different: each ring and each bond becomes a node, overlapping atoms become the edges, and the result is a **tree covering the same molecule**. Nothing is thrown away, and the cycles are gone — the motivation in the junction-tree VAE, since a tree is easier to generate one node at a time than a graph with rings in it.
 
-## What each is actually used for
+## Typical uses
 
 | Task | Scheme | Why |
 | --- | --- | --- |
 | scaffold split for a benchmark | Murcko | groups analogues so the test set is new chemistry — see [evaluation](../evaluation-protocol-en/) |
 | fragment-based library design | BRICS / RECAP | the fragments can be recombined into synthesisable molecules |
 | generative models over graphs | junction tree | generate a tree, then expand each node back into its ring |
-| interpretability at a chemist's level | functional groups | "the sulfonamide mattered" is a sentence; "atom 14 mattered" is not |
-| a second view for contrastive learning | junction tree | two views of the same molecule, so a positive pair comes for free |
+| interpretability at a chemist's level | functional groups | "the sulfonamide mattered" names a unit a chemist can modify; "atom 14 mattered" does not |
 
-The last row is what I use in [SJoINT](https://github.com/sslim-aidrug/SJoINT): the atom graph and the junction tree are the two views, and because they are two descriptions of one molecule rather than two augmentations, the positive pair involves no perturbation at all.
-
-**ReLMole** is worth knowing as the scheme between those last two rows: it builds a two-level graph where the upper level is **functional groups** rather than ring/bond cliques, and learns by comparing molecules at both levels. Same instinct as a junction tree, different choice of what a node should be.
+**ReLMole** borrows from both of the last two rows: it builds a two-level graph where the upper level is **functional groups** rather than ring/bond cliques, and learns by comparing molecules at both levels. Same instinct as a junction tree, different choice of what a node should be.
 
 ## Where it gets awkward
 
-- **BRICS refuses to break rings, on purpose.** A fused polycyclic drug comes out as one enormous fragment. Anyone using BRICS for a model has to add a ring-splitting step afterwards — which is exactly what HDN-DDI does.
-- **The vocabulary explodes.** Junction-tree models need a fixed vocabulary of node types, and a corpus of a few hundred thousand molecules produces a long tail of rings seen once. ZINC250k gives roughly 1,750 entries at a sensible cut-off; everything rarer becomes `<UNK>`, and those are the interesting molecules.
+- **BRICS refuses to break rings, on purpose.** A fused polycyclic drug comes out as one enormous fragment. Models built on BRICS fragments therefore often add a ring-splitting step afterwards, as HDN-DDI does.
+- **The vocabulary explodes.** Junction-tree models need a fixed vocabulary of node types, and a corpus of a few hundred thousand molecules produces a long tail of rings seen once. When the vocabulary is built with a frequency cut-off, everything rarer becomes `<UNK>`, so unusual ring systems are no longer distinguished from one another.
 - **Attachment points carry information.** `[16*]c1ccccc1` and a bare benzene are not the same fragment. Dropping the `*` labels loses what the cut was.
 - **Scaffold is not one definition.** Murcko, generic Murcko (atom types erased), and "scaffold" as a medicinal chemist uses it are three different things, and benchmark splits disagree about which they mean.
 - **Functional-group detection is a rule set, not a fact.** Different implementations disagree on the edges, so two papers reporting "the sulfonamide" may be using different definitions of one.
 
 ## Summary
 
-- Atoms are the wrong unit for synthesis, interpretation and generation, so most pipelines chop molecules into larger pieces
+- For synthesis, interpretation and generation a unit larger than the atom is often more natural, so many pipelines chop molecules into larger pieces
 - **Murcko** keeps rings and linkers; **BRICS/RECAP** cut at re-formable bonds; **functional groups** take chemically meaningful units
-- The real split is **cutting versus rewriting**: a junction tree keeps the whole molecule and removes the cycles instead
-- Scaffold → benchmark splits · BRICS → fragment libraries · junction tree → generation and dual-view learning · functional groups → interpretation
-- BRICS leaves rings intact by design, so a ring-splitting step is usually needed after it
-- A junction-tree vocabulary has a long tail; rare rings become `<UNK>` and those are often the molecules you care about
+- The key distinction is **cutting versus rewriting**: a junction tree keeps the whole molecule and removes the cycles instead
+- Scaffold → benchmark splits · BRICS → fragment libraries · junction tree → generation · functional groups → interpretation
+- BRICS leaves rings intact by design, so a ring-splitting step is often added after it
+- A junction-tree vocabulary has a long tail; rare rings collapse into a single `<UNK>`
 
 ## References
 

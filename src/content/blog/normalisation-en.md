@@ -3,7 +3,7 @@ title: "Counting and normalising: why raw counts are not comparable"
 date: 2026-11-13
 description: "Two things make a count large that have nothing to do with biology · CPM, FPKM and TPM, and which one is comparable between samples · why a few loud genes break library-size scaling · what a DESeq2 size factor does instead · and why a differential-expression tool wants raw counts"
 category: concept
-updated: 2026-11
+updated: 2026-12
 lang: en
 group: normalisation
 topic: Bioinformatics
@@ -25,7 +25,7 @@ Which one you have to remove depends on the comparison:
 - **The same gene across samples** — only library size matters. Gene length is identical on both sides and cancels.
 - **Different genes within a sample** — length matters, and ignoring it makes long genes look highly expressed.
 
-Most differential expression is the first case. That is worth remembering, because it means the length correction everyone reaches for is usually unnecessary.
+Most differential expression is the first case, so a length correction is not needed for it.
 
 ## CPM, FPKM, TPM
 
@@ -50,7 +50,7 @@ Scaling by total counts assumes the total is a fair measure of depth. It stops b
 
 Consider two samples sequenced identically. In the second, one gene is enormously induced and takes 30% of the reads. Every other gene now has a smaller share of the total, so dividing by the total makes **every other gene look lower** — an artefact produced entirely by one gene's success. Any composition like this breaks the assumption: a dominant gene, rRNA or globin-mRNA contamination, a highly expressed cell type present in one sample.
 
-This is a real problem in practice rather than a theoretical one, and it is the reason the DE tools do not scale by the total alone.
+Robinson & Oshlack (2010) showed the effect in real data, and it is the reason the DE tools do not scale by the total alone.
 
 ## What a size factor does instead
 
@@ -62,11 +62,11 @@ DESeq2's **median of ratios** takes a different route. Roughly:
 
 The median is the point. Genes that are genuinely changing sit in the tails of the ratio distribution; the median ignores them and reads the middle, where most genes are not changing. So the factor reflects sequencing depth rather than the loudest gene. edgeR's TMM does the same job by trimming the extremes and taking a weighted mean.
 
-Both rest on one assumption: **most genes are not differentially expressed**. When that is false — a global shift, a drug that shuts down transcription broadly — these methods under-correct, and spike-in controls are the honest answer.
+Both rest on one assumption: **most genes are not differentially expressed**. When that is false — a global shift, a drug that shuts down transcription broadly — these methods under-correct, and spike-in controls provide an external reference instead.
 
 ## Why the tool wants raw counts
 
-It is tempting to hand DESeq2 a TPM matrix. Do not. The tools model counts, and a count carries information that a ratio has thrown away: **how many reads it was based on**.
+DESeq2 and edgeR take un-normalised counts, not a TPM matrix. The tools model counts, and a count carries information that a ratio has thrown away: **how many reads it was based on**.
 
 A gene at 10 counts and a gene at 10,000 counts can both normalise to the same value, but one is far better measured than the other. The negative binomial model DESeq2 fits uses the raw magnitude to estimate how variable a gene is, and that variance estimate is what decides significance. Feed it normalised values and it has no way to tell a confident measurement from a noisy one.
 

@@ -1,18 +1,18 @@
 ---
-title: "R에서 실제로 쓰는 명령어"
+title: "R에서 자주 쓰는 명령어"
 date: 2026-07-17
 description: "Python을 쓰던 사람을 위한 R · 다섯 가지 자료 구조 · dplyr 동사와 파이프 · factor라는 고전적 함정 · CRAN과 Bioconductor 설치 · DESeq2 한 세션 전체 · 재현을 위해 남겨야 할 것"
 category: tutorial
-updated: 2026-08
+updated: 2026-12
 lang: ko
 group: r-basics
 topic: R
 tags: [R, dplyr, Bioconductor, DESeq2]
 ---
 
-이 분야에서 R로 오는 경로는 대개 하나다. Python에는 없는 통계 방법이나 Bioconductor annotation 자료가 필요해서다.
+이 분야에서 Python과 함께 R을 쓰게 되는 흔한 이유는 Python에는 없는 통계 방법이나 Bioconductor annotation 자료가 필요해서다.
 
-먼저 몸에 익혀 둘 구조적 사실 하나. <mark class="blue">**R은 1부터 세고, 거의 모든 것이 벡터다.**</mark> scalar는 길이 1짜리 벡터다. 연산은 기본적으로 전체에 퍼진다. 반복문은 대개 필요한 답이 아니다.
+먼저 몸에 익혀 둘 구조적 사실 하나. <mark class="blue">**R은 1부터 세고, 거의 모든 것이 벡터다.**</mark> scalar는 길이 1짜리 벡터다. 연산은 기본적으로 벡터 전체에 원소별로 적용된다. 명시적인 반복문 대신 벡터 연산을 쓰는 경우가 많다.
 
 ## 다섯 가지 구조
 
@@ -32,7 +32,7 @@ x[x > 2]                  # 7 8
 length(x); sum(x); mean(x)
 ```
 
-Python 쓰던 사람이 가장 먼저 밟는 게 `x[-1]`이다. R에서 음수 인덱스는 그 원소를 빼라는 뜻이다.
+Python 사용자가 흔히 걸리는 것이 `x[-1]`이다. R에서 음수 인덱스는 그 원소를 빼라는 뜻이다.
 
 ```r
 > df <- data.frame(gene = c("TP53", "EGFR", "MYC"),
@@ -64,9 +64,9 @@ Python 쓰던 사람이 가장 먼저 밟는 게 `x[-1]`이다. R에서 음수 �
 | S4 객체의 슬롯 — S4는 Bioconductor 객체가 쓰는 클래스 체계이고, 그 필드를 슬롯이라 부른다 | `slotNames(x)` |
 | 도움말 | `?함수명`, `vignette(package = "DESeq2")` |
 
-## dplyr과 파이프
+## dplyr와 파이프
 
-base R의 부분 선택으로도 되지만, 분석 코드는 이제 압도적으로 dplyr로 쓰인다.
+base R의 부분 선택으로도 되지만, 분석 코드에는 dplyr가 널리 쓰인다. 단계마다 이름 붙은 동사 하나를 쓰고, 단계들을 파이프로 이어 붙일 수 있기 때문이다.
 
 ```r
 library(dplyr)
@@ -93,7 +93,7 @@ res <- df |>
 | `left_join()` | 키로 병합 |
 | `pivot_longer()` / `pivot_wider()` | 모양 바꾸기 (tidyr) |
 
-`|>`는 R 4.1부터 들어온 기본 파이프다. `x |> f(y)`는 `f(x, y)`가 된다. magrittr의 `%>%`도 같은 일을 하고 아직 사방에 있지만, 새 코드에는 `|>`를 쓴다.
+`|>`는 R 4.1부터 들어온 기본 파이프다. `x |> f(y)`는 `f(x, y)`가 된다. magrittr의 `%>%`도 같은 일을 하고 기존 코드에 아직 흔하다. *R for Data Science* 2판은 처음부터 끝까지 `|>`를 쓰는데, base R에 들어 있어 별도 패키지가 필요 없기 때문이다.
 
 ```r
 counts |>
@@ -102,7 +102,7 @@ counts |>
 ```
 
 ```
-# A tibble: 4 x 3
+# A tibble: 4 × 3
   cell_type     n mean_expr
   <chr>     <int>     <dbl>
 1 B cell      673     0.401
@@ -128,7 +128,7 @@ counts |>
 
 두 번째 줄이 고전적인 버그다. factor를 바로 numeric으로 바꾸면 내부 코드가 나온다. 올바른 형태는 `as.numeric(as.character(f))`다.
 
-<mark>**첫 번째 수준이 모든 모델 공식의 기준** (reference)이 된다.</mark> `~ condition`은 나머지 수준을 전부 1번 수준과 비교하고, `levels()`의 기본 순서는 알파벳순이다. 그래서 "control" vs "treated"는 운 좋게 맞고, "KO" (knockout) vs "WT" (wild type)는 조용히 WT를 KO와 비교하게 된다. 명시적으로 정한다.
+<mark>factor가 중요한 이유는 **첫 번째 수준이 모든 모델 공식에서 기준 수준(reference level)이 되기** 때문이다.</mark> `~ condition`은 나머지 수준을 전부 1번 수준과 비교하고, `levels()`의 기본 순서는 알파벳순이다. 그래서 "control" vs "treated"는 운 좋게 맞고, "KO" (knockout) vs "WT" (wild type)는 조용히 WT를 KO와 비교하게 된다. 명시적으로 정한다.
 
 ```r
 dds$condition <- relevel(dds$condition, ref = "control")
@@ -136,7 +136,7 @@ dds$condition <- relevel(dds$condition, ref = "control")
 
 ## 공식 (formula)
 
-`~`는 R의 모델 명세 문법이고, R에서 통계 코드가 짧은 이유다.
+`~`는 R의 모델 명세 문법이고, 모델 전체를 식 하나로 적을 수 있게 해 준다.
 
 ```r
 lm(y ~ x)              # x로 y를
@@ -145,7 +145,7 @@ lm(y ~ x * batch)      # 교호작용까지
 ~ batch + condition    # DESeq2 design: batch 보정한 condition
 ```
 
-마지막 줄이 RNA-seq에서 가장 자주 쓰는 design이다. [차등 발현 도구](../de-tools-ko/) 글에서 다뤘다.
+마지막 줄은 RNA-seq에서 흔히 쓰는 design이다. [차등 발현 도구](../de-tools-ko/) 글에서 다뤘다.
 
 ## 패키지 설치
 
@@ -189,7 +189,7 @@ final dispersion estimates
 fitting model and testing
 ```
 
-진행 출력 여섯 줄이 방법 전부다. 시퀀싱 깊이 (sequencing depth) 보정 → 유전자별 dispersion 추정 → 전체 경향 쪽으로 축소 → 검정. 경고가 찍히거나 다른 dispersion 적합 방식으로 넘어갔다는 메시지가 나오면 읽어야 한다. 보통 반복 수가 너무 적거나 count가 아주 낮다는 뜻이다.
+진행 출력 여섯 줄이 방법의 단계를 그대로 보여 준다. 시퀀싱 깊이 (sequencing depth) 보정 → 유전자별 dispersion 추정 → 전체 경향 쪽으로 축소 → 검정. 경고가 찍히거나 다른 dispersion 적합 방식으로 넘어갔다는 메시지가 나오면 읽어야 한다. 보통 반복 수가 너무 적거나 count가 아주 낮다는 뜻이다.
 
 ```r
 res <- results(dds, contrast = c("condition", "treated", "control"))
@@ -222,13 +222,13 @@ as.data.frame(res) |>
 ```
    gene baseMean log2FoldChange     pvalue      padj
 1  CYP1A1   842.3           3.41  2.1e-24   7.8e-21
-2  SERPINE1 1530.7         -2.18  5.6e-19   1.0e-15
-3  IL6       214.9          2.76  3.3e-15   4.1e-12
+2  KRT20    1530.7         -2.18  5.6e-19   1.0e-15
+3  TFF1      214.9          2.76  3.3e-15   4.1e-12
 ```
 
 ## 그림
 
-차등 발현 결과를 처음 보는 방식은 volcano plot이다. 가로축이 효과 크기, 세로축이 유의성이고, 코드는 이게 전부다.
+차등 발현 결과를 처음 볼 때 흔히 쓰는 것이 volcano plot이다. 가로축이 효과 크기, 세로축이 유의성이다.
 
 ```r
 library(ggplot2)
@@ -253,22 +253,22 @@ other attached packages:
 [1] DESeq2_1.44.0  SummarizedExperiment_1.34.0  dplyr_1.1.4  ggplot2_3.5.1
 ```
 
-분석 스크립트 끝마다 `sessionInfo()`를 찍고 출력을 남긴다. 결과를 추적 가능하게 만드는 가장 작은 장치이고, 논문 method에 필요한 게 보통 정확히 이 버전 목록이다.
+분석 스크립트 끝에서 `sessionInfo()`를 찍어 출력을 남기면 결과를 만든 R과 패키지 버전이 기록된다. 논문 method에 보통 적는 것도 이 버전 목록이다.
 
 ## 정리
 
 - R은 1부터 세고 벡터가 기본. `x[-1]`은 뒤에서가 아니라 **제거**
 - 모르는 객체는 일단 `str()`
-- 분석 코드는 dplyr 동사 + `|>`로 쓴다
+- 분석 코드는 흔히 dplyr 동사 + `|>`로 쓴다
 - **factor**: `as.numeric()`은 수준 번호를 주고, 1번 수준이 모델의 기준이다 — `relevel()`로 의도를 못 박는다
-- `~` 공식이 모델 명세 전부. 기억할 하나는 `~ batch + condition`
+- `~` 공식이 모델 명세 전부. RNA-seq에서 흔한 design은 `~ batch + condition`
 - CRAN은 `install.packages()`, Bioconductor는 `BiocManager::install()`, 버전 섞지 않기
 - DESeq2 기본은 `padj < 0.1` — 0.05로 보고하려면 `alpha`를 넘길 것
-- 스크립트 끝은 항상 `sessionInfo()`
+- 스크립트 끝의 `sessionInfo()`가 버전을 기록한다
 
 ## 참고
 
-- Wickham, Çetinkaya-Rundel & Grolemund, [R for Data Science](https://r4ds.hadley.nz/) — 표준 입문서
+- Wickham, Çetinkaya-Rundel & Grolemund, [R for Data Science](https://r4ds.hadley.nz/) — 널리 쓰이는 입문서
 - [Bioconductor](https://bioconductor.org/) · [DESeq2 vignette](https://bioconductor.org/packages/DESeq2/)
 - [dplyr](https://dplyr.tidyverse.org/) · [ggplot2](https://ggplot2.tidyverse.org/) · [renv](https://rstudio.github.io/renv/)
 - Love, Huber & Anders, [Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2](https://doi.org/10.1186/s13059-014-0550-8), *Genome Biol.* (2014)

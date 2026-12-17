@@ -1,19 +1,19 @@
 ---
 title: "Five ways to split a molecular dataset, and what each one assumes"
 date: 2026-10-19
-description: "Random, temporal, metadata, scaffold and representation-based splits, each with the assumption it encodes about train–test similarity — and the failure modes the perspective is unusually direct about."
+description: "Random, temporal, metadata, scaffold and representation-based splits, each with the assumption it encodes about train–test similarity and the failure modes the perspective describes for each."
 category: review
-updated: 2026-11
+updated: 2026-12
 lang: en
 topic: Cheminformatics
 subtopic: Evaluation
-venue: ChemRxiv
+venue: npj Drug Discovery
 venueYear: 2026
 group: data-splitting
 tags: [review, evaluation, scaffold split, benchmark]
 ---
 
-> Truong, Cao-Minh, et al. "Small-Molecule Data Splitting for Machine Learning in Drug Design." *ChemRxiv*, 2026, [doi.org/10.26434/chemrxiv.15009691/v1](https://doi.org/10.26434/chemrxiv.15009691/v1). Preprint.
+> Truong, Cao-Minh, et al. "Small-molecule data splitting for machine learning in drug design." *npj Drug Discovery*, vol. 3, 2026, article 61, [doi.org/10.1038/s44386-026-00105-x](https://doi.org/10.1038/s44386-026-00105-x).
 
 ## Why the split matters
 
@@ -21,7 +21,7 @@ tags: [review, evaluation, scaffold split, benchmark]
 
 <figure>
 <img src="/assets/fig/split-comparison.svg" alt="Test RMSE under random and scaffold splits on three datasets" loading="lazy" />
-<figcaption><b>Why the choice is not cosmetic.</b> ECFP4 (extended-connectivity fingerprint) + random forest, three seeds, run for my <a href="../mpp-en/">property-prediction note</a> rather than taken from this paper. Moving from a random split to a scaffold split costs 20% on Lipophilicity, 46% on ESOL and 125% on FreeSolv — a swing no modelling change produces.</figcaption>
+<figcaption><b>Why the choice is not cosmetic.</b> ECFP4 (extended-connectivity fingerprint) + random forest, three seeds, run for the <a href="../mpp-en/">property-prediction note</a> rather than taken from this paper. Moving from a random split to a scaffold split raises test RMSE by 20% on Lipophilicity, 46% on ESOL and 125% on FreeSolv.</figcaption>
 </figure>
 
 ## The five families of split
@@ -31,22 +31,22 @@ tags: [review, evaluation, scaffold split, benchmark]
 | Random | shuffle, optionally keep class balance | sanity checks, comparing representations, tuning | no control of similarity at all — analogues sit on both sides |
 | Temporal | order by measurement date, train on the past | retrospective evaluation of a real project | chronology ≠ structural separation |
 | Metadata | group by project, assay, lab, patent, source | transfer across experimental contexts | different sources still contain the same molecules |
-| Scaffold | group by a core, keep groups whole | assessment by structural class, interpretable | the definition makes the groups; different scaffolds can be nearly identical |
+| Scaffold | group by a core, keep groups whole | assessment by structural class, interpretable | the definition makes the groups; different scaffolds can still be highly similar |
 | Representation | split by similarity or distance in a representation | direct control of how similar the sets are | depends on representation, metric and allocation rule |
 
-The paper gives each family the same four headings, so the families are set side by side rather than narrated.
+The paper discusses each family under the same headings — principle, advantages and applicability, limitations, critical considerations — so the families can be compared on equal terms.
 
 ## What the paper observes
 
-**Temporal order does not give you prospective validation.** A historical holdout cannot capture that *future* sampling was itself guided by models and by what the team chose to make. And the dates in a database are inclusion dates, which are not experiment dates and not publication dates. <mark>A time split is more honest than a random split and still not a prospective test.</mark>
+**Temporal order does not give prospective validation.** A historical holdout cannot capture that *future* sampling was itself guided by models and by what the team chose to make. And the dates in a database are inclusion dates, which are not experiment dates and not publication dates. <mark>A time split approximates prospective evaluation, but the paper states that it does not constitute true prospective validation.</mark>
 
-**Different sources are not different molecules.** Splitting by assay, patent or source dataset sounds like separation, and the same compound routinely appears in several. The paper is blunt that exact SMILES (simplified molecular-input line-entry system) matching is not sufficient for deduplication — structures have to be standardised and identity verified first.
+**Different sources are not different molecules.** Splitting by assay, patent or source dataset sounds like separation, but the same compound can appear in several, written as different strings. The paper states that exact SMILES (simplified molecular-input line-entry system) matching is not sufficient for deduplication — structures have to be standardised and identity verified first.
 
 **Scaffold groups are uneven, and a shared scaffold does not imply shared potency.** A handful of large scaffolds dominate while most are singletons — one molecule each — so a scaffold split is also an unbalanced split. And within one scaffold you get [activity cliffs](../activity-cliff-en/) — same core, order-of-magnitude different activity. Scaffold separation is a structural claim, not an activity claim.
 
-**Different scaffold labels do not guarantee structural separation.** A Bemis–Murcko scaffold is what is left after stripping the side chains, keeping the ring systems and the linkers between them; two of them can differ by a single atom and still be two groups, so the split can report separation it has not achieved.
+**Different scaffold labels do not guarantee structural separation.** A Bemis–Murcko scaffold is what is left after stripping the side chains, keeping the ring systems and the linkers between them. Two different scaffolds can remain highly similar and still count as two groups, so the split can report separation it has not achieved.
 
-**Representation splits make allocation a separate decision.** Clustering is one choice and what you do with the clusters is another, and the second changes the question:
+**Representation splits make allocation a separate decision.** Clustering is one choice and how the clusters are allocated is another, and the second changes the question:
 
 | | What it does | Scenario it creates |
 | --- | --- | --- |
@@ -57,25 +57,18 @@ Named methods: Kennard–Stone (pick training compounds for coverage, which leav
 
 ## The closing recommendations
 
-The closing section, nearly verbatim:
+The closing section, condensed:
 
 - **Match the split to the intended application.** Related compounds are appropriate for lead optimisation; scaffold hopping needs real structural separation.
 - **High train–test similarity is not by itself data leakage.** Those are two different problems, and conflating them leads to over-correcting.
-- **Partition assignment varies**, and controlling it improves reproducibility.
-- **Evaluate across a spectrum of similarity levels** — the SPECTRA protocol: train and test at several fixed similarity levels and report the whole curve rather than one point. Budget permitting.
+- **Partition assignment varies**, and controlling it could improve reproducibility.
+- **Check cross-split similarity** when the split does not control it, as a sanity check on how hard the evaluation actually is.
+- **Evaluate across a spectrum of similarity levels** — the SPECTRA protocol: train and test at several fixed similarity levels and report the whole curve rather than one point, at a potentially higher computational cost.
 - **No single split fully characterises a model.**
 
-## What I would question
+## Limitations noted by the authors
 
-- **It is a preprint, and it is a perspective.** No new experiments, so the claims rest on the cited literature. That is a reasonable thing for a perspective to be, but it means the quantitative weight of each failure mode is not established here.
-- **It names the problem with scaffold splits and leaves the field there.** Scaffolds are uneven, definition-dependent and leaky, and the recommendation is to consider similarity-based alternatives. Which one, and at which threshold, is left open — and that is exactly the decision a practitioner is stuck on.
-- **Cost is mentioned but not quantified.** SPECTRA-style evaluation across similarity levels is clearly better and clearly more expensive; the paper does not say by how much, which is what decides whether anyone does it.
-
-## Why I read it
-
-I had [made this argument before](../evaluation-protocol-en/) with a single comparison, and this paper is the full taxonomy. Everything I report on [MoleculeNet](../mpp-en/) and [MoleculeACE](../activity-cliff-en/) rests on a split, and until this I had one working rule — scaffold over random, state which — which this paper shows is too coarse. In particular, **"scaffold split" is not one protocol**: the core definition, the handling of singletons and the class balance are all choices, and papers that disagree about them are not comparable even when both say "scaffold".
-
-The practical change I took away is to report the **cross-split similarity** alongside the metric, instead of trusting that the split name implies it. I had half-believed that a time split was close enough to a prospective test, and that belief did not survive it. The recommendation I keep coming back to is the last one: the common practice of picking the scaffold split because it is the strict one and reporting a single number is still picking one question and answering it.
+- **Partition assignment is still partly random.** After clustering, the allocation of clusters to training or test can be partly random, so partition composition — and with it model performance — varies. The authors point to greedy or constrained-optimisation assignment as a future direction, while noting its extra computational time and resources.
 
 ## Summary
 
@@ -89,6 +82,6 @@ The practical change I took away is to report the **cross-split similarity** alo
 
 ## References
 
-- Truong et al., [Small-molecule data splitting for machine learning in drug design](https://doi.org/10.26434/chemrxiv.15009691/v1), ChemRxiv (2026) — the preprint reviewed here
+- Truong et al., [Small-molecule data splitting for machine learning in drug design](https://doi.org/10.1038/s44386-026-00105-x), *npj Drug Discov.* **3**, 61 (2026) — the paper reviewed here ([ChemRxiv preprint](https://doi.org/10.26434/chemrxiv.15009691/v1))
 - Sheridan, [Time-split cross-validation as a method for estimating the goodness of prospective prediction](https://doi.org/10.1021/ci400084k), *J. Chem. Inf. Model.* (2013)
 - Wallach & Heifets, [Most ligand-based classification benchmarks reward memorization rather than generalization](https://doi.org/10.1021/acs.jcim.7b00403), *J. Chem. Inf. Model.* (2018) — AVE

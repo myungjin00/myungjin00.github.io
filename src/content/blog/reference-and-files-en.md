@@ -3,7 +3,7 @@ title: "References, annotation, and the files in between"
 date: 2026-11-13
 description: "What a reference genome actually is · why counting needs a second file that says where the genes are · FASTA, FASTQ, SAM, BAM, GTF, BED, VCF in one table · what alignment adds to a read · and the reasons a read ends up counted for nothing"
 category: concept
-updated: 2026-11
+updated: 2026-12
 lang: en
 group: reference-and-files
 topic: Bioinformatics
@@ -39,7 +39,7 @@ Counting needs both files. The aligner uses the reference to find where a read c
 - **GENCODE and Ensembl** — the same gene set. GENCODE ships it with extra attributes and is the usual choice for human and mouse; Ensembl packages it differently
 - **RefSeq** — curated independently, more conservative, fewer transcripts per gene
 
-GENCODE and Ensembl share Ensembl gene IDs (`ENSG…`); RefSeq uses its own (`NM_…`, Entrez gene IDs), and the identifier is what a downstream tool matches on. Converting between ID systems silently loses genes, which is a common and invisible way to lose results.
+GENCODE and Ensembl share Ensembl gene IDs (`ENSG…`); RefSeq uses its own (`NM_…`, Entrez gene IDs), and the identifier is what a downstream tool matches on. Converting between ID systems drops genes that have no one-to-one match, usually without a warning, so results can shrink unnoticed.
 
 ## The file formats, in one table
 
@@ -53,7 +53,7 @@ GENCODE and Ensembl share Ensembl gene IDs (`ENSG…`); RefSeq uses its own (`NM
 | **BED** | plain intervals — peaks, regions, anything | chromosome, start, end |
 | **VCF** | variants — differences from the reference | one line per variant position |
 
-One trap worth memorising: **BED counts from 0 and excludes the end; GTF counts from 1 and includes it.** The same exon is `chr1 999 1100` in BED and `chr1 1000 1100` in GTF. Tools convert correctly; hand-written scripts frequently do not, and the result is an off-by-one that no error message will report.
+One trap worth memorising: **BED counts from 0 and excludes the end; GTF counts from 1 and includes it.** The same exon is `chr1 999 1100` in BED and `chr1 1000 1100` in GTF. Established tools convert correctly; a hand-written conversion can get it wrong, and the result is an off-by-one that no error message will report.
 
 ## What alignment adds to a read
 

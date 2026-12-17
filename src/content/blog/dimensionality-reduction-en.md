@@ -1,9 +1,9 @@
 ---
 title: "PCA, t-SNE and UMAP: what each one preserves"
 date: 2026-05-29
-description: "20,000 genes is not something you can look at · PCA keeps variance and distance, and is the only one you should compute on · t-SNE and UMAP keep neighbourhoods and throw away everything else · why cluster size and the gap between blobs mean nothing · where each one actually belongs in a pipeline"
+description: "20,000 genes is not something you can look at · PCA keeps variance and distance, and is the one downstream computation runs on · t-SNE and UMAP keep neighbourhoods and throw away everything else · why cluster size and the gap between blobs mean nothing · where each one sits in a pipeline"
 category: concept
-updated: 2026-06
+updated: 2026-12
 lang: en
 group: dimensionality-reduction
 topic: Machine learning
@@ -11,7 +11,7 @@ subtopic: Basics
 tags: [PCA, UMAP, t-SNE, dimensionality reduction]
 ---
 
-A single-cell count matrix is about 20,000 genes wide. Most of those columns carry no signal for the question being asked: genes that are off everywhere, genes that are noise plus a mean, genes that differ only by sequencing depth. And even if every column mattered, **there is no way to look at 20,000 dimensions.** Dimensionality reduction solves two different problems with that one phrase — denoising for computation, and projecting to two axes for a figure — and most of the trouble in this area comes from using a tool built for the second job to do the first.
+A single-cell count matrix is about 20,000 genes wide. Most of those columns carry no signal for the question being asked: genes that are off everywhere, genes that are noise plus a mean, genes that differ only by sequencing depth. And even if every column mattered, **there is no way to look at 20,000 dimensions.** Dimensionality reduction solves two different problems with that one phrase — denoising for computation, and projecting to two axes for a figure — and a common source of error is using a tool built for the second job to do the first.
 
 ## PCA: the one you compute on
 
@@ -26,7 +26,7 @@ Four properties follow from that definition:
 
 Two things decide whether PCA gives you anything. **Centring** is required — without it the first PC just points at the mean. **Scaling** is a real choice: scale each gene to unit variance and every gene gets an equal vote, including lowly expressed noisy ones; skip it and the highly expressed genes dominate. The usual compromise for expression data is to normalise, log-transform, select highly variable genes, then scale those with the extremes clipped.
 
-<mark>PCA is run first, to about 50 PCs, in every single-cell pipeline — before t-SNE or UMAP, as the thing both of them are built on top of.</mark> It does two jobs there: it drops the directions that are mostly technical noise, and it takes the nearest-neighbour search from 20,000 dimensions to 50, which is the difference between tractable and not.
+<mark>PCA is run first, to about 50 PCs, in standard single-cell pipelines — before t-SNE or UMAP, as the thing both of them are built on top of.</mark> It does two jobs there: it drops the directions that are mostly technical noise, and it takes the nearest-neighbour search from 20,000 dimensions to 50, which is the difference between tractable and not.
 
 ## t-SNE: local neighbourhoods and nothing else
 
@@ -42,15 +42,15 @@ The consequences matter more than the algorithm:
 
 ## The fast t-SNE implementations
 
-`sklearn.manifold.TSNE` is the implementation most people reach for and the reason t-SNE has a reputation for being too slow to bother with. It is a Barnes–Hut approximation, and on a few hundred thousand cells it takes long enough that you stop re-running it — so the layout gets computed once and its seed-dependence never gets checked.
+`sklearn.manifold.TSNE` uses the Barnes–Hut approximation. On a few hundred thousand cells it is slow enough that re-running it with several seeds becomes expensive, which makes it costly to check how much the layout depends on the seed.
 
 The fast implementations replace the Barnes–Hut step with interpolation on an **FFT (fast Fourier transform)** grid, which turns the per-iteration cost from $O(n \log n)$ into roughly $O(n)$. On a million cells that is minutes rather than hours, and nothing about the result changes — same objective, same caveats, same unreadable distances.
 
 | | what it is | note |
 | --- | --- | --- |
-| `sklearn.manifold.TSNE` | Barnes–Hut | the default, and the slow one |
-| openTSNE | FFT-accelerated, pip-installable with no external build | the one to use — and it can `transform()` new points into an existing embedding |
-| FIt-SNE | the original FFT implementation, C++ | comparable speed; openTSNE wraps the same idea more conveniently |
+| `sklearn.manifold.TSNE` | Barnes–Hut | scikit-learn's implementation; slower on large data |
+| openTSNE | FFT-accelerated, pip-installable with no external build | can also `transform()` new points into an existing embedding |
+| FIt-SNE | the original FFT implementation, C++ | comparable speed; openTSNE implements the same FFT approach as a Python library |
 
 ```python
 from openTSNE import TSNE
@@ -59,13 +59,13 @@ emb = TSNE(perplexity=30, n_jobs=-1, random_state=0).fit(X_pca)   # fit on the 5
 emb_new = emb.transform(X_pca_new)                                # place new cells, no refit
 ```
 
-`transform()` is the one thing t-SNE was always said not to do, and it makes a reference embedding you can project a new sample onto — the same move UMAP users get from `umap.transform`. It is still a local-structure drawing, so everything in the warnings below applies to the projected points too.
+Standard t-SNE has no mapping for points outside the fitted set; `transform()` adds one, which makes a reference embedding you can project a new sample onto — the same move UMAP users get from `umap.transform`. It is still a local-structure drawing, so everything in the warnings below applies to the projected points too.
 
 ## UMAP: faster, same caveat
 
 **UMAP (uniform manifold approximation and projection)** optimises a similar local objective with a different loss and a much cheaper neighbour graph, so it scales to millions of cells and has replaced t-SNE as the single-cell default. Its two knobs are `n_neighbors`, which trades local detail against broader structure, and `min_dist`, which controls how tightly points are allowed to pack — `min_dist` is purely cosmetic and changes nothing about the underlying graph.
 
-UMAP is often said to preserve global structure better than t-SNE. **That claim is contested.** Chari and Pachter show that two-dimensional embeddings of this kind distort neighbour relationships so severely that the preserved fraction is small, and that the same data supports visually very different and equally "valid" layouts. The safe position is that UMAP's global arrangement is a little more stable than t-SNE's and still not something to build an argument on.
+UMAP is often said to preserve global structure better than t-SNE. **That claim is contested.** Chari and Pachter show that two-dimensional embeddings of this kind distort neighbour relationships so severely that the preserved fraction is small, and that the same data supports visually very different and equally "valid" layouts. They conclude that these distortions make such embeddings counter-productive for exploratory biological analysis, so the global arrangement of one is not evidence on its own.
 
 ## Side by side
 
@@ -89,7 +89,7 @@ UMAP is often said to preserve global structure better than t-SNE. **That claim 
 2. **The gap between two blobs means nothing.** Not their distance, not their relative sizes, not which blob sits between two others. Only membership and immediate adjacency carry information, and adjacency only weakly.
 3. **Change the seed or `n_neighbors` and the picture changes.** So any sentence that depends on the layout — "population A sits between B and C", "these two states form a continuum" — is a statement about the embedding, not the biology. Check it in PC space, or with a trajectory method, or not at all.
 4. **t-SNE and UMAP are for looking; PCA is for computing.** Clustering, trajectory inference, nearest-neighbour label transfer, batch correction: all of these run on PCs or on a corrected latent space — the low-dimensional coordinates a model learns, in the same role the PCs play — never on the two UMAP coordinates. Running k-means on UMAP coordinates is the usual version of this mistake.
-5. **Batch effects look exactly like biology.** The most visually striking separation in an uncorrected embedding is usually the sample or the chemistry version. Before interpreting any split, colour the same embedding by batch, and then by the obvious technical covariates — detected genes, mitochondrial fraction, cell-cycle score.
+5. **Batch effects look exactly like biology.** The most visually striking separation in an uncorrected embedding is often the sample or the chemistry version. Before interpreting any split, colour the same embedding by batch, and then by the obvious technical covariates — detected genes, mitochondrial fraction, cell-cycle score.
 
 <mark class="blue">A UMAP can show you that a result is implausible; it cannot show you that one is true.</mark>
 
@@ -128,18 +128,18 @@ The same split applies to bulk data, where there is no UMAP step at all — a PC
 
 The same decomposition shows up in cheminformatics, applied to a matrix of [descriptors](../descriptors-fingerprints-en/) over compounds. It is useful for the same reasons — descriptors are heavily correlated, and PCA collapses that redundancy before a regression or a similarity calculation.
 
-The interpretation differs in one predictable way. Because most descriptor sets contain many quantities that grow with molecular size — heavy-atom count, ring count, surface area, polarisability — **the leading PCs of a descriptor matrix are usually just size.** PC1 correlates with molecular weight at *r* above 0.9 in most sets I have looked at. So a "chemical space" plot is not a map of chemistry on its first axis: that axis is often a scale axis, and the chemically interesting variation starts a few components in.
+The interpretation differs in one predictable way. Because most descriptor sets contain many quantities that grow with molecular size — heavy-atom count, ring count, surface area, polarisability — **the leading PCs of a descriptor matrix are usually just size.** PC1 is often strongly correlated with molecular weight. So a "chemical space" plot is not a map of chemistry on its first axis: that axis is often a scale axis, and the chemically interesting variation starts a few components in.
 
 ## Summary
 
 - The problem is real: most of 20,000 gene dimensions are noise, and no one can look at 20,000 axes
 - **PCA** is linear, deterministic and interpretable through its loadings; distances and global structure survive, and the explained-variance ratio tells you how many PCs to keep
 - Centre before PCA always; scaling is a choice between giving every gene an equal vote and letting the loud ones dominate
-- PCA to ~50 PCs comes **first** in every single-cell pipeline — it denoises and makes the neighbour search tractable
+- PCA to ~50 PCs comes **first** in standard single-cell pipelines — it denoises and makes the neighbour search tractable
 - **t-SNE** and **UMAP** preserve local neighbourhoods and discard cluster size and between-cluster distance; both are stochastic, so the picture changes with the seed
 - UMAP's claimed advantage in global structure is **contested** — treat its layout as a drawing, not a measurement
-- **Never make a claim that depends on the layout.** Cluster in PC space, look in two dimensions
-- Uncorrected batch effects produce the most convincing separation in any embedding
+- **The layout does not support claims that depend on it.** Cluster in PC space, look in two dimensions
+- Uncorrected batch effects can produce the most convincing separation in an embedding
 - In cheminformatics the leading PCs of a descriptor matrix are usually molecular size
 
 ## References

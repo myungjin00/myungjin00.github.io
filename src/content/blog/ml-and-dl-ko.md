@@ -3,7 +3,7 @@ title: "머신러닝과 딥러닝"
 date: 2024-09-13
 description: "규칙을 적는 것과 찾는 것의 차이 · 모델·손실·최적화 · 특징 공학이 왜 병목이었나 · 딥러닝이 이기는 조건과 그 대가"
 category: concept
-updated: 2024-09
+updated: 2026-12
 lang: ko
 group: ml-dl
 topic: Machine learning
@@ -59,7 +59,7 @@ $$
 \theta \leftarrow \theta - \eta \, \nabla_\theta L
 $$
 
-$\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지는가"이고, 그 **반대로** 조금씩($\eta$만큼) 움직인다. 이것이 <u>경사하강법 (gradient descent)</u>이다.
+$\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지는가"이고, 그 **반대로** 조금씩 ($\eta$만큼) 움직인다. 이것이 <u>경사하강법 (gradient descent)</u>이다.
 
 ## 특징 공학이라는 병목
 
@@ -67,7 +67,7 @@ $\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지�
 
 분자를 랜덤 포레스트에 넣으려면 먼저 숫자 벡터로 바꿔야 한다. 분자량, logP, 수소결합 공여체 수, 그리고 **분자 지문 (fingerprint)** 같은 것들이다. 이 과정을 **특징 공학** (feature engineering)이라고 한다.
 
-문제는 여기에 사람의 판단이 들어간다는 점이다. 지문은 부분 구조가 있는지 없는지를 bit로 적는데, 애초에 **어떤 부분 구조를 셀지는 사람이 정한다.** 중요한 무언가를 빠뜨렸다면 모델은 그걸 볼 방법이 없다.
+문제는 여기에 사람의 판단이 들어간다는 점이다. MACCS 같은 key 기반 지문은 정해진 목록의 부분 구조가 있는지 없는지를 bit로 적는데, **그 목록은 사람이 정한 것이다.** 중요한 무언가가 목록에 없으면 모델은 그걸 볼 방법이 없다. ECFP 같은 circular 지문은 목록 대신 원자 주변 환경을 열거하지만, 반경과 길이는 여전히 사람이 정한다.
 
 ## 딥러닝이 바꾼 것
 
@@ -78,7 +78,7 @@ $\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지�
              └─ 중간 표현(representation) ─┘
 ```
 
-중요한 점은 중간 표현도 **학습 대상**이라는 것이다. 사람이 "이 부분 구조를 세라"고 지정하지 않아도, 모델이 과제를 푸는 데 유용한 특징을 스스로 만들어낸다. <mark class="blue">이것이 **표현 학습** (representation learning)이고, 딥러닝이 실제로 파는 물건이다.</mark>
+중요한 점은 중간 표현도 **학습 대상**이라는 것이다. 사람이 "이 부분 구조를 세라"고 지정하지 않아도, 모델이 과제를 푸는 데 유용한 특징을 스스로 만들어낸다. <mark class="blue">이것이 **표현 학습** (representation learning)이고, 전통적인 머신러닝과 가장 크게 다른 점이다.</mark>
 
 | | 전통적 머신러닝 | 딥러닝 |
 | --- | --- | --- |
@@ -111,13 +111,13 @@ $\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지�
 | 둘 다 낮고 가깝다 | 적당하다 | 멈춘다 |
 | training loss가 올라간다 | 뭔가 고장났다 — 학습률·데이터·버그 | 튜닝하기 전에 그것부터 고친다 |
 
-**데이터를 늘리는 것이 어떤 정규화보다 곡선을 오른쪽으로 많이 민다.** [분자 성질 예측](../mpp-ko/)에서 데이터 크기가 그만큼 많은 것을 좌우하는 이유다. **early stopping**은 가장 손이 덜 가는 정규화다. validation loss를 보다가 돌아서는 지점에서 멈춘다. 그리고 그 지점은 반드시 validation set에서 찾아야 한다. test set이 epoch을 고르는 순간 그것은 더 이상 test set이 아니다.
+**데이터를 늘리면 곡선이 오른쪽으로 밀린다.** 정규화보다 효과가 큰 경우가 많다. [분자 성질 예측](../mpp-ko/)에서 데이터 크기가 그만큼 많은 것을 좌우하는 이유다. **early stopping**은 손이 적게 가는 정규화다. validation loss를 보다가 돌아서는 지점에서 멈춘다. 그리고 그 지점은 반드시 validation set에서 찾아야 한다. test set이 epoch을 고르는 순간 그것은 더 이상 test set이 아니다.
 
 > 분자 쪽에서는 과적합이 보이는 자리에 있지 않을 때가 많다. 모델이 화학을 배운 게 아니라 학습 때 본 scaffold를 알아보는 것만으로도 점수가 잘 나올 수 있고, random split은 그걸 기꺼이 가려 준다. [split](../evaluation-protocol-ko/)은 진단의 일부다.
 
 ## 그래서 늘 딥러닝이 낫나
 
-아니다. <mark>데이터가 수백 개뿐인 표 형식 과제라면 gradient boosting이 신경망을 이기는 일이 흔하다.</mark> 딥러닝이 이기는 조건은 대체로 이렇다.
+아니다. <mark>표 형식 데이터에서는 gradient boosting 같은 트리 기반 모델이 신경망과 비슷하거나 더 나은 경우가 많다.</mark> 딥러닝이 이기는 조건은 대체로 이렇다.
 
 - 데이터가 충분히 많다
 - 입력에 **구조**가 있다 (분자의 그래프 구조, 문장의 순서, 이미지의 공간 구조)
@@ -129,9 +129,9 @@ $\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지�
 
 딥러닝은 표현을 알아서 찾아주지만, **그 표현이 무엇인지 설명해주지는 않는다.** 층이 수백만 개의 가중치를 거쳐 0.83을 내놓았을 때 "왜"를 묻기가 어렵다.
 
-이것이 분자 성질 예측에서 실제로 문제가 되는 지점이다. 화학자는 점수만으로는 움직이지 않는다. **어느 부분이 그 점수를 만들었는지**를 알아야 다음 분자를 설계할 수 있다. attention 기반 모델이 쓰이는 이유가 여기에 있다. 예측과 함께 "어디를 봤는지"가 같이 나오기 때문이다.
+이것이 분자 성질 예측에서 실제로 문제가 되는 지점이다. 화학자는 점수만으로는 움직이지 않는다. **어느 부분이 그 점수를 만들었는지**를 알아야 다음 분자를 설계할 수 있다. attention 기반 모델이 이 분야에서 많이 쓰이는 이유 하나가 여기에 있다. 예측과 함께 입력의 각 부분에 대한 가중치가 나온다. 다만 이 가중치는 모델이 무엇을 섞었는지를 보여 줄 뿐 그것이 왜 중요했는지는 말하지 않으므로, 설명 자체가 아니라 설명의 출발점이다. 그런 주장을 어떻게 검증하는지는 [해석 가능성](../interpretability-ko/)에서 다룬다.
 
-> **일반적으로 보면.** 같은 이야기가 다른 분야에도 있다. 이미지에서는 SIFT·HOG 같은 수작업 특징 (hand-crafted feature)이 CNN으로, text에서는 TF-IDF (term frequency–inverse document frequency)가 Transformer로 대체됐다. 다만 **표 형식 데이터에서는 여전히 gradient boosting이 강하다.** 입력에 구조가 없으면 딥러닝의 이점이 사라지기 때문이다.
+> **일반적으로 보면.** 같은 이야기가 다른 분야에도 있다. 이미지에서는 SIFT·HOG 같은 수작업 특징 (hand-crafted feature)이 CNN으로, text에서는 TF-IDF (term frequency–inverse document frequency)가 Transformer로 대체됐다. 다만 **표 형식 데이터에서는 트리 기반 모델이 여전히 강하다.** 모델에 반영할 구조가 입력에 별로 없으면 딥러닝의 이점이 줄어든다.
 
 ## 정리
 
@@ -147,4 +147,4 @@ $\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지�
 
 - Goodfellow, Bengio & Courville, [Deep Learning](https://www.deeplearningbook.org/) (MIT Press, 2016) — 무료 공개
 - LeCun, Bengio & Hinton, [Deep learning](https://doi.org/10.1038/nature14539), *Nature* (2015)
-- Grinsztajn et al., [Why do tree-based models still outperform deep learning on typical tabular data?](https://arxiv.org/abs/2207.08815) (NeurIPS 2022) — 표 데이터에서 부스팅이 이기는 이유
+- Grinsztajn et al., [Why do tree-based models still outperform deep learning on typical tabular data?](https://arxiv.org/abs/2207.08815) (NeurIPS 2022) — 위 표의 표 형식 데이터 행에 대한 근거

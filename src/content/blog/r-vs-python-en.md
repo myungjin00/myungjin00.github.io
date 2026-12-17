@@ -3,7 +3,7 @@ title: "R and Python: which, when"
 date: 2026-03-20
 description: "Statistics and bioinformatics in R, machine learning and pipelines in Python · how Seurat and Scanpy differ · moving between them inside one analysis · what switching languages actually costs"
 category: tutorial
-updated: 2026-04
+updated: 2026-12
 lang: en
 group: r-python
 topic: Bioinformatics
@@ -11,7 +11,7 @@ subtopic: Transcriptomics
 tags: [R, Python, Seurat, Scanpy]
 ---
 
-"Which is better" has no answer. In bioinformatics the two have different ecosystems, and the choice is usually settled by **where the thing you need already lives.**
+There is no general answer to "which is better". In bioinformatics the two have different ecosystems, and the choice is usually settled by **where the thing you need already lives.**
 
 ## What lives where
 
@@ -26,9 +26,9 @@ tags: [R, Python, Seurat, Scanpy]
 | pipelines and automation | **Python** |
 | very large data | **Python** (or R's data.table) |
 
-The line is clear. <mark class="blue">Statistics and bioinformatics resources accumulated in R; machine learning and general programming belong to Python.</mark>
+The division follows history. <mark class="blue">Statistics and bioinformatics resources accumulated in R; machine learning and general programming are concentrated in Python.</mark>
 
-That is also why molecular work drifts toward Python — RDKit, PyTorch Geometric and DeepChem are all Python. And in the other direction, it is hard to justify not using DESeq2 for RNA-seq.
+That is also why molecular work drifts toward Python — RDKit, PyTorch Geometric and DeepChem are all Python. In the other direction, RNA-seq differential expression is usually run with DESeq2, edgeR or limma, all R packages.
 
 ## Seurat and Scanpy
 
@@ -110,7 +110,7 @@ A Seurat object stores the same content with different names:
 
 > The orientation is the usual trap: Seurat is genes × cells, AnnData is cells × genes. Conversion tools handle it, but when pulling a matrix out by hand, print `dim()` once rather than assume.
 
-The steps are effectively identical. <mark>The results are not quite, because defaults and implementation details differ — which is why you should not mix results from both inside one paper.</mark>
+The steps are effectively identical. <mark>The results are not quite, because defaults and implementation details differ — so results from the two are usually not mixed within one analysis.</mark>
 
 <figure>
 <img src="/assets/fig/seurat-anndata.svg" alt="A slot-by-slot mapping between a Seurat object and an AnnData object" loading="lazy" />
@@ -137,7 +137,7 @@ library(reticulate)
 sc <- import("scanpy")
 ```
 
-R can call Python and Python can call R (`rpy2`). Convenient, but **environments tangle easily** — especially mixed with conda, where debugging is unpleasant.
+R can call Python and Python can call R (`rpy2`). Convenient, but **environments tangle easily** — especially mixed with conda, where conflicts are hard to debug.
 
 **3. Use a reimplementation**
 
@@ -155,12 +155,12 @@ When "let's just move everything to Python" comes up, the real price is:
 
 What you gain is **pipeline integration**: preprocessing, model and evaluation in one language makes automation and reproduction far easier.
 
-Both are real. The workable compromise is to **decide per analysis, and not mix within one.**
+A common compromise is to **decide per analysis, and not mix within one.**
 
 ## Summary
 
 - R for **statistics and bioinformatics**, Python for **machine learning and pipelines** — the ecosystems decide
-- Seurat and Scanpy overlap on single-cell, but results differ slightly, so **do not mix them**
+- Seurat and Scanpy overlap on single-cell, but results differ slightly, so **they are not mixed within one analysis**
 - Exchanging an `h5ad` file is the most robust way across
 - `reticulate` and `rpy2` are convenient and invite environment problems
 - Standardising costs you **tools and reproducibility**, and buys you **pipeline integration**

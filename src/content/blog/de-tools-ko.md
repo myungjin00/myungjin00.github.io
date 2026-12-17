@@ -3,7 +3,7 @@ title: "차등 발현 도구: DESeq2, PyDESeq2, MAST"
 date: 2026-01-23
 description: "왜 t-검정이 아니라 음이항 분포인가 · DESeq2와 PyDESeq2의 관계 · MAST의 hurdle 모델이 푸는 문제 · single-cell에서 거짓 양성이 쏟아지는 이유와 pseudobulk라는 답"
 category: tutorial
-updated: 2026-02
+updated: 2026-12
 lang: ko
 group: de-tools
 topic: Bioinformatics
@@ -36,7 +36,7 @@ $K_{ij}$는 유전자 $i$, 샘플 $j$의 count, $\alpha_i$가 유전자별 과�
 
 ## DESeq2
 
-bulk RNA-seq의 사실상 표준이다. 핵심 아이디어 둘이 그 성능의 대부분을 설명한다.
+bulk RNA-seq에서 널리 쓰는 도구다. 핵심 아이디어 둘이 그 성능의 대부분을 설명한다.
 
 **dispersion 축소 (shrinkage).** 반복이 3개면 유전자 하나의 dispersion 추정이 매우 불안정하다. DESeq2는 전체 유전자의 "평균-분산 관계"를 먼저 적합한 뒤, 개별 유전자 추정치를 그 곡선 쪽으로 당겨온다. 혼자 튀는 추정을 막는다.
 
@@ -49,11 +49,11 @@ dds <- DESeq(dds)
 res <- results(dds, contrast = c("condition", "treated", "control"))
 ```
 
-> **`design` 공식이 분석의 절반이다.** 배치 효과 (batch effect)가 있다면 `~ batch + condition`으로 넣어야 한다. 넣지 않으면 배치 차이가 조건 차이로 둔갑한다.
+> **`design` 공식이 무엇을 검정할지를 정한다.** 배치 효과 (batch effect)가 있다면 `~ batch + condition`으로 넣어야 한다. 넣지 않으면 배치 차이가 조건 차이로 둔갑한다.
 
 ## PyDESeq2
 
-DESeq2를 파이썬으로 다시 구현한 것이다. 같은 음이항 모델, 같은 축소 전략이고, 결과도 대체로 일치한다.
+DESeq2를 Python으로 다시 구현한 것이다. 같은 음이항 모델, 같은 축소 전략이고, 결과도 대체로 일치한다.
 
 ```python
 from pydeseq2.dds import DeseqDataSet
@@ -65,13 +65,13 @@ ds.summary()                 # 표를 출력하고 None을 반환
 res = ds.results_df
 ```
 
-쓰는 이유는 하나다. **나머지 분석이 파이썬에 있을 때.** Scanpy로 single-cell을 다루다가 DE만 R로 넘어가는 건 번거롭고 재현도 어렵다.
+**나머지 분석이 Python에 있을 때** 쓸모가 있다. Scanpy로 single-cell을 다루다가 DE만 R로 넘어가면 파이프라인에 언어 경계가 하나 더 생긴다.
 
 다만 알아둘 것이 있다. PyDESeq2는 **DESeq2의 모든 기능을 담고 있지 않다.** 복잡한 설계나 일부 축소 옵션은 아직 R 쪽에만 있다. 수치가 미세하게 다를 수도 있다. 논문에 쓸 거라면 어느 구현을 썼는지 밝혀야 한다.
 
 ## MAST
 
-single-cell을 겨냥해 만들어진 도구다. 출발점은 [앞 글](../bulk-vs-sc-ko/)에서 본 **0의 문제**다. single-cell 카운트 행렬은 값 대부분이 0인데, 유전자가 꺼져 있어서인 경우와 그냥 검출되지 않은 경우가 섞여 있다.
+single-cell을 겨냥해 만들어진 도구다. 출발점은 [앞 글](../bulk-vs-sc-ko/)에서 본 **0의 문제**다. single-cell count 행렬은 값 대부분이 0인데, 유전자가 꺼져 있어서인 경우와 그냥 검출되지 않은 경우가 섞여 있다.
 
 MAST는 발현을 두 부분으로 나눠 모델링한다 (**hurdle model**).
 
@@ -91,18 +91,18 @@ zlm_fit <- zlm(~ condition + cngeneson, sca)
 
 MAST든 Wilcoxon이든 **세포를 독립 표본으로 보는 모든 검정**은 같은 문제를 안고 있다.
 
-Squair et al. (2021)이 체계적으로 보인 내용이다. 세포 1만 개를 표본 1만 개로 치면 통계적 검정력 (statistical power)이 터무니없이 높아져서, <mark class="blue">**생물학적으로 의미 없는 차이도 p < 10⁻¹⁰⁰으로 나온다.**</mark> 그런데 그 세포들은 같은 개체에서 왔으므로 독립이 아니다. 진짜 반복 단위는 개체다.
+Squair et al. (2021)이 체계적으로 보인 내용이다. 세포 1만 개를 표본 1만 개로 치면 통계적 검정력 (statistical power)이 크게 부풀려져서, <mark class="blue">**생물학적으로 의미 없는 차이도 p < 10⁻¹⁰⁰으로 나올 수 있다.**</mark> 그런데 그 세포들은 같은 개체에서 왔으므로 독립이 아니다. 진짜 반복 단위는 개체다.
 
-저자들은 샘플 라벨을 **뒤섞은** 데이터에서도 기존 도구들이 수백 개의 "유의한" 유전자를 찾아낸다는 걸 보였다. 있을 수 없는 결과다.
+저자들은 샘플 라벨을 **뒤섞은** 데이터에서도 기존 도구들이 수백 개의 "유의한" 유전자를 찾아낸다는 걸 보였다. 하나도 나오지 않아야 하는 상황이다.
 
-**답은 pseudobulk다.** 샘플별·세포유형별로 count를 합친 뒤 DESeq2로 검정한다.
+**저자들이 권하는 방법은 pseudobulk다.** 샘플별·세포유형별로 count를 합친 뒤 DESeq2로 검정한다.
 
 ```python
 # 세포 × 유전자  →  (샘플 × 세포유형) × 유전자
 pb = adata.to_df().groupby([adata.obs.sample_id, adata.obs.cell_type]).sum()
 ```
 
-반복 수가 세포 수에서 샘플 수로 줄어든다. <mark>숫자는 초라해지지만 **그게 실제로 가진 정보량**이다.</mark>
+반복 수가 세포 수에서 샘플 수로 줄어든다. <mark>p값은 덜 극단적이 되고, 그게 **설계가 실제로 담고 있는 정보량**을 반영한다.</mark>
 
 <figure>
 <img src="/assets/fig/pseudobulk-fpr.svg" alt="개체당 세포 수에 따른 거짓 양성률. 세포 단위 검정과 pseudobulk 비교" loading="lazy" />
@@ -116,20 +116,20 @@ pb = adata.to_df().groupby([adata.obs.sample_id, adata.obs.cell_type]).sum()
 | 상황 | 도구 |
 | --- | --- |
 | bulk RNA-seq | DESeq2 (R) 또는 PyDESeq2 (Python) |
-| single-cell, 조건 간 비교, 샘플이 여럿 | **pseudobulk + DESeq2** ← 기본값으로 삼을 것 |
+| single-cell, 조건 간 비교, 샘플이 여럿 | **pseudobulk + DESeq2** ← 권장되는 기본값 |
 | single-cell, 클러스터 marker 유전자 찾기 | Wilcoxon (Scanpy `rank_genes_groups`) — 탐색용 |
-| single-cell, 샘플이 하나뿐 | MAST 또는 Wilcoxon, 단 결론은 조심해서 |
+| single-cell, 샘플이 하나뿐 | MAST 또는 Wilcoxon, 단 결론은 그 샘플에 한정 |
 | 반복이 없다 | 통계적 결론을 내지 않는다 |
 
-마지막 줄을 넘기기 쉽다. 조건당 샘플이 하나면 조건 차이와 개체 차이를 분리할 방법이 없다.
+마지막 줄의 이유는 이렇다. 조건당 샘플이 하나면 조건 차이와 개체 차이를 분리할 방법이 없다.
 
 ## 정리
 
 - count 데이터라서 t-검정이 아니라 **음이항 분포**를 쓴다
-- DESeq2의 힘은 분산과 fold change를 전체 쪽으로 당기는 축소에 있다
-- PyDESeq2는 파이썬 재구현 — 기능이 완전히 같지는 않으니 어느 쪽을 썼는지 밝힐 것
+- DESeq2의 힘은 분산과 fold change를 전체 추세 쪽으로 당기는 축소에 있다
+- PyDESeq2는 Python 재구현 — 기능이 완전히 같지는 않으니 어느 쪽을 썼는지 밝힐 것
 - MAST는 0 문제를 hurdle 모델로 다루고 CDR을 공변량으로 넣는다
-- **세포를 표본으로 보면 거짓 양성이 쏟아진다** — 기본값은 pseudobulk
+- **세포를 표본으로 보면 거짓 양성이 많이 나온다** — 권장 기본값은 pseudobulk
 - `design` 공식에 배치를 넣지 않으면 배치가 조건으로 둔갑한다
 
 ## 참고

@@ -3,7 +3,7 @@ title: "Differential expression tools: DESeq2, PyDESeq2, MAST"
 date: 2026-01-23
 description: "Why a negative binomial rather than a t-test · how PyDESeq2 relates to DESeq2 · what MAST's hurdle model is for · why single-cell DE produces false positives, and why pseudobulk is the answer"
 category: tutorial
-updated: 2026-02
+updated: 2026-12
 lang: en
 group: de-tools
 topic: Bioinformatics
@@ -19,7 +19,7 @@ RNA-seq measurements are **counts** — non-negative integers, not continuous va
 
 1. **Variance tracks the mean.** Highly expressed genes vary more. Equal variance does not hold.
 2. **Overdispersion.** Pure counting would be Poisson, but biological variation between replicates makes the variance far exceed the mean.
-3. **Few replicates.** Three per condition is normal — nowhere near enough to estimate each gene's variance on its own.
+3. **Few replicates.** Three per condition is common — nowhere near enough to estimate each gene's variance on its own.
 
 So RNA-seq tools use the **negative binomial**: Poisson plus one dispersion parameter to absorb the excess.
 
@@ -36,7 +36,7 @@ where $K_{ij}$ is the count for gene $i$ in sample $j$ and $\alpha_i$ is that ge
 
 ## DESeq2
 
-The standard for bulk. Two ideas account for most of why it works.
+A widely used tool for bulk. Two ideas account for most of why it works.
 
 **Dispersion shrinkage.** With three replicates, a per-gene variance estimate is wildly unstable. DESeq2 first fits the overall mean–variance relationship across all genes, then pulls each gene's estimate toward that curve, so no single gene's noise runs away with the result.
 
@@ -49,7 +49,7 @@ dds <- DESeq(dds)
 res <- results(dds, contrast = c("condition", "treated", "control"))
 ```
 
-> **The `design` formula is half the analysis.** If there is a batch effect, write `~ batch + condition`. Leave it out and the batch difference becomes your condition difference.
+> **The `design` formula decides what is tested.** If there is a batch effect, write `~ batch + condition`. Leave it out and the batch difference becomes your condition difference.
 
 ## PyDESeq2
 
@@ -65,7 +65,7 @@ ds.summary()                 # prints the table, returns None
 res = ds.results_df
 ```
 
-The reason to use it is simple: **the rest of your analysis is already in Python.** Handing single-cell work from Scanpy over to R just for the DE step is awkward and hurts reproducibility.
+It is useful when **the rest of the analysis is already in Python.** Handing single-cell work from Scanpy over to R just for the DE step adds a language boundary to the pipeline.
 
 One caveat: PyDESeq2 **does not cover everything DESeq2 does.** Some complex designs and shrinkage options remain R-only, and numbers can differ slightly. For a paper, say which implementation you used.
 
@@ -91,18 +91,18 @@ zlm_fit <- zlm(~ condition + cngeneson, sca)
 
 MAST, Wilcoxon, and **every test that treats cells as independent samples** share one problem.
 
-Squair et al. (2021) showed it systematically. Call 10,000 cells 10,000 samples and statistical power becomes absurd: <mark class="blue">**differences of no biological consequence come out at p < 10⁻¹⁰⁰.**</mark> But those cells came from the same animal, so they are not independent. The real unit of replication is the individual.
+Squair et al. (2021) showed it systematically. Call 10,000 cells 10,000 samples and statistical power is grossly inflated: <mark class="blue">**differences of no biological consequence can come out at p < 10⁻¹⁰⁰.**</mark> But those cells came from the same animal, so they are not independent. The real unit of replication is the individual.
 
-The authors showed that with the sample labels **shuffled**, existing tools still returned hundreds of "significant" genes. That result is impossible.
+The authors showed that with the sample labels **shuffled**, existing tools still returned hundreds of "significant" genes, where none should exist.
 
-**The answer is pseudobulk**: sum counts per sample per cell type, then test with DESeq2.
+**The approach the authors recommend is pseudobulk**: sum counts per sample per cell type, then test with DESeq2.
 
 ```python
 # cell × gene  →  (sample × cell type) × gene
 pb = adata.to_df().groupby([adata.obs.sample_id, adata.obs.cell_type]).sum()
 ```
 
-Your replicate count drops from cells to samples. <mark>The numbers get less impressive — and that is **the amount of information you actually had.**</mark>
+The replicate count drops from cells to samples. <mark>The p-values become less extreme, and that reflects **the amount of information the design actually contains.**</mark>
 
 <figure>
 <img src="/assets/fig/pseudobulk-fpr.svg" alt="False positive rate against cells per subject, for cell-level testing and for pseudobulk" loading="lazy" />
@@ -116,12 +116,12 @@ Once the table exists, the result is read off two figures — and [both of them 
 | situation | tool |
 | --- | --- |
 | bulk RNA-seq | DESeq2 (R) or PyDESeq2 (Python) |
-| single-cell, comparing conditions, several samples | **pseudobulk + DESeq2** ← make this the default |
+| single-cell, comparing conditions, several samples | **pseudobulk + DESeq2** ← the recommended default |
 | single-cell, finding cluster markers | Wilcoxon (Scanpy `rank_genes_groups`) — exploratory |
-| single-cell with a single sample | MAST or Wilcoxon, and be careful what you conclude |
+| single-cell with a single sample | MAST or Wilcoxon, with conclusions limited to that sample |
 | no replicates | do not draw a statistical conclusion |
 
-That last row is the one that gets ignored: with one sample per condition, nothing separates the condition from the individual.
+The reason for the last row: with one sample per condition, nothing separates the condition from the individual.
 
 ## Summary
 
@@ -129,7 +129,7 @@ That last row is the one that gets ignored: with one sample per condition, nothi
 - DESeq2's power comes from shrinking dispersion and fold change toward the global trend
 - PyDESeq2 is the Python reimplementation — not feature-identical, so state which you used
 - MAST handles the zeros with a hurdle model and conditions on detection rate
-- **Treating cells as samples floods you with false positives** — default to pseudobulk
+- **Treating cells as samples produces many false positives** — pseudobulk is the recommended default
 - A `design` formula missing the batch turns batch into your result
 
 ## References

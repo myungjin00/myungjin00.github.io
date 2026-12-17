@@ -1,9 +1,9 @@
 ---
 title: "Working with molecules in RDKit: standardisation, SMARTS and the traps"
 date: 2026-07-10
-description: "Parsing that fails silently · the standardisation order that actually matters · deduplication before the split · SMARTS patterns worth keeping · bulk descriptors and fingerprints · where 3D and parallelism cost you"
+description: "Parsing that fails silently · the order of standardisation steps · deduplication before the split · common SMARTS patterns · bulk descriptors and fingerprints · the cost of 3D and parallelism"
 category: tutorial
-updated: 2026-08
+updated: 2026-12
 lang: en
 group: rdkit-practice
 topic: Cheminformatics
@@ -11,7 +11,7 @@ subtopic: Representation
 tags: [RDKit, standardisation, SMARTS, dataset curation]
 ---
 
-Almost every molecular dataset arrives dirty — salts, duplicates, a handful of unparseable strings, the same compound written two ways. <mark class="blue">The curation step decides more about the final number than the model does, and it is the step that gets one line in a methods section.</mark>
+Almost every molecular dataset arrives dirty — salts, duplicates, a handful of unparseable strings, the same compound written two ways. <mark class="blue">Curation choices change the dataset, and with it the reported number, so each step and its effect on the compound count belong in the methods.</mark>
 
 What descriptors and fingerprints *are* is in the [descriptors and fingerprints](../descriptors-fingerprints-en/) note.
 
@@ -40,7 +40,7 @@ parsed 2/4, dropped 2
 failed: ['CN(C)(C)C', 'C1CCCCC']
 ```
 
-Those two fail for different reasons — a nitrogen with four single bonds and no charge, and a ring bond that is never closed — and both are the kind of thing a vendor file is full of. The one-line filter is `if m is not None`, and the part everyone skips is the second half: **count what you dropped and report the count**. A dataset described as "3,214 compounds" where 3,180 parsed is a different dataset, and if the failures are not random — organometallics, say — you have silently changed the chemical space you are claiming to cover.
+Those two fail for different reasons — a nitrogen with four single bonds and no charge, and a ring bond that is never closed — and both are common in vendor files. The one-line filter is `if m is not None`, and the second half matters as much: **count what you dropped and report the count**. A dataset described as "3,214 compounds" where 3,180 parsed is a different dataset, and if the failures are not random — organometallics, say — the chemical space actually covered differs from the one claimed.
 
 Set `sanitize=False` only if you intend to fix the molecule yourself afterwards. An unsanitised Mol has no ring information and no aromaticity perception, so descriptors computed on it are wrong rather than approximate.
 
@@ -89,7 +89,7 @@ Get it the wrong way round and the failures are quiet. Uncharge sodium benzoate 
 
 <mark>`FragmentParent` keeps the largest fragment, which is a heuristic, not a fact.</mark> For a genuine co-crystal or a two-component drug it throws away half the compound. Check the fragment count before standardising, and look at anything where the discarded part is more than roughly a third of the heavy atoms.
 
-### Tautomers, last and reluctantly
+### Tautomers, last
 
 ```python
 te = rdMolStandardize.TautomerEnumerator()
@@ -103,11 +103,11 @@ O=c1cccc[nH]1 -> O=c1cccc[nH]1
 OC1=CCCCC1 -> O=C1CCCCC1
 ```
 
-2-hydroxypyridine and 2-pyridone collapse to one structure, which is what you want — they are the same compound, and without this they are two rows in your dataset.
+2-hydroxypyridine and 2-pyridone collapse to one structure, which is the intent — they are the same compound, and without this they are two rows in your dataset.
 
-Two warnings. It is **slow**: enumeration is combinatorial, and a molecule with several enolisable positions can take hundreds of milliseconds, so on a large library this step dominates the curation time. And it is **opinionated**: the canonical form is chosen by a scoring function, not by thermodynamics, so the answer is sometimes not the tautomer a chemist would draw. That is acceptable for a deduplication key, where all you need is consistency. It is not acceptable as a claim about which form exists in solution. Run it last, after the cheap steps have already removed the easy duplicates.
+Two warnings. It is **slow**: enumeration is combinatorial, and a molecule with several enolisable positions can take hundreds of milliseconds, so on a large library this step dominates the curation time. And it is **rule-based**: the canonical form is chosen by a scoring function, not by thermodynamics, so the answer is sometimes not the tautomer a chemist would draw. That suits a deduplication key, which only needs consistency, but the result is not a statement about which form exists in solution. It is usually run last, after the cheap steps have already removed the easy duplicates.
 
-## Deduplication, done right
+## Deduplication
 
 The key is the canonical SMILES of the standardised molecule. RDKit's canonical form is stable within a version, which is all a within-dataset key needs.
 
@@ -155,11 +155,11 @@ Different canonical SMILES, same first block. Which behaviour you want depends o
 
 ### Deduplicate before splitting, never after
 
-This is the one that quietly ruins results. If the same compound sits in train and test under two different SMILES, the test score is partly a memorisation score, and the effect is largest exactly where it is least visible — on the strict splits people use to demonstrate generalisation. The [splitting note](../data-splitting-en/) makes the same point from the other side: exact SMILES matching is not sufficient to deduplicate, so structures must be standardised first. Order of operations: parse → standardise → deduplicate → split → never touch the test set again, as in the [evaluation protocol](../evaluation-protocol-en/).
+If the same compound sits in train and test under two different SMILES, the test score is partly a memorisation score. The [splitting note](../data-splitting-en/) makes the same point from the other side: exact SMILES matching is not sufficient to deduplicate, so structures must be standardised first. Order of operations: parse → standardise → deduplicate → split → never touch the test set again, as in the [evaluation protocol](../evaluation-protocol-en/).
 
 ### Duplicates with conflicting labels
 
-Two measurements of the same structure that disagree are a decision, not a bug to be hidden. Three defensible options:
+Two measurements of the same structure that disagree are a decision, not a bug to be hidden. Three common options:
 
 | Option | When | Cost |
 | --- | --- | --- |
@@ -260,13 +260,13 @@ X = np.array(gen.GetFingerprints(mols, numThreads=8), dtype=np.uint8)
 print(X.shape, X.sum(axis=1))                                 # (2, 2048) [24 11]
 ```
 
-Three practical points. `CalcMolDescriptors` returns a dict of every descriptor RDKit knows — over two hundred — which is the right call for a dataframe and the wrong one if you need five of them in a loop; some are slow, and several are `NaN` or `inf` on unusual structures, so check before handing them to a model.
+Three practical points. `CalcMolDescriptors` returns a dict of every descriptor RDKit knows — over two hundred — which is convenient for a dataframe and wasteful if only five are needed in a loop; some are slow, and several are `NaN` or `inf` on unusual structures, so check before handing them to a model.
 
-`rdFingerprintGenerator.GetMorganGenerator` is the current API (application programming interface). `AllChem.GetMorganFingerprintAsBitVect` is **deprecated** and still in most tutorials; it also re-reads its arguments on every call, where a generator is built once. The generator's `GetFingerprints` takes a list and a `numThreads`, which is the cheapest parallelism available here.
+`rdFingerprintGenerator.GetMorganGenerator` is the current API (application programming interface). `AllChem.GetMorganFingerprintAsBitVect` is **deprecated** and still common in older tutorials; it also re-reads its arguments on every call, where a generator is built once. The generator's `GetFingerprints` takes a list and a `numThreads`, which is the cheapest parallelism available here.
 
-Converting to numpy: `np.array(fps, dtype=np.uint8)` works directly on a list of bit vectors and is enough. `DataStructs.ConvertToNumpyArray` per molecule does the same thing one row at a time. Keep `uint8` rather than `float32` — four times less memory on a matrix that is mostly zeros, and scikit-learn will cast when it needs to.
+Converting to numpy: `np.array(fps, dtype=np.uint8)` works directly on a list of bit vectors. `DataStructs.ConvertToNumpyArray` per molecule does the same thing one row at a time. Keep `uint8` rather than `float32` — four times less memory on a matrix that is mostly zeros, and scikit-learn will cast when it needs to.
 
-## 3D, only where it is actually needed
+## 3D, when shape matters
 
 If a property depends on shape — conformer-dependent descriptors, a shape-based similarity, 3D input to a model — you need coordinates, and the sequence is add hydrogens, embed, optimise with MMFF (the Merck molecular force field).
 
@@ -280,13 +280,13 @@ AllChem.MMFFOptimizeMolecule(m, maxIters=500)
 print(m.GetNumConformers(), "conformer;", m.GetNumAtoms(), "atoms with H")   # 1 conformer; 21 atoms with H
 ```
 
-`AddHs` before embedding, not after, or the hydrogens have no coordinates. `randomSeed` is not optional in anything you intend to reproduce — the default is a non-deterministic embedding. And one conformer is usually not enough: a molecule with a few rotatable bonds has many accessible shapes, and the single conformer you get is one sample from that set, not the relevant one. `EmbedMultipleConfs(numConfs=…, pruneRmsThresh=…)` followed by `MMFFOptimizeMoleculeConfs(numThreads=…)` is what you actually need, and it is also where the cost explodes: tens to hundreds of conformers per molecule, each optimised, turns a minute of curation into hours. Confirm the step is genuinely needed before running it.
+`AddHs` before embedding, not after, or the hydrogens have no coordinates. `randomSeed` is not optional in anything you intend to reproduce — the default is a non-deterministic embedding. And one conformer is usually not enough: a molecule with a few rotatable bonds has many accessible shapes, and the single conformer you get is one sample from that set, not necessarily the relevant one. `EmbedMultipleConfs(numConfs=…, pruneRmsThresh=…)` followed by `MMFFOptimizeMoleculeConfs(numThreads=…)` samples the set properly, and it is also where the cost explodes: tens to hundreds of conformers per molecule, each optimised, turns a minute of curation into hours, which is why 3D is usually computed only when a property depends on shape.
 
-## Parallelism that works
+## Parallelism
 
 RDKit releases the global interpreter lock (GIL) in some C++ routines and holds it in others, so threads give an uneven and unpredictable speed-up. Processes are predictable.
 
-The rule that matters: **pass SMILES strings across the process boundary, not Mol objects.** A Mol pickles, but the round-trip is expensive enough to eat the gain, and the pickle does not carry everything by default — conformers survive, but properties are dropped unless you set `Chem.SetDefaultPickleProperties`. Send text, rebuild the Mol inside the worker, send text back.
+The main rule: **pass SMILES strings across the process boundary, not Mol objects.** A Mol pickles, but the round-trip is expensive enough to eat the gain, and the pickle does not carry everything by default — conformers survive, but properties are dropped unless you set `Chem.SetDefaultPickleProperties`. Send text, rebuild the Mol inside the worker, send text back.
 
 ```python
 from multiprocessing import Pool
@@ -295,7 +295,7 @@ from rdkit.Chem.MolStandardize import rdMolStandardize
 
 def standardise(smi):
     """SMILES in, SMILES out. No Mol crosses the process boundary."""
-    RDLogger.DisableLog("rdApp.*")        # each worker is a fresh interpreter
+    RDLogger.DisableLog("rdApp.*")        # runs in every worker, whatever the start method
     m = Chem.MolFromSmiles(smi)
     if m is None:
         return None
@@ -309,7 +309,7 @@ if __name__ == "__main__":
     print(len(out), "in /", sum(x is not None for x in out), "out")
 ```
 
-`chunksize` matters more than the worker count. Per-molecule work is milliseconds, so without chunking the queue overhead dominates and eight workers can be slower than one; a few hundred per chunk is a reasonable default. The `if __name__ == "__main__"` guard is mandatory, not stylistic — without it each worker re-imports and re-runs the module. And the logger is disabled inside the worker because each process starts clean.
+`chunksize` has a large effect. Per-molecule work is milliseconds, so without chunking the queue overhead dominates and eight workers can be slower than one; a few hundred per chunk is a common starting point. The `if __name__ == "__main__"` guard is required with the spawn and forkserver start methods — the default on Windows and macOS, and on Linux from Python 3.14 — because each worker imports the main module, and without the guard it would try to start the pool again and fail with a `RuntimeError`. Under fork it is not required, but it is harmless and recommended, so the same script runs everywhere. The logger is disabled inside the function for a related reason: a spawn or forkserver worker is a fresh interpreter and does not inherit settings made under the guard.
 
 Keep worker count at or below the physical core count. RDKit calls are memory-bound often enough that oversubscribing makes things worse, and a standardisation pass over a few hundred thousand molecules on eight workers is minutes, not hours.
 
@@ -321,18 +321,18 @@ Keep worker count at or below the physical core count. RDKit calls are memory-bo
 - **Stereochemistry lost without meaning to.** `MolToSmiles` keeps stereo by default, but `isomericSmiles=False`, a hand-written `Chem.RemoveStereochemistry`, or an InChIKey first-block match will all flatten enantiomers. Fine when the assay cannot distinguish them, destructive when it can.
 - **Aromaticity model differences.** A SMARTS from another toolkit, or from a paper, may silently match nothing. Test every pattern on known positives and known negatives.
 - **`random` without a seed.** Splits, conformer embedding, any shuffling. `EmbedMolecule` without `randomSeed` gives different coordinates every run, and a split without a seed makes the whole result unrepeatable.
-- **Hidden duplicates across train and test.** The expensive one. Deduplicate on standardised structures before the split, and if you merged two sources, check the overlap explicitly rather than assuming different sources mean different molecules.
+- **Hidden duplicates across train and test.** Deduplicate on standardised structures before the split, and if you merged two sources, check the overlap explicitly rather than assuming different sources mean different molecules.
 
 ## Summary
 
 - `MolFromSmiles` returns `None` on failure — filter it, **count it, and report the count**
-- Standardise in order: `Cleanup` → `FragmentParent` → `Uncharger`, and tautomer canonicalisation last because it is slow and opinionated
+- Standardise in order: `Cleanup` → `FragmentParent` → `Uncharger`, and tautomer canonicalisation last because it is slow and rule-based
 - `FragmentParent` keeps the largest fragment, which is wrong for co-crystals and two-component drugs
 - Deduplicate on canonical SMILES **before splitting**; InChIKey first block when you want stereochemistry ignored
 - Conflicting labels are a decision — average, drop, or prefer a source — and the rule belongs in the methods
 - Compile SMARTS once, use `GetSubstructMatches` for indices, and test patterns because aromaticity perception differs between toolkits
 - `rdFingerprintGenerator` not the deprecated `GetMorganFingerprintAsBitVect`; `np.uint8` for the matrix
-- 3D needs `AddHs` → `EmbedMolecule(randomSeed=…)` → `MMFFOptimizeMolecule`, and one conformer is rarely enough
+- 3D needs `AddHs` → `EmbedMolecule(randomSeed=…)` → `MMFFOptimizeMolecule`, and one conformer is often not enough
 - Parallelise with `multiprocessing.Pool` over **SMILES strings**, chunked, rebuilding the Mol in the worker
 
 ## References

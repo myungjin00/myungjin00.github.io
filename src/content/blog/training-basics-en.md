@@ -3,7 +3,7 @@ title: "The training loop: learning rate, schedules and when to stop"
 date: 2024-10-18
 description: "What one training step does · epoch, batch and iteration counted properly · where to start the learning rate · optimisers, schedules and batch size · early stopping, seeds, and the five failures worth recognising"
 category: concept
-updated: 2024-11
+updated: 2026-12
 lang: en
 group: training-basics
 topic: Machine learning
@@ -38,7 +38,7 @@ for x, target in loader:                                  # one pass over the lo
     opt.step()                                            # 4: the update
 ```
 
-`opt.zero_grad()` is the line people leave out. PyTorch **adds** new gradients to whatever is already in `.grad`, so without it every step is contaminated by the previous one — training still runs, just badly.
+`opt.zero_grad()` is the line most easily left out. PyTorch **adds** new gradients to whatever is already in `.grad`, so without it every step is contaminated by the previous one — training still runs, just badly.
 
 ## Epoch, batch, iteration
 
@@ -75,7 +75,7 @@ Schedulers and early stopping are counted in one of these units or the other, so
 
 ## The learning rate
 
-<mark class="blue">The learning rate is the one hyperparameter to get approximately right before touching anything else.</mark> It is the η in
+<mark class="blue">The learning rate is often described as the single most important hyperparameter, so it is usually set approximately before anything else is tuned.</mark> It is the η in
 
 $$
 w \leftarrow w - \eta \, g
@@ -107,7 +107,7 @@ for lr in (10.0, 1e-2, 1e-7):
 # lr=1e-07    loss after 200 steps = 16.21     (started at 16.22 — did not move)
 ```
 
-**Too large** and each step overshoots: the loss bounces, refuses to settle, and in a deeper model with exponentials or logs in it goes to NaN (not a number) within a few hundred steps and never comes back. **Too small** and the loss does fall — smoothly, convincingly, and far too slowly to arrive. A plateau at a bad loss value looks like a model that cannot learn the task; often it is a learning rate two orders of magnitude short.
+**Too large** and each step overshoots: the loss bounces, refuses to settle, and in a deeper model with exponentials or logs in it goes to NaN (not a number) within a few hundred steps and never comes back. **Too small** and the loss does fall — smoothly, convincingly, and far too slowly to arrive. A plateau at a bad loss value looks like a model that cannot learn the task; it can also be a learning rate two orders of magnitude too small.
 
 Starting points, assuming AdamW:
 
@@ -125,11 +125,11 @@ Those are starting points, not answers. **The right value depends on the batch s
 | Optimiser | What it adds | When |
 | --- | --- | --- |
 | **SGD** (stochastic gradient descent) | nothing — the update is exactly `w -= lr * grad` | a baseline, and anywhere you want full control |
-| **SGD with momentum** | a running average of past gradients, so the step keeps direction through noise and small bumps | large-scale vision, where well-tuned SGD still generalises best |
-| **Adam** (adaptive moment estimation) | a per-parameter step size from running estimates of the gradient's mean and squared magnitude | sparse or wildly scaled gradients, and anything you want working on the first try |
-| **AdamW** (Adam with decoupled weight decay) | weight decay applied straight to the weights instead of through the gradient | the default |
+| **SGD with momentum** | a running average of past gradients, so the step keeps direction through noise and small bumps | large-scale vision, where well-tuned SGD remains widely used |
+| **Adam** (adaptive moment estimation) | a per-parameter step size from running estimates of the gradient's mean and squared magnitude | sparse or wildly scaled gradients, and settings where little tuning is wanted |
+| **AdamW** (Adam with decoupled weight decay) | weight decay applied straight to the weights instead of through the gradient | a common default |
 
-**AdamW is the default to start from.** It converges quickly from a near-default learning rate, which matters most when the thing you are testing is not the optimiser.
+**AdamW is a common starting choice.** It converges quickly from a near-default learning rate, which is useful when the optimiser is not what is being tested.
 
 Classic Adam implements weight decay by adding an L2 penalty — the sum of the squared weights — to the loss, so the decay term passes through the same per-parameter adaptive rescaling as the gradient. Parameters with a long history of large gradients therefore get **less** decay, while the ones that need it least get more — and the effective amount of regularisation ends up tangled with the learning rate, so retuning one silently changes the other. AdamW subtracts the decay from the weights directly, which makes `weight_decay` an independent knob.
 
@@ -177,7 +177,7 @@ plt.xlabel("epoch"); plt.ylabel("learning rate"); plt.legend()
 
 The printed numbers are the shapes. Step holds 1e-3 flat and drops tenfold at epochs 30, 60 and 90, ending at 1e-6. Cosine leaves the base rate gently (9.94e-4 after five epochs), is at exactly half of it at the midpoint, and finishes at 2.47e-7. Warmup starts at a fifth of the base rate and reaches full rate at epoch 4, where a real run would hand over to cosine.
 
-**Warmup exists because the first few hundred updates are the dangerous ones.** The weights are random, so the initial gradients are large; and Adam's running estimates of the gradient mean and squared magnitude have been built from a handful of batches, so the per-parameter scaling they imply is noise. A full-rate step taken on a large badly-scaled gradient can throw the weights somewhere they never recover from. Ramping up for a few hundred iterations costs nothing and removes the whole failure mode — and the larger the batch, the more it is needed.
+**Warmup exists because the first few hundred updates are the dangerous ones.** The weights are random, so the initial gradients are large; and Adam's running estimates of the gradient mean and squared magnitude have been built from a handful of batches, so the per-parameter scaling they imply is noise. A full-rate step taken on a large badly-scaled gradient can throw the weights somewhere they never recover from. Ramping up for a few hundred iterations costs little and guards against this failure mode — and the larger the batch, the more it is needed.
 
 **Cosine decay is the common default** because it needs no boundaries chosen, has no cliffs for the optimiser to fall off, and ends small enough that the last epochs refine the solution instead of bouncing around it.
 
@@ -247,9 +247,9 @@ Two details. `patience` interacts with the schedule: stop early under a cosine s
 
 ## Regularisation, briefly
 
-- **Weight decay** pulls weights toward zero at every step, which keeps the fitted function smoother. With AdamW, 1e-2 is a reasonable default.
-- **Dropout** zeroes a random fraction of [activations](../activations-en/) during training, so no single unit can be relied on. Typical p is 0.1 to 0.5, and it must be off at evaluation time — which `model.eval()` handles, and forgetting it makes every reported number noise.
-- **More data beats both**, and [augmentation](../augmentation-en/) is the cheap way to get more of it when it is valid.
+- **Weight decay** pulls weights toward zero at every step, which keeps the fitted function smoother. With AdamW, 1e-2 is a common starting value and is the PyTorch default.
+- **Dropout** zeroes a random fraction of [activations](../activations-en/) during training, so no single unit can be relied on. Typical p is 0.1 to 0.5, and it must be off at evaluation time — which `model.eval()` handles, and forgetting it makes every evaluation random.
+- **More data usually helps more than either**, and [augmentation](../augmentation-en/) is the cheap way to get more of it when it is valid.
 
 ## Reproducibility
 
@@ -264,15 +264,15 @@ print("deterministic:", torch.are_deterministic_algorithms_enabled())   # True
 
 Three generators need seeding, not one: Python's `random` (shuffling, sampling in your own code), NumPy's (most preprocessing), and torch's (initialisation, dropout, the DataLoader's shuffle). `torch.use_deterministic_algorithms(True)` goes further and makes torch refuse to run an operation that has no deterministic version, instead of quietly using the fast one. On CUDA it also wants `CUBLAS_WORKSPACE_CONFIG=:4096:8` set in the environment, and DataLoader workers need their own seeding through `worker_init_fn`.
 
-Even then there is a ceiling: some CUDA kernels are not bit-reproducible, atomics accumulate in whatever order the scheduler produces, and a run of the same code with the same seed on the same machine can land on a different number. This is not a reason to skip seeding — it is the reason [a result is reported as a mean over several seeds](../evaluation-protocol-en/) rather than as one number. If a claimed improvement is smaller than the spread across seeds, there is no improvement to report.
+Even then there is a ceiling: some CUDA kernels are not bit-reproducible, atomics accumulate in whatever order the scheduler produces, and a run of the same code with the same seed on the same machine can land on a different number. This is not a reason to skip seeding — it is the reason [a result is reported as a mean over several seeds](../evaluation-protocol-en/) rather than as one number. An improvement smaller than the spread across seeds cannot be told apart from seed noise.
 
 ## What goes wrong
 
-- **Loss is NaN.** Learning rate too high, almost always — divide by ten and rerun. Otherwise a `log(0)` or a division by zero somewhere in the loss, often from feeding raw logits to something expecting probabilities.
+- **Loss is NaN.** Most often the learning rate is too high — divide by ten and rerun. Otherwise a `log(0)` or a division by zero somewhere in the loss, often from feeding raw logits to something expecting probabilities.
 - **Loss is flat from step one.** Either the learning rate is far too low, or nothing is connected: `opt.zero_grad()` and `loss.backward()` in the wrong order, parameters missing from the optimiser, a frozen encoder you meant to unfreeze. Shuffled or misaligned labels look the same — the loss sits at the chance level and never moves.
-- **Training loss far below validation loss.** Overfitting. More data, augmentation, weight decay, dropout, earlier stopping, less capacity — [in that order of preference](../ml-and-dl-en/).
+- **Training loss far below validation loss.** Overfitting. More data, augmentation, weight decay, dropout, earlier stopping, less capacity — [the usual remedies for overfitting](../ml-and-dl-en/).
 - **Validation loss lower than training loss.** Usually not a bug. Dropout is active during training and off during validation, so the training number is handicapped; and the training loss is averaged across the epoch while validation is measured after it, with better weights.
-- **Out of memory** (OOM). Reduce the batch size, recover the effective batch with gradient accumulation, or switch to [mixed precision](../training-speed-en/) — AMP (automatic mixed precision) stores activations in 16-bit and typically halves the memory for free.
+- **Out of memory** (OOM). Reduce the batch size, recover the effective batch with gradient accumulation, or switch to [mixed precision](../training-speed-en/) — AMP (automatic mixed precision) stores activations in 16-bit and typically roughly halves activation memory.
 
 All of this assumes the loss is right. [What you are actually asking the model to do](../loss-functions-en/) is a separate choice, and it is the one that specifies the task.
 
@@ -281,14 +281,15 @@ All of this assumes the loss is right. [What you are actually asking the model t
 - One step is forward, loss, backward, update — and `opt.zero_grad()` before each one
 - iterations per epoch = ⌈N / B⌉: 10,000 samples at batch 32 is 313 iterations, 15,650 updates over 50 epochs
 - The learning rate multiplies the gradient; too large bounces or goes NaN, too small never arrives
-- Start at 1e-3 from scratch, 1e-4 for fine-tuning, and never copy a rate from a paper with a different batch size
-- AdamW is the default; warmup protects the first few hundred steps, cosine decay handles the rest
+- Start at 1e-3 from scratch, 1e-4 for fine-tuning, and a rate from a paper with a different batch size does not transfer directly
+- AdamW is a common default; warmup protects the first few hundred steps, cosine decay handles the rest
 - Larger batch means less noise and more memory, and the learning rate scales with it
 - Stop on validation loss with patience, and **restore the best checkpoint, not the last**
 - Seed all three generators, and still report a mean over several seeds
 
 ## References
 
+- Bengio, [Practical recommendations for gradient-based training of deep architectures](https://arxiv.org/abs/1206.5533) (2012) — the initial learning rate as often the single most important hyperparameter
 - Loshchilov & Hutter, [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101) (ICLR 2019) — why AdamW exists and what decoupling fixes
 - Smith, [Cyclical Learning Rates for Training Neural Networks](https://arxiv.org/abs/1506.01186) (2015) — includes the learning rate range test
 - Goyal et al., [Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour](https://arxiv.org/abs/1706.02677) (2017) — the linear scaling rule and the warmup scheme that makes it work

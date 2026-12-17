@@ -3,7 +3,7 @@ title: "What becomes a graph, and why you cannot just feed it to a network"
 date: 2026-02-20
 description: "A graph carries attributes at four levels, not one · what is worth representing as a graph and what is not · the n! argument that forces permutation invariance · edge lists, the PyTorch Geometric Data object, and block-diagonal batching"
 category: concept
-updated: 2026-03
+updated: 2026-12
 lang: en
 group: graph-data
 topic: Graphs
@@ -12,7 +12,7 @@ tags: [graphs, representation, permutation invariance, batching]
 
 Message passing is the second question about a **GNN (graph neural network)**. Underneath it sit four others: what a graph is, exactly; what is worth turning into one; how the thing is stored; and why it cannot be handed to an ordinary feed-forward network the way a feature vector can. That last point is not a performance observation. It is the reason the whole architecture family exists.
 
-One layer below [graph neural networks](../gnn-en/), then, with molecules as the running example, because that is what I work on.
+One layer below [graph neural networks](../gnn-en/), then, with molecules as the running example.
 
 ## A graph, stated precisely
 
@@ -41,13 +41,13 @@ Connectivity is a fourth kind of attribute, not a container for the other three.
 | **image** | pixel | adjacency to the 4 or 8 neighbouring pixels | class label |
 | **sentence** | word | adjacency to the next word | sentiment, topic |
 
-The last two rows are the arguable ones. Any object with parts and relations between them can be drawn as a graph, and an image and a sentence both can. <mark>"Anything can be a graph" is true and nearly useless; the question is whether the graph structure carries information that the cheaper representation loses.</mark>
+The last two rows are the debatable ones. Any object with parts and relations between them can be drawn as a graph, and an image and a sentence both can. <mark>Almost any object can be drawn as a graph; the question is whether the graph structure carries information that the cheaper representation loses.</mark>
 
-For an image it does not. A pixel grid has a fixed, known, uniform neighbourhood — every pixel has the same four neighbours in the same relative positions, forever. A convolution exploits exactly that regularity and gets weight sharing with a fixed offset for free. Writing the grid as an edge list keeps the same information and discards the regularity that made it cheap. Same for a sentence: position is total order, and a transformer reads all pairs with that order encoded. Neither domain was won by graph methods.
+For an image it does not. A pixel grid has a fixed, known, uniform neighbourhood — every pixel has the same four neighbours in the same relative positions, forever. A convolution exploits exactly that regularity and gets weight sharing with a fixed offset for free. Writing the grid as an edge list keeps the same information and discards the regularity that made it cheap. Same for a sentence: position is total order, and a transformer reads all pairs with that order encoded. In both domains the standard architectures — convolutions for images, transformers with positional encoding for text — exploit that regularity directly instead of treating the input as a general graph.
 
 For a molecule it goes the other way. There is no fixed neighbourhood — carbon has four bonds, oxygen two, and the pattern is the thing being predicted. A fingerprint reduces the molecule to a bag of substructures somebody chose in advance; [descriptors and fingerprints](../descriptors-fingerprints-en/) covers what that costs. A SMILES (simplified molecular-input line-entry system) string keeps the connectivity but hides it inside character order, so a ring closure shows up as two digits twenty characters apart. The graph is the representation in which "which atom is bonded to which" is first-class.
 
-So the useful test is not "can I draw this as a graph" but "does the alternative representation lose the relations I need". For molecules, proteins, and anything relational by construction — knowledge graphs, interaction networks — it does.
+So the useful test is not "can this be drawn as a graph" but "does the alternative representation lose the relations the task needs". For molecules, proteins, and anything relational by construction — knowledge graphs, interaction networks — it does.
 
 ## Why you cannot feed it to a multilayer perceptron
 
@@ -175,27 +175,27 @@ Sometimes you want a place to put graph-level information while messages are sti
 
 It buys two things. Distances collapse — any two atoms are now two [hops](../gnn-en/) apart through it, which is a shortcut past the over-squashing that makes far-apart functional groups invisible to a shallow stack. And after the last layer the virtual node's own vector is a graph-level representation that was built up by learning, rather than by averaging at the end.
 
-The cost is the same mechanism read the other way. Every node is a neighbour of the virtual node, so its state is roughly a running summary of the whole graph, and it pushes that summary back into every node each layer. Local structure gets washed toward the graph mean — the over-smoothing problem, arriving in one layer instead of six. For small molecules a virtual node usually helps a little and sometimes hurts; it is worth an ablation — train once with it and once without, and compare — not a default. A second graph at the substructure level is the other way to get the same shortcut while keeping the levels separate, which is what a junction tree gives you — see [taking a molecule apart](../fragmentation-en/).
+The cost is the same mechanism read the other way. Every node is a neighbour of the virtual node, so its state is roughly a running summary of the whole graph, and it pushes that summary back into every node each layer. Local structure gets washed toward the graph mean — the over-smoothing problem, arriving in one layer instead of six. Reported effects on molecular benchmarks are mixed: in the Open Graph Benchmark baselines on ogbg-molhiv, a virtual node lifts GIN from 0.756 to 0.771 ROC-AUC but leaves GCN where it was (0.761 vs 0.760) — so a virtual node is usually treated as something to ablate (train once with it and once without, and compare) rather than as a default.
 
 ## What to check before you model
 
-Run through this before writing a layer. Most of the time I have lost on graph data was lost on one of these.
+Run through this before writing a layer. Each item is a common source of errors that do not raise an exception.
 
 | check | why it matters |
 | --- | --- |
-| **Is the structure actually informative?** | If a fingerprint or a tabular baseline matches the GNN, the graph was decoration. Run the baseline first. |
+| **Is the structure actually informative?** | If a fingerprint or a tabular baseline matches the GNN, the graph structure adds little for that task. Run the baseline first. |
 | **Directed or undirected?** | Store an undirected edge once and half the graph is unreachable. Store a directed one twice and you have erased the direction. |
 | **Self-loops?** | They decide whether a node keeps its own state. Some layers add them internally, some do not, and adding them twice double-counts. |
 | **Are edge features present, and used?** | Bond order is essential in a molecule, and plain GCN, GAT and GIN layers ignore `edge_attr` without complaining. |
 | **How big is the biggest graph?** | Batched memory is set by the largest members, not the average. One 400-atom outlier can decide your batch size. |
-| **Are node features comparable across graphs?** | The one that kills transfer. |
+| **Are node features comparable across graphs?** | A mismatch silently breaks transfer. |
 
 Node features are only comparable if they were built the same way, and across datasets they usually were not: a different atom-type vocabulary, hydrogens explicit in one set and implicit in the other, one-hot columns in a different order, a charge feature standardised against a different mean. Every one of those loads without error, because the shape still matches. The model then reads column 7 as "aromatic" in pretraining and as "formal charge +1" downstream, and the only symptom is that transfer does not help. If you pretrain on one corpus and fine-tune on another — which is the whole point of [pretraining](../transfer-learning-en/) for [molecular property prediction](../mpp-en/), where labelled sets are a few thousand molecules — the featuriser has to be the same code, not the same description of the code.
 
 ## Summary
 
 - A graph carries attributes at four levels: node, edge, global, and connectivity
-- "Anything can be a graph" is true and useless; the test is whether the alternative representation loses the relations you need. For images and text it does not, which is why convolutions and transformers won there
+- Almost anything can be drawn as a graph; the test is whether the alternative representation loses the relations the task needs. For images and text it does not, and convolutions and transformers exploit their regular structure directly
 - A graph with $n$ nodes has $n!$ valid node orderings, so an MLP over a flattened adjacency matrix would have to learn the same function $n!$ times
 - That forces permutation invariance for graph-level outputs and equivariance for node-level ones, and it is the reason GNNs exist
 - Storage is an edge list in COO form, `[2, num_edges]`, with each undirected edge stored twice
@@ -204,7 +204,8 @@ Node features are only comparable if they were built the same way, and across da
 
 ## References
 
-- Sanchez-Lengeling et al., [A Gentle Introduction to Graph Neural Networks](https://distill.pub/2021/gnn-intro/), *Distill* (2021) — interactive, first-principles, and the best starting point
+- Sanchez-Lengeling et al., [A Gentle Introduction to Graph Neural Networks](https://distill.pub/2021/gnn-intro/), *Distill* (2021) — an interactive, first-principles introduction
 - Gilmer et al., [Neural Message Passing for Quantum Chemistry](https://arxiv.org/abs/1704.01212) (ICML 2017) — the message-passing neural network framework, and the master-node variant
 - Xu et al., [How Powerful are Graph Neural Networks?](https://arxiv.org/abs/1810.00826) (ICLR 2019) — what sum, mean and max aggregation can and cannot distinguish
 - Fey & Lenssen, [Fast Graph Representation Learning with PyTorch Geometric](https://arxiv.org/abs/1903.02428) (ICLR 2019 workshop) — the paper behind the `Data` and `Batch` objects; the [documentation](https://pytorch-geometric.readthedocs.io/) is where the conventions are actually written down
+- Hu et al., [Open Graph Benchmark: Datasets for Machine Learning on Graphs](https://arxiv.org/abs/2005.00687) (NeurIPS 2020) — the virtual-node baselines

@@ -1,9 +1,9 @@
 ---
 title: "GFM #2 — Background: four eras of graph learning, and the definitions"
 date: 2025-06-25
-description: "From graph kernels to graph embeddings to GNNs to pretrained graph models · what a foundation model is and what emerges at scale · the five properties a GFM is supposed to have · and the definition that assumes the thing chapter 8 cannot demonstrate"
+description: "From graph kernels to graph embeddings to GNNs to pretrained graph models · what a foundation model is and what emerges at scale · the five properties a GFM is supposed to have · the formal definitions, from graphs to text-attributed graphs to GFMs"
 category: review
-updated: 2025-07
+updated: 2026-12
 lang: en
 topic: Graphs
 venue: arXiv
@@ -17,13 +17,13 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 
 **Series** · [#1 Introduction](../gfm-1-introduction-en/) · #2 Background · [#3 Challenges](../gfm-3-challenges-en/) · [#4 Framework](../gfm-4-framework-en/) · [#5 Universal](../gfm-5-universal-en/) · [#6 Task-specific](../gfm-6-task-specific-en/) · [#7 Domain-specific](../gfm-7-domain-specific-en/) · [#8 Theory](../gfm-8-theory-en/) · [#9 Datasets](../gfm-9-datasets-en/) · [#10 Unsolved](../gfm-10-open-questions-en/)
 
-Chapter 2 tells the history of graph learning as a sequence of four paradigms, recaps what a foundation model is, and sets the notation. One of those definitions carries a claim the paper's own theory chapter does not support.
+Chapter 2 tells the history of graph learning as a sequence of four paradigms, recaps what a foundation model is, and sets the notation.
 
 ## Four eras of graph learning
 
 <figure>
 <img src="/assets/fig/gfm-development.png" alt="The evolution of graph learning paradigms, from graph kernels to graph foundation models" width="2400" height="1011" loading="lazy">
-<figcaption><b>How graph learning got here.</b> Hand-designed kernels gave way to learned node embeddings, then to end-to-end GNNs, then to models pretrained on large graph corpora and adapted downstream. Each step moved work from the human to the data; the last one is the only step that also claims to move across <i>domains</i>.
+<figcaption><b>How graph learning got here.</b> Hand-designed kernels gave way to learned node embeddings, then to end-to-end GNNs, then to models pretrained on large graph corpora and adapted downstream. The paper reads the timeline as a shift from handcrafted, task-bound solutions to scalable, generalisable ones; only the last step aims at transfer across <i>domains</i>.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; paper figure, Fig. 2</span></figcaption>
 </figure>
 
@@ -35,19 +35,17 @@ Chapter 2 tells the history of graph learning as a sequence of four paradigms, r
 
 **Graph foundation models** (post-2023) pretrain on large-scale graphs with self-supervised objectives, aiming at universal representations that transfer across tasks and domains. The stated payoff is that decoupling model training from any specific task reduces reliance on labelled data and on domain-specific heuristics.
 
-Read as a sequence, each era solves the previous era's bottleneck and inherits a new one. <mark>The fourth era is the only one whose defining bottleneck has not been named yet, because nobody has run it long enough to find out.</mark>
+In the chapter's account, each era addresses limits of the one before it, and the fourth aims at universal, general-purpose solvers adapted to downstream tasks across domains.
 
 ## What a foundation model is, as this chapter defines it
 
-The term was popularised by Stanford's institute for human-centred artificial intelligence, and the architectural answer is almost always the transformer: self-attention to capture long-range dependencies, scaled to billions of parameters. GPT, BERT, PaLM and LLaMA on the language side; CLIP and DALL·E for vision-language.
+The term was popularised by Stanford's institute for human-centred artificial intelligence, and the usual architecture is the transformer: self-attention to capture long-range dependencies, scaled to billions of parameters. GPT, BERT, PaLM and LLaMA on the language side; CLIP and DALL·E for vision-language.
 
 The capability claim has three parts. Pretraining on large, diverse data yields semantic, syntactic and structural knowledge that transfers through fine-tuning, prompting or instruction tuning. In-context learning lets a model take on a new task from the input prompt alone, with no gradient update. And as models scale in size and data, they begin to show **emergent behaviours** — capabilities neither programmed nor visible in smaller models, with logical reasoning, chain-of-thought generation and tool use given as the examples.
 
-The chapter also lists what comes with that: data and societal bias, interpretability, safety, and environmental cost. None of the four is examined in the remaining ninety pages; interpretability comes back only as a selling point of LLM-based models and, with ethics, as a requirement in future-direction passages.
-
 ## The five properties a GFM (graph foundation model) is supposed to have
 
-The chapter states these as properties a GFM should have, not as properties it reports in any existing model.
+The chapter summarises the key properties of GFMs in five items.
 
 - **Pretraining on large-scale graph data** — diverse graph datasets across biology, social networks, knowledge graphs
 - **General-purpose representations** — universal node, edge and graph-level embeddings, usable with minimal fine-tuning or prompting
@@ -55,31 +53,31 @@ The chapter states these as properties a GFM should have, not as properties it r
 - **Transferability** — knowledge that moves across tasks *and* domains, so limited task-specific data still suffices
 - **Few-shot and zero-shot capability** — new tasks from few or no labelled examples
 
-Properties 3 and 4 sit in tension, and that tension is what [chapter 3](../gfm-3-challenges-en/) is about.
+[Chapter 3](../gfm-3-challenges-en/) describes the heterogeneity across graph datasets that makes it difficult for one model to achieve these properties across domains.
 
-## The definitions, and one that assumes its conclusion
+## The definitions
 
-Six definitions are given: a graph as node and edge sets with an adjacency matrix; an attributed graph as that plus a node-feature matrix; a GNN as an architecture that recursively aggregates over local neighbourhoods; an LLM (large language model) as a transformer pretrained on text corpora, able to run over graphs by way of their textual information; and two that are worth pausing on.
+Six definitions are given: a graph as node and edge sets with an adjacency matrix; an attributed graph as that plus a node-feature matrix; a GNN as an architecture that recursively aggregates over local neighbourhoods; an LLM (large language model) as a transformer pretrained on text corpora, able to run over graphs by way of their textual information; and two more.
 
-A **text-attributed graph** (TAG) is defined as a graph carrying textual descriptions attached to nodes, to edges, or to the whole graph. Once text is part of the formal object, a large fraction of the methods in chapters 5 and 6 fall inside the definition rather than beside it.
+A **text-attributed graph** (TAG) is defined as a graph carrying textual descriptions attached to nodes, to edges, or to the whole graph. Many of the methods reviewed in chapters 5 to 7 operate on graphs of this kind.
 
-Then the last one. A graph foundation model is defined as a model pretrained on extensive cross-domain and cross-task graph datasets that, through pretraining, acquires transferable knowledge and general-purpose capabilities, "demonstrating emergent properties and adaptability across diverse graph-based applications."
+The last definition is the GFM itself. A graph foundation model is defined as a model pretrained on extensive cross-domain and cross-task graph datasets that, through pretraining, acquires transferable knowledge and general-purpose capabilities, "demonstrating emergent properties and adaptability across diverse graph-based applications."
 
-<mark class="blue">Emergence is written into the definition of the object, and [chapter 8](../gfm-8-theory-en/) shows scaling only in molecular, atomic and temporal graphs, never in a cross-domain GFM.</mark> The authors do not hide it: chapter 10 says plainly that the scaling trend has not yet appeared in existing GFMs. The definition therefore describes an intended class of models rather than an observed one.
+<mark class="blue">The definition includes emergent properties; [chapter 8](../gfm-8-theory-en/) reports scaling evidence for molecular, atomic and temporal graphs and describes scaling in general-purpose GFMs as largely unexplored.</mark> Chapter 10 states that the scaling trend seen in language models has not yet emerged in existing GFMs.
 
-## What I would question
+## Limitations noted by the authors
 
-Structural awareness and transferability are asked for together, and I do not think they come together: a representation that captures one domain's structure faithfully is, for that reason, shaped by that domain. Taking the GFM definition as a statement of intent rather than of fact is what makes the remaining ninety pages read straight.
+Chapter 2 is background and states no limitations specific to GFMs. For foundation models in general, it names data and societal bias, interpretability, safety and environmental cost as issues that become increasingly relevant as these models are integrated into real-world applications. The GFM-specific challenges are set out in [chapter 3](../gfm-3-challenges-en/), and the open problems in [chapter 10](../gfm-10-open-questions-en/).
 
 ## Summary
 
 - Four paradigms: statistical methods, shallow graph embeddings, end-to-end GNNs, pretrained graph foundation models
 - Graph embeddings were transductive and attribute-blind; GNNs fixed both and brought over-smoothing and architecture tuning instead
-- A foundation model is scale plus general-purpose pretraining plus adaptation, built on the transformer, with in-context learning as the cheap interface
-- Emergent behaviour is the expected shape of success in language and vision, and the chapter lists bias, interpretability, safety and compute cost as its companions
+- A foundation model is scale plus general-purpose pretraining plus adaptation, built on the transformer, with in-context learning as a flexible interface
+- Foundation models show emergent behaviour as they scale, and the chapter pairs it with new challenges: bias, interpretability, safety and environmental cost
 - Five target properties for a GFM: large-scale pretraining, general-purpose representations, structural awareness, transferability, few-/zero-shot capability
-- Text-attributed graphs get a formal definition early, which is how much of the later method census becomes possible
-- The definition of a GFM includes emergent properties, which the paper's own theory chapter does not demonstrate on graphs
+- Text-attributed graphs get a formal definition, and many of the later methods operate on them
+- The definition of a GFM includes emergent properties; chapter 8 reports scaling evidence for molecular, atomic and temporal graphs and calls scaling in general-purpose GFMs largely unexplored
 
 ## References
 

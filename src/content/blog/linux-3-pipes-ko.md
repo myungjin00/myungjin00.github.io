@@ -3,7 +3,7 @@ title: "리눅스 #3 — pipe와 redirection, 그리고 검색"
 date: 2024-04-19
 description: "stdout과 stderr는 다른 통로 · 2>&1의 순서가 중요한 이유 · grep과 find의 차이 · sort | uniq -c로 세기"
 category: tutorial
-updated: 2024-05
+updated: 2026-12
 lang: ko
 group: linux-3
 topic: Linux
@@ -77,7 +77,7 @@ grep -r "TODO" src/             # 폴더 전체를 뒤져서
 grep -A 3 -B 1 "Error" log      # 맞은 줄 앞 1줄, 뒤 3줄까지
 ```
 
-실제로 자주 쓰는 건 이 둘이다.
+자주 쓰이는 예는 이 둘이다.
 
 ```bash
 grep -rn "load_model" src/      # 이 함수가 어디서 쓰이는지
@@ -116,7 +116,7 @@ grep "loss: 0\.[0-9]*" log      # loss: 0.xxx 형태
 | `sed 's/a/b/g'` | 치환 |
 | `awk '{print $1}'` | 열 단위 처리. `$1`이 첫 열 |
 
-> **`uniq`는 반드시 `sort` 뒤에.** 붙어 있는 줄만 비교하기 때문에, 정렬하지 않으면 떨어져 있는 중복을 놓친다. `sort | uniq -c | sort -rn`이 "많이 나온 순으로 세기"의 정석이다.
+> **`uniq`는 보통 `sort` 뒤에 둔다.** 붙어 있는 줄만 비교하기 때문에, 정렬하지 않으면 떨어져 있는 중복을 놓친다. `sort | uniq -c | sort -rn`은 "많이 나온 순으로 세기"에 흔히 쓰는 조합이다.
 
 ## 실제로 쓰는 조합
 

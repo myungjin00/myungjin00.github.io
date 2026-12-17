@@ -1,9 +1,9 @@
 ---
 title: "Transfer learning: pre-training and fine-tuning"
 date: 2025-01-17
-description: "The two stages, pre-training and fine-tuning · why the pretext answers can be worthless · learning rate and catastrophic forgetting · negative transfer, and how to pick a backbone"
+description: "The two stages, pre-training and fine-tuning · why the pretext answers are not the goal · learning rate and catastrophic forgetting · negative transfer, and how to pick a backbone"
 category: concept
-updated: 2025-02
+updated: 2026-12
 lang: en
 group: transfer
 topic: Machine learning
@@ -43,7 +43,7 @@ It splits into two stages.
 
 ## Stage 1 — pre-training
 
-The model solves a **pretext task** on a large corpus. The answers to that task are worthless. What you want is the **representation** that forms while solving it.
+The model solves a **pretext task** on a large corpus. The answers to that task are not used afterwards. The goal is the **representation** that forms while solving it.
 
 Pretext tasks used on molecules:
 
@@ -66,7 +66,7 @@ There are two ways to do it.
 | **Linear probing** | frozen | a few hundred labels, or a target close to the pre-training domain — and the way to measure the representation itself |
 | **Full fine-tuning** | trained along | a few thousand labels and up, or a target far from the pre-training domain — the usual choice, at a low learning rate |
 
-Full fine-tuning usually wins, but too large a learning rate **overwrites** what pre-training produced. Starting around ten times lower than the pre-training rate is typical.
+Full fine-tuning often scores higher when enough labels are available, but too large a learning rate **overwrites** what pre-training produced. A learning rate lower than the pre-training rate is the common starting point, with the exact value tuned on validation data.
 
 ## Why it works
 
@@ -84,7 +84,7 @@ The practical effects are three:
 
 **2. Catastrophic forgetting.** With a high learning rate or too many epochs, the pre-trained weights get flattened by the task data until you are back where you started.
 
-**3. A pretext task that does not fit.** Pre-training is not automatically a gain. If the pretext task builds features unrelated to the final task, you get **negative transfer** and worse results. <mark class="blue">This is why a low pre-training loss does not make a good backbone: the backbone has to be chosen on downstream performance.</mark>
+**3. A pretext task that does not fit.** Pre-training is not automatically a gain. If the pretext task builds features unrelated to the final task, you get **negative transfer** and worse results. <mark class="blue">For the same reason, a low pre-training loss does not guarantee a good backbone, and backbones are compared on downstream performance.</mark>
 
 **4. Contaminated evaluation.** If test molecules sit in the pre-training corpus, the scores are inflated. Overlap between pre-training data and benchmarks is worth checking explicitly.
 
@@ -98,7 +98,7 @@ The vocabulary gets used loosely. Sorted out:
 
 So they nest: transfer learning ⊃ pre-training and fine-tuning ⊃ self-supervised pre-training.
 
-> **The general view.** Medical imaging is the clearest analogy. Even the largest labelled chest X-ray sets hold a few hundred thousand images, and most clinical sets far fewer — not the millions a model is usually trained on, but a model pre-trained on 1.2M ImageNet photographs already knows edges, textures and shapes, so it only has to learn whether a given shadow is a lesion. That is exactly why we pre-train on unlabelled molecules.
+> **The general view.** Medical imaging offers a close analogy. Even the largest labelled chest X-ray sets hold a few hundred thousand images, and most clinical sets far fewer — not the millions a model is usually trained on, but a model pre-trained on 1.2M ImageNet photographs already knows edges, textures and shapes, so it only has to learn whether a given shadow is a lesion. The same reasoning motivates pre-training on unlabelled molecules.
 
 ## Summary
 
@@ -109,6 +109,6 @@ So they nest: transfer learning ⊃ pre-training and fine-tuning ⊃ self-superv
 
 ## References
 
-- Pan & Yang, [A Survey on Transfer Learning](https://doi.org/10.1109/TKDE.2009.191), *IEEE TKDE* (2010) — the survey that fixed the vocabulary
+- Pan & Yang, [A Survey on Transfer Learning](https://doi.org/10.1109/TKDE.2009.191), *IEEE TKDE* (2010) — a widely cited survey that set out the terminology
 - Hu et al., [Strategies for Pre-training Graph Neural Networks](https://arxiv.org/abs/1905.12265) (ICLR 2020) — reports negative transfer on molecular graphs
 - Kornblith et al., [Do Better ImageNet Models Transfer Better?](https://arxiv.org/abs/1805.08974) (CVPR 2019) — a strong correlation ($r = 0.99$ with fixed features, $0.96$ fine-tuned), with the caveat that regularisation which raises ImageNet accuracy can leave worse transfer features

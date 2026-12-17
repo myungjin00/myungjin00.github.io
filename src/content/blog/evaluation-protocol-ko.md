@@ -1,9 +1,9 @@
 ---
 title: "모델 평가: seed, 교차검증, split"
 date: 2025-02-21
-description: "숫자 하나는 결과가 아닌 이유 · random seed가 실제로 바꾸는 것과 몇 개를 돌려야 하는가 · hold-out과 k-fold와 nested CV · random split은 점수를 부풀리고 scaffold split은 그러지 않는다 · 데이터 누수 점검표"
+description: "숫자 하나는 결과가 아닌 이유 · random seed가 실제로 바꾸는 것과 몇 개를 돌려야 하는가 · hold-out과 k-fold와 nested CV · random split과 scaffold split · 데이터 누수 점검표"
 category: concept
-updated: 2025-03
+updated: 2026-12
 lang: ko
 group: evaluation
 topic: Machine learning
@@ -11,11 +11,11 @@ subtopic: Evaluation
 tags: [evaluation, cross-validation, scaffold split, leakage]
 ---
 
-보고된 점수는 측정값이고, 절차 없는 측정값은 아무 의미가 없다. 숫자를 믿을 수 있는지는 세 가지가 결정한다. seed를 몇 개 돌렸는가, 데이터를 어떻게 나눴는가, 새어 나간 것이 있는가. <mark>이 분야에서 재현되지 않는 결과의 대부분은 모델이 아니라 이 셋 중 하나에서 무너진다.</mark>
+보고된 점수는 측정값이고, 절차 없는 측정값은 아무 의미가 없다. 숫자를 믿을 수 있는지는 세 가지가 결정한다. seed를 몇 개 돌렸는가, 데이터를 어떻게 나눴는가, 새어 나간 것이 있는가. <mark>셋 모두 모델을 바꾸지 않고도 점수를 바꿀 수 있으므로, 숫자와 함께 보고해야 한다.</mark>
 
 ## 숫자 하나는 결과가 아니다
 
-같은 모델을 random seed만 바꿔 두 번 학습하면 점수가 다르게 나온다. 데이터가 작으면 seed 두 개 사이의 차이가 논문 두 편 사이의 차이보다 큰 일이 흔하다.
+같은 모델을 random seed만 바꿔 두 번 학습하면 점수가 다르게 나온다. 데이터가 작으면 seed 두 개 사이의 차이가 발표된 두 방법 사이의 차이보다 클 수 있다.
 
 seed가 실제로 정하는 것:
 
@@ -29,9 +29,9 @@ seed가 실제로 정하는 것:
 
 GPU에서는 seed를 고정해도 deterministic kernel까지 켜지 않으면 완전히 같은 결과가 나오지 않고, 켜면 속도를 잃는다.
 
-**그래서 seed를 여러 개 돌리고 평균 ± 표준편차로 보고한다.** 3개가 최소선이고 5~10개면 방어할 수 있다. 표준편차는 장식이 아니다. 0.005 차이가 진짜인지를 읽는 사람에게 알려 주는 수치다.
+**그래서 seed를 여러 개 돌리고 평균 ± 표준편차로 보고한다.** 흔히 3개를 최소로 잡고, 5~10개면 추정이 더 좁아진다. 표준편차는 장식이 아니다. 0.005 차이가 진짜인지를 읽는 사람에게 알려 주는 수치다.
 
-> 절대 하면 안 되는 것 하나. seed 10개를 돌려 그중 가장 좋은 것을 보고하는 것. 그건 test set을 보고 고른 것이고, 그 숫자는 더 이상 아무것도 추정하지 않는다. seed로 골랐다면 그렇게 밝히고 전부 보고해야 한다.
+> seed 10개를 돌려 그중 가장 좋은 것을 보고하는 것은 올바른 요약이 아니다. 그건 test set을 보고 고른 것이고, 그 숫자는 더 이상 아무것도 추정하지 않는다. seed로 골랐다면 그렇게 밝히고 전부 보고해야 한다.
 
 ## hold-out, k-fold, nested
 
@@ -80,15 +80,15 @@ GPU에서는 seed를 고정해도 deterministic kernel까지 켜지 않으면 �
 | **nested CV** (중첩 교차검증) | 하이퍼파라미터를 튜닝할 때 — 안쪽 루프는 선택, 바깥 루프는 점수 |
 | **repeated k-fold** | 분할을 여러 번 바꿔 k-fold를 반복, 추정치를 더 좁힌다 |
 
-실제로 자주 빠뜨리는 게 **group k-fold**다. 같은 환자에서 나온 측정 10개가 split 양쪽에 나뉘어 들어가면, 모델은 생물학이 아니라 그 환자를 알아보는 법을 배울 수 있다. 같은 계열 (congeneric series) 분자들도 똑같다.
+표본끼리 관련이 있으면 **group k-fold**가 필요하다. 같은 환자에서 나온 측정 10개가 split 양쪽에 나뉘어 들어가면, 모델은 생물학이 아니라 그 환자를 알아보는 법을 배울 수 있다. 같은 계열 (congeneric series) 분자들도 똑같다.
 
 **nested CV**는 튜닝을 하는 순간 필요해진다. 최종 점수를 만드는 fold로 하이퍼파라미터까지 고르면 점수가 낙관적으로 나온다. 튜닝이 이미 그 데이터를 봤기 때문이다. 편향 없는 형태는 선택용 안쪽 루프와 보고용 바깥 루프를 따로 두는 것이다.
 
-k-fold는 모델을 k번 학습하고, 안쪽 fold가 m개인 nested CV는 시도하는 설정 하나마다 k × m번 학습한다. 큰 딥러닝 모델에서 hold-out 한 번을 쓰는 이유가 대개 이것이고, 그렇게 했다고 밝히기만 하면 충분히 방어할 수 있는 선택이다.
+k-fold는 모델을 k번 학습하고, 안쪽 fold가 m개인 nested CV는 시도하는 설정 하나마다 k × m번 학습한다. 큰 딥러닝 모델에서 hold-out 한 번을 쓰는 이유가 대개 이것이고, 그때는 그 선택을 보고에 밝힌다.
 
 ## split을 어떻게 만드는가
 
-분자에서는 이 선택이 모델보다 점수를 더 크게 움직인다.
+분자에서는 이 선택이 모델을 바꾸는 것만큼 점수를 움직일 수 있다.
 
 <figure>
 <svg viewBox="0 0 640 190" role="img" aria-label="Random split versus scaffold split">
@@ -111,7 +111,7 @@ k-fold는 모델을 k번 학습하고, 안쪽 fold가 m개인 nested CV는 시�
 </g>
 <text x="56" y="184" font-family="ui-monospace,monospace" font-size="10" fill="#8c4a32">a scaffold lives on one side only &mdash; the test set is genuinely unseen</text>
 </svg>
-<figcaption>색은 Bemis&ndash;Murcko scaffold. random split에서는 같은 scaffold가 train과 test 양쪽에 앉으므로, 모델은 일반화가 아니라 알아보기를 할 수 있다.</figcaption>
+<figcaption>색은 Bemis&ndash;Murcko scaffold. random split에서는 같은 scaffold가 train과 test 양쪽에 모두 들어가므로, 모델은 일반화하지 않고 이미 본 것을 알아보기만 해도 맞힐 수 있다.</figcaption>
 </figure>
 
 | split | 규칙 | 무엇을 재는가 |
@@ -122,11 +122,11 @@ k-fold는 모델을 k번 학습하고, 안쪽 fold가 m개인 nested CV는 시�
 | **cluster** | fingerprint 유사도로 군집화 (Butina)한 뒤 군집 단위로 분할 | 강도를 조절할 수 있는 scaffold split 변형 |
 | **stratified** | 라벨 분포를 유지 | 라벨이 드물면 반드시 필요 |
 
-**Bemis–Murcko scaffold**는 측쇄 (side chain)를 전부 떼고 남는 것, 즉 고리 구조와 그것들을 잇는 linker다. 같은 계열의 유사체 둘은 같은 scaffold로 뭉쳐지는데, 그게 바로 원하는 그룹이다.
+**Bemis–Murcko scaffold**는 측쇄 (side chain)를 전부 떼고 남는 것, 즉 고리 구조와 그것들을 잇는 linker다. 같은 계열의 유사체 둘은 같은 scaffold로 뭉쳐지고, scaffold split은 이 그룹을 기준으로 나눈다.
 
-MoleculeNet 과제에서 같은 모델이 scaffold split보다 random split에서 **10 포인트쯤 더 잘 나오는 일이 흔하다.** 자기 random split 숫자를 남의 scaffold split 숫자와 비교하는 논문은 아무것도 비교하지 않은 것이다.
+MoleculeNet 과제에서 같은 모델은 대개 scaffold split보다 **random split에서 점수가 높고**, 그 차이는 데이터셋마다 다르다. 그래서 random split 숫자와 scaffold split 숫자는 직접 비교할 수 없다.
 
-주의할 점 둘. scaffold split도 전향적 평가는 아니다. 실제 사용 상황에 더 가까운 건 time split이다. 그리고 구현이 제각각이다. scaffold를 그룹 크기로 정렬해 결정론적으로 나누는 구현, fold를 균형 맞추는 구현이 각각 같은 데이터에서 다른 test set을 만든다. "scaffold split"이라고만 쓰지 말고 어느 구현인지를 적어야 한다.
+주의할 점 둘. scaffold split도 전향적 평가는 아니다. 실제 사용 상황에 더 가까운 건 time split이다. 그리고 구현이 제각각이다. scaffold를 그룹 크기로 정렬해 결정론적으로 나누는 구현, fold를 균형 맞추는 구현이 각각 같은 데이터에서 다른 test set을 만든다. 보고에는 "scaffold split"만이 아니라 어느 구현인지를 적는다.
 
 ## 데이터 누수 점검표
 
@@ -141,16 +141,16 @@ MoleculeNet 과제에서 같은 모델이 scaffold split보다 random split에�
 
 > 쓸 만한 점검법 하나. 라벨을 무작위로 섞고 파이프라인을 그대로 다시 돌려 본다. 점수가 우연 수준보다 의미 있게 높게 남으면 어딘가에서 새고 있다.
 
-불균형을 고치려고 재표집하는 것은 누수로 가는 가장 쉬운 길 중 하나다. 반드시 [fold 안에서](../class-imbalance-ko/) 해야지 분할 전에 하면 안 된다.
+불균형을 고치려는 resampling은 누수로 가는 가장 쉬운 길 중 하나다. 반드시 [fold 안에서](../class-imbalance-ko/) 하고, split 전에 하면 안 된다.
 
 ## 정리
 
-- **seed 여러 개의 평균 ± 표준편차**로 보고한다. 3개가 최소, 5~10개면 방어 가능
+- **seed 여러 개의 평균 ± 표준편차**로 보고한다. 흔히 3개가 최소, 5~10개면 추정이 더 좁아진다
 - 가장 좋은 seed만 보고하지 않는다 — test set을 보고 고른 것이다
 - train / validation / test는 역할이 하나씩이고, test는 **한 번만** 본다
 - 데이터가 작으면 k-fold. 불균형이면 **stratified**, 묶인 표본이면 **group**, 튜닝하면 **nested**
-- 분자에서는 split이 지배한다. random split은 scaffold split보다 10 포인트쯤 부풀린다
-- 실제 상황에 더 가까운 건 time split이고, scaffold split은 구현마다 다르니 어느 구현인지 적는다
+- 분자에서는 split이 중요하다. random split은 대개 scaffold split보다 점수가 높고, 차이는 데이터셋마다 다르다
+- 실제 상황에 더 가까운 건 time split이고, scaffold split은 구현마다 다르니 쓴 구현을 적는다
 - 중복 제거는 **split 전에**, 전처리 fit은 train에만. 라벨 섞기로 누수를 점검한다
 
 ## 참고

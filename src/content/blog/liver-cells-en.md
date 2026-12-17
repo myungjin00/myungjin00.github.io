@@ -3,7 +3,7 @@ title: "What the liver is made of"
 date: 2026-02-20
 description: "The liver is not one kind of cell · the lobule, and why blood flows one way through it · the five cell types worth knowing and what each one does · zonation, where position changes a cell's job · what goes wrong in fatty liver disease, cell by cell"
 category: concept
-updated: 2026-03
+updated: 2026-12
 lang: en
 group: liver-cells
 topic: Bioinformatics
@@ -11,11 +11,11 @@ subtopic: Cell biology
 tags: [liver, MASLD, cell types, single-cell]
 ---
 
-I came to this from the computational side: a project on aging and fatty liver disease, with a pile of liver RNA-seq to analyse. You cannot interpret a differential-expression result in liver without knowing which cells are in there and what each of them does.
+Interpreting a differential-expression result in liver requires knowing which cells are in there and what each of them does.
 
 ## The liver as a mixture of cell types
 
-A liver sample is a mixture. [Bulk RNA-seq](../bulk-vs-sc-en/) measures the average over that mixture, so when a gene goes up twofold, there are two very different explanations: **every cell made a bit more of it, or one small population made a great deal more.** In the liver that distinction is usually the whole finding, because the cell type that drives disease is often a minority of the cells present.
+A liver sample is a mixture. [Bulk RNA-seq](../bulk-vs-sc-en/) measures the average over that mixture, so when a gene goes up twofold, there are two very different explanations: **every cell made a bit more of it, or one small population made a great deal more.** In the liver that distinction is often central to the finding, because the cell type that drives disease is usually a minority of the cells present.
 
 ## The architecture
 
@@ -23,7 +23,7 @@ The liver's repeating unit is the **lobule**. Blood enters at the corners and dr
 
 <figure>
 <img src="/assets/fig/liver-atlas-fig10.png" alt="Map of the human liver: the lobule, the portal triad, the central vein, and every cell type with its marker genes" width="1971" height="2399">
-<figcaption><b>The map worth keeping.</b> Top: the liver, one lobule, and a slice through it. Bottom: that slice with every cell type labelled, and the marker genes used to identify each one in the legend. The <b>portal triad</b> (incoming blood plus the bile duct) is on the left, the <b>central vein</b> on the right, and blood runs between them through narrow channels called sinusoids.
+<figcaption><b>The lobule and its cell types.</b> Top: the liver, one lobule, and a slice through it. Bottom: that slice with every cell type labelled, and the marker genes used to identify each one in the legend. The <b>portal triad</b> (incoming blood plus the bile duct) is on the left, the <b>central vein</b> on the right, and blood runs between them through narrow channels called sinusoids.
 <br><span class="credit">MacParland et al., <a href="https://doi.org/10.1038/s41467-018-06318-7"><i>Nat. Commun.</i> <b>9</b>, 4383 (2018)</a> &#183; paper figure, Figure 10</span></figcaption>
 </figure>
 
@@ -36,12 +36,14 @@ Two things to take from that picture. Blood flows **one way**, from the portal t
 | Hepatocyte | ~60–80% | the work: metabolism, detoxification, making proteins and bile | *ALB*, *APOA1*, *CYP* genes |
 | LSEC (liver sinusoidal endothelial cell) | ~15–20% | lines the sinusoid; deliberately leaky, so plasma reaches hepatocytes | *CLEC4G*, *STAB2*, *LYVE1* |
 | Kupffer cell (resident macrophage) | ~10–15% | the liver's own immune cell: eats debris and bacteria from the gut | *CD68*, *MARCO*, *CD5L* |
-| Hepatic stellate cell (HSC) | ~1–5% | stores vitamin A when quiet; makes scar tissue when activated | *ACTA2*, *COL1A1*, *RBP1* |
+| Hepatic stellate cell (HSC) | ~5–8% | stores vitamin A when quiet; makes scar tissue when activated | *ACTA2*, *COL1A1*, *RBP1* |
 | Cholangiocyte | ~1–3% | lines the bile duct and carries bile away | *KRT7*, *KRT19*, *EPCAM* |
+
+Shares are approximate and depend on how cells are counted. For stellate cells, stereology in rat liver gives about 5–8% of liver cells (Blouin et al. 1977), and Friedman (2008) gives ~15% of resident cells in normal liver.
 
 Plus the passengers: T cells, NK (natural killer) cells, B cells, plasma cells, recruited monocytes. The liver has an unusually large resident immune population, because everything absorbed from the gut passes through it first.
 
-<mark class="blue">The stellate cell is the one to remember.</mark> It is a few percent of the cells and does almost nothing visible in a healthy liver — and it is the cell that produces fibrosis, which is what determines outcome in chronic liver disease.
+<mark class="blue">The stellate cell is a minority of the cells and quiescent in a healthy liver, yet it is the cell that produces fibrosis</mark>, which is what determines outcome in chronic liver disease.
 
 ## Zonation: the same cell, a different job
 
@@ -57,7 +59,7 @@ Hepatocytes are not interchangeable. Where a hepatocyte sits along the blood flo
 
 Two practical consequences. Zone 3 carries most of the drug-metabolising enzymes, so **paracetamol damage shows up there first**. And fat accumulates in zone 3 too, which is why early fatty liver is described as pericentral.
 
-For analysis: two hepatocyte clusters in your data may be zone 1 and zone 3 rather than two cell types, and calling them "hepatocyte subtypes" would be wrong.
+For analysis: two hepatocyte clusters in the data may be zone 1 and zone 3 rather than two cell types or "hepatocyte subtypes".
 
 ## What that looks like as data
 
@@ -81,15 +83,15 @@ MASLD — metabolic dysfunction-associated steatotic liver disease, previously N
 4. **Stellate cells activate.** They stop storing vitamin A, turn into myofibroblast-like cells, and start laying down collagen.
 5. **Fibrosis accumulates**, and if it continues, cirrhosis.
 
-<mark>Fibrosis stage, not the amount of fat, is what predicts outcome.</mark> That is why so much MASLD work focuses on the stellate cell, a cell type that is a few percent of the sample and effectively invisible in bulk data.
+<mark>Fibrosis stage, not the amount of fat, is what predicts outcome.</mark> That is why so much MASLD work focuses on the stellate cell, a cell type that is a minority of the sample and hard to resolve in bulk data.
 
-It is also why the steps matter for analysis. A bulk comparison of diseased against healthy liver returns inflammation and collagen genes, which is true and tells you almost nothing — you cannot tell whether the stellate cells changed their behaviour or whether there are simply more of them. Separating those two requires [single-cell data](../bulk-vs-sc-en/), and comparing conditions on it requires [pseudobulk](../de-tools-en/).
+It is also why the steps matter for analysis. A bulk comparison of diseased against healthy liver returns inflammation and collagen genes, and that result alone cannot tell whether the stellate cells changed their behaviour or whether there are simply more of them. Separating those two requires [single-cell data](../bulk-vs-sc-en/), and comparing conditions on it requires [pseudobulk](../de-tools-en/).
 
-## Things that bite you in liver data specifically
+## Pitfalls specific to liver data
 
 - **Hepatocytes are large and fragile.** They break during dissociation, so a droplet-based scRNA-seq (single-cell RNA-seq) run of liver is typically depleted of exactly the cell type that makes up most of the tissue. This is why liver work increasingly uses single-nucleus RNA-seq instead.
-- **Ambient RNA is albumin.** Hepatocytes that burst release enormous amounts of *ALB*, which then contaminates every other cell. An immune cell that appears to express albumin is almost always contamination, not biology.
-- **Stellate cells are rare and will be missed** unless you enrich or sequence deeply.
+- **Ambient RNA is albumin.** Hepatocytes that burst release enormous amounts of *ALB*, which then contaminates every other cell. An immune cell that appears to express albumin usually reflects contamination, not biology.
+- **Stellate cells are under-represented and can be missed** without enrichment or deep sequencing.
 - **Zonation looks like cell types.** Expect hepatocyte clusters to split by zone, and check *CYP2E1* (zone 3) against *PCK1* (zone 1) before naming them.
 
 ## Summary
@@ -99,11 +101,13 @@ It is also why the steps matter for analysis. A bulk comparison of diseased agai
 - Five cell types carry the story: hepatocyte, LSEC, Kupffer cell, **stellate cell**, cholangiocyte
 - **Zonation** means position changes a hepatocyte's job — zone 1 makes glucose, zone 3 metabolises drugs and accumulates fat first
 - MASLD goes fat → stress → inflammation → stellate activation → fibrosis, one cell type per step
-- **Fibrosis stage predicts outcome**, and fibrosis comes from a cell that is a few percent of the sample
+- **Fibrosis stage predicts outcome**, and fibrosis comes from a cell that is a minority of the sample
 - Liver data specifically: hepatocytes break (use nuclei), albumin contaminates everything, and zonation masquerades as cell types
 
 ## References
 
 - MacParland et al., [Single cell RNA sequencing of human liver reveals distinct intrahepatic macrophage populations](https://doi.org/10.1038/s41467-018-06318-7), *Nat. Commun.* **9**, 4383 (2018) — the atlas both figures come from
 - Ben-Moshe & Itzkovitz, [Spatial heterogeneity in the mammalian liver](https://doi.org/10.1038/s41575-019-0134-x), *Nat. Rev. Gastroenterol. Hepatol.* (2019) — zonation
+- Blouin, Bolender & Weibel, [Distribution of organelles and membranes between hepatocytes and nonhepatocytes in the rat liver parenchyma](https://doi.org/10.1083/jcb.72.2.441), *J. Cell Biol.* **72** (1977) — stellate cell share by stereology
+- Friedman, [Hepatic stellate cells: protean, multifunctional, and enigmatic cells of the liver](https://doi.org/10.1152/physrev.00013.2007), *Physiol. Rev.* **88** (2008)
 - Loomba, Friedman & Shulman, [Mechanisms and disease consequences of nonalcoholic fatty liver disease](https://doi.org/10.1016/j.cell.2021.04.015), *Cell* (2021)

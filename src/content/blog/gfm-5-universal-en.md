@@ -1,9 +1,9 @@
 ---
-title: "GFM #5 — Universal GFMs and what is still missing"
+title: "GFM #5 — Universal GFMs: one model across domains and tasks"
 date: 2025-08-11
-description: "One latent space for every graph · explicit versus implicit unification, and the link, subgraph and tree granularities · LLMs alone as graph models · graph-language co-training · and the assumption underneath two of the three families: that the graph comes with text"
+description: "One latent space for every graph · explicit versus implicit unification, and the link, subgraph and tree granularities · LLMs alone as graph models · graph-language co-training · and the strengths and limitations the chapter assigns to each family"
 category: review
-updated: 2025-09
+updated: 2026-12
 lang: en
 topic: Graphs
 venue: arXiv
@@ -31,7 +31,7 @@ Three design challenges, each with the paper's proposed answer:
 | **Task conflicts** | node classification wants local bias, graph classification wants global | shared inductive biases and multi-task learning |
 | **Positive transfer** | domain shift blocks transfer even where topological patterns are common | task-aware objectives and domain-invariant strategies |
 
-These are [chapter 3's](../gfm-3-challenges-en/) three heterogeneities restated as engineering targets. The implementation strategy is then stated at three levels — **model-level** (architectures that generalise across tasks and domains), **pretrain-level** (objectives that align diverse graph distributions), and **adaptation-level** (fine-tuning for downstream tasks). That is the same three-slot frame as [chapter 4](../gfm-4-framework-en/).
+They overlap with [chapter 3's](../gfm-3-challenges-en/) three heterogeneities. The implementation strategy is then stated at three levels — **model-level** (architectures that generalise across tasks and domains), **pretrain-level** (objectives that align diverse graph distributions), and **adaptation-level** (fine-tuning for downstream tasks). That is the same three-slot frame as [chapter 4](../gfm-4-framework-en/).
 
 The three families are then split by what the backbone is.
 
@@ -50,7 +50,7 @@ Explicit unification comes at three granularities:
 | --- | --- | --- | --- |
 | **Link-level** | add class nodes to the graph, turn every task into link prediction | GPPT (KDD 2022) | simple and general, but misses fine-grained structure |
 | **Subgraph-level** | classify an ego-graph (a node together with its neighbourhood) or prompted subgraph per prediction target | OFA | subgraph extraction is costly in time and memory, and message passing can miss key substructures |
-| **Tree-level** | virtual nodes as task-specific aggregators; task-trees as the shared unit | GFT, GIT | the tree construction is itself a design choice |
+| **Tree-level** | virtual nodes as task-specific aggregators; task-trees as the shared unit | GFT, GIT | avoids subgraph extraction, but [chapter 8](../gfm-8-theory-en/) notes that trees discard some structural dependencies |
 
 OFA is the clearest instance: every task becomes "classify one subgraph that has a prompt attached to it", class prototypes are built from a support set through graph prompting, and a new node is assigned to the nearest prototype. The task head disappears; the task is now in the input.
 
@@ -70,34 +70,22 @@ Here the LLM (large language model) is the whole model, and the pipeline has thr
 2. **Post-training on graph data** — adapt a pretrained language model to graph-shaped input
 3. **Downstream adaptation** — prompt or fine-tune for the specific task
 
-LangGFM is the position taken to its limit: a graph foundation model that relies entirely on a language model, with graph textualisation principles in place of any graph-specific module, released together with GFMBench, a benchmark of 26 datasets assembled to stop every paper evaluating on its own selection. QueryRAG works on the adaptation step instead, strengthening in-context learning by writing the query node, the context from its graph neighbours, and the corresponding labels explicitly into a structured prompt. The non-i.i.d. problem from [chapter 4](../gfm-4-framework-en/) — graph samples are not independent and identically distributed — means the neighbours have to be chosen rather than sampled, and QueryRAG does the choosing in the prompt.
+LangGFM is the position taken to its limit: a graph foundation model that relies entirely on a language model, with graph textualisation principles in place of any graph-specific module, released together with GFMBench, a benchmark of 26 datasets. QueryRAG works on the adaptation step instead, strengthening in-context learning by writing the query node, the context from its graph neighbours, and the corresponding labels explicitly into a structured prompt. The chapter's stated aim is to make graph structure an inherent contextual feature, so that the LLM can capture relational dependencies — a response to the non-i.i.d. problem from [chapter 4](../gfm-4-framework-en/), where graph samples are not independent and identically distributed.
 
 ## Graph-language co-training universal GFMs
 
 Hybrid models unify the structural reasoning of GNNs (graph neural networks) with the general-purpose reasoning of language models, in three steps: graph encoding, cross-modality projection, language-based inference.
 
 - **GOFA** interleaves randomly initialised GNN layers into a *frozen* pretrained language model, so structural and semantic modelling are combined inside one stack rather than stitched at the output. It is pretrained with graph-level next-word prediction, question answering and structural tasks, and reports zero-shot results on unseen tasks.
-- **GraphCLIP** pretrains contrastively between a graph and a textual summary of it, self-supervised, aiming at cross-domain zero- and few-shot transfer. It is the [attention](../attention-en/)-era recipe from vision-language models applied at the graph level, with the summary playing the role the caption plays.
+- **GraphCLIP** pretrains contrastively between a graph and a textual summary of it, self-supervised, aiming at cross-domain zero- and few-shot transfer. The survey describes it as inspired by CLIP, with the summary playing the role the caption plays.
 
-## What is still missing
+## Limitations noted by the authors
 
-The paper's own summary of the three families is a single sentence:
+<mark class="blue">The chapter's discussion summarises the trade-off in one sentence: graph-model-based GFMs are efficient and structure-aware but semantically limited, language-model-based GFMs are flexible and language-driven but struggle with graph topology, and hybrids aim at both but introduce significant system complexity.</mark> Each family's limitations are then listed:
 
-| Family | Good at | Not good at |
-| --- | --- | --- |
-| Graph-model-based | efficient, structure-aware | semantically limited |
-| Language-model-based | flexible, language-driven | graph topology |
-| Co-training | aims at both | significant system complexity |
-
-On the last row the limitations are spelled out: a complex architecture with high compute and memory demands, careful alignment between graph embeddings and token representations, and the unsolved problem of combining supervision signals across the two modalities.
-
-<mark class="blue">Two of the three families assume the graph arrives with text.</mark> Node descriptions, textual summaries, natural-language templates — tokenisation, post-training and prompting all need something to read, and the evaluation sets are text-attributed graphs. For a graph whose nodes are not describable in words without inventing the description, two thirds of chapter 5 does not apply.
-
-Explicit unification, meanwhile, solves task heterogeneity and leaves feature heterogeneity where it was. Turning every task into link prediction or subgraph classification gives you one output format; it does not give you one input space. The methods that do address the input space do it through text, which returns to the first point.
-
-## What I would question
-
-Universal is the widest claim in the paper and the one with the widest gap between design principle and reported result, mostly because the text channel is doing more of the work than the taxonomy admits.
+- **Graph-model-based** — limited ability to encode rich semantic information such as textual or multimodal node attributes; difficulty extending to out-of-domain tasks without significant architecture or prompt redesign; trouble with long-range dependencies under local message passing
+- **Language-model-based** — loss of structural fidelity when topology is linearised into token sequences; heavy compute from model size and serialisation overhead; no built-in graph inductive bias, so structural tasks need extensive template engineering
+- **Co-training** — a complex architecture with high compute and memory demands; careful alignment between graph embeddings and token representations; integrating supervision signals across the two modalities remains a challenging research problem
 
 ## Summary
 
@@ -107,7 +95,7 @@ Universal is the widest claim in the paper and the one with the widest gap betwe
 - Explicit unification at three granularities: link-level (GPPT, add class nodes, predict links), subgraph-level (OFA, classify a prompted subgraph, nearest prototype), tree-level (GFT, then GIT; task-trees as the shared pretraining unit)
 - Language-model-based: tokenise the graph, post-train, adapt — LangGFM uses a language model alone, QueryRAG writes neighbours and labels into the prompt
 - Co-training: GOFA interleaves GNN layers into a frozen language model; GraphCLIP aligns a graph with its textual summary contrastively
-- Graph backbones are structure-aware but semantically thin, language backbones flexible but topologically weak, hybrids capable but complex — and two of the three families need the graph to come with text
+- Graph backbones are structure-aware but semantically thin, language backbones flexible but topologically weak, hybrids capable but complex
 
 ## References
 

@@ -3,7 +3,7 @@ title: "리눅스 #4 — 프로세스와 작업"
 date: 2024-05-17
 description: "포그라운드·백그라운드·분리의 차이 · tmux로 로그아웃을 견디기 · kill과 kill -9의 차이 · 공용 서버에서 다른 사람 프로세스를 죽이지 않는 법"
 category: tutorial
-updated: 2024-06
+updated: 2026-12
 lang: ko
 group: linux-4
 topic: Linux
@@ -35,7 +35,7 @@ pgrep -af train.py     # 이름으로 찾기 (PID와 명령줄까지)
 | `STAT` | 상태 (`R` 실행, `S` 대기, `Z` 좀비) |
 | `COMMAND` | 실제 실행된 명령 |
 
-실시간으로 보려면 `top`, 설치돼 있다면 `htop`이 훨씬 편하다(`q`로 나감). GPU는 따로 본다.
+실시간으로 보려면 `top`을, 설치돼 있다면 `htop`을 쓴다(`q`로 나감). GPU는 따로 본다.
 
 ```bash
 nvidia-smi                                          # 한 번
@@ -84,7 +84,7 @@ nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=c
   </g>
   <text x="390" y="146" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1E4A39">✓ keeps running</text>
 </svg>
-<figcaption><b>세 가지 상태.</b> <code>&amp;</code>만 붙이면 프롬프트는 돌려받지만 로그아웃을 견디지 못한다. 긴 학습에는 <code>tmux</code>가 답이다.</figcaption>
+<figcaption><b>세 가지 상태.</b> <code>&amp;</code>만 붙이면 프롬프트는 돌려받지만, 터미널이나 SSH 세션이 닫힐 때 작업이 SIGHUP (hangup 시그널)을 받는다. <code>tmux</code> 세션은 연결이 끊겨도 계속 돌기 때문에 긴 학습에 쓰인다.</figcaption>
 </figure>
 
 ```bash
@@ -98,9 +98,9 @@ bg %1                      # 1번을 백그라운드에서 계속
 
 ## 접속을 끊어도 살아남게
 
-### tmux (권장)
+### tmux
 
-<mark class="blue">`tmux`는 끊어도 남아 있는 터미널 세션을 만든다. GPU 작업에는 사실상 필수다.</mark>
+<mark class="blue">`tmux`는 끊어도 남아 있는 터미널 세션을 만든다. 그래서 SSH 연결이 끊겨도 긴 GPU 작업이 멈추지 않는다.</mark>
 
 ```bash
 tmux new -s train          # 'train'이라는 세션 생성
@@ -132,7 +132,7 @@ nohup python train.py > train.log 2>&1 &
 echo $!                    # 방금 띄운 것의 PID
 ```
 
-**시그널** (signal)은 시스템이 실행 중인 프로세스에 보내는 짧은 신호이고, 종류마다 이름이 붙어 있다. `nohup`은 로그아웃 때 오는 시그널 (SIGHUP)을 무시하게 만든다. 출력은 반드시 파일로 돌려야 한다. 그렇지 않으면 `nohup.out`에 쌓인다.
+**시그널** (signal)은 시스템이 실행 중인 프로세스에 보내는 짧은 신호이고, 종류마다 이름이 붙어 있다. 터미널이나 SSH 연결이 닫히면 셸은 자기 작업들에 SIGHUP을 보내고, 기본 동작은 종료다. `nohup`은 작업이 이 시그널을 무시하게 만든다. (이미 돌고 있는 작업은 `disown`으로 셸의 작업 목록에서 빼면 SIGHUP을 받지 않는다. 대화형 로그인 셸에서 `exit`로 직접 나갈 때도 SIGHUP을 보낼지는 bash의 `huponexit` 옵션이 정하며, 기본값은 꺼짐이다.) 출력은 반드시 파일로 돌려야 한다. 그렇지 않으면 `nohup.out`에 쌓인다.
 
 tmux와 달리 **나중에 그 화면으로 돌아갈 수 없다.** 로그 파일로만 확인한다.
 
@@ -154,11 +154,11 @@ pgrep -u "$USER" -f train.py   # 내 PID만 먼저 찾고, 그 PID를 kill한다
 
 > **공용 서버에서 꼭 지킬 것**
 >
-> 1. **내가 띄운 것만 종료한다.** 종료 전에 반드시 확인한다.
+> 1. **직접 띄운 것만 종료한다.** 종료 전에 반드시 확인한다.
 >    ```bash
 >    ps -o user,pid,cmd -p 20481
 >    ```
->    `USER`가 내가 맞는지 보고, `cmd`가 내가 띄운 그 명령인지 본다.
+>    `USER`가 본인 계정인지, `cmd`가 직접 띄운 그 명령인지 본다.
 > 2. <mark>**`pkill -f python` 같은 건 절대 쓰지 않는다.** 다른 사람이 돌리던 학습까지 전부 죽는다.</mark> 이름이 아니라 **PID로** 지정하는 습관을 들인다.
 
 ## 디스크·메모리·GPU 확인
@@ -182,10 +182,10 @@ CUDA_VISIBLE_DEVICES=1 python train.py
 ## 정리
 
 - `ps aux | grep`, `pgrep -af`로 찾고 `htop`으로 지켜본다
-- `&`는 프롬프트만 돌려줄 뿐, 로그아웃은 못 견딘다
+- `&`는 프롬프트만 돌려줄 뿐, 터미널이나 SSH 세션이 닫히면 작업이 SIGHUP을 받는다
 - 긴 작업은 **tmux**, 간단하면 `nohup … &`
 - `kill` 먼저, `kill -9`는 최후에
-- 종료 전에 `ps -o user,pid,cmd -p PID`로 내 것인지 확인
+- 종료 전에 `ps -o user,pid,cmd -p PID`로 본인 것인지 확인
 - 띄우기 전에 `df -h` · `free -h` · `nvidia-smi`
 
 다음 편은 [이 모든 걸 스크립트 하나로 만드는 법](../linux-5-scripting-ko/)이다.

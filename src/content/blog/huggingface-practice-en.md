@@ -3,7 +3,7 @@ title: "Pretrained encoders from HuggingFace: loading, pooling and the traps"
 date: 2026-11-12
 description: "Which Auto class actually gives you a representation · CLS or mean pooling, measured · the tokeniser a checkpoint ships is not always the one it was trained with · what an in-domain vocabulary buys · and why a masked-language checkpoint is not a sentence embedder"
 category: tutorial
-updated: 2026-11
+updated: 2026-12
 lang: en
 group: huggingface-practice
 topic: Machine learning
@@ -70,7 +70,7 @@ def embed(texts, tok, mod):
     return mean, cls
 ```
 
-The `attention_mask` term is the part people drop. Without it you average padding into the vector, and the result then depends on the longest string in the batch — the same input gives a different embedding in a different batch.
+The `attention_mask` term is the part that is easy to drop. Without it you average padding into the vector, and the result then depends on the longest string in the batch — the same input gives a different embedding in a different batch.
 
 Measured on `seyonec/ChemBERTa-zinc-base-v1` with three inputs: **A** and **A′** are two valid SMILES (simplified molecular-input line-entry system) strings for the *same* molecule, 4-chloronitrobenzene, and **B** is aspirin.
 
@@ -80,15 +80,15 @@ Measured on `seyonec/ChemBERTa-zinc-base-v1` with three inputs: **A** and **A′
 | A ~ B | 0.451 | 0.545 |
 | A′ ~ B | 0.332 | 0.498 |
 
-Two readings. The useful one: mean pooling separates the identical pair from the unrelated one more cleanly, which is the usual finding for a checkpoint trained with masked-language modelling. <mark>The CLS position was never trained to summarise anything unless the model was trained with a sentence-level objective.</mark>
+Two readings. The first: mean pooling separates the identical pair from the unrelated one more cleanly, which is the usual finding for a checkpoint trained with masked-language modelling. <mark>The CLS position was never trained to summarise anything unless the model was trained with a sentence-level objective.</mark>
 
-The uncomfortable one: two spellings of one molecule sit at 0.78, not at 1.0. Read that carefully — this checkpoint's card says it was pretrained on 100,000 ZINC molecules, so the number says nothing about large models. What it does say is that the invariance is **learned rather than guaranteed**, so it is a property you have to measure on whichever checkpoint you picked. A graph gets it [by construction](../graph-data-en/), and that is [the standing limit of the string view](../chemical-language-models-en/).
+The second: two spellings of one molecule sit at 0.78, not at 1.0. The scope matters here — this checkpoint's card says it was pretrained on 100,000 ZINC molecules, so the number says nothing about large models. What it does say is that the invariance is **learned rather than guaranteed**, so it is a property you have to measure on whichever checkpoint you picked. A graph gets it [by construction](../graph-data-en/), and that is [the standing limit of the string view](../chemical-language-models-en/).
 
 ## Check that the tokeniser round-trips
 
-This is the check that matters most and almost nobody runs.
+This check catches a failure that raises no error and no warning.
 
-`DeepChem/ChemBERTa-77M-MLM` is a popular checkpoint — about 188,000 downloads in the last month. Its published `vocab.json` is an atom-level vocabulary of 591 entries, 558 of them multi-character: `Cl` is token 28, `Br` is 37, `[N+]` is 41, `[C@H]` is 33. But the repository also ships a byte-level BPE (byte-pair encoding) `tokenizer.json`, and that is what `AutoTokenizer` picks. Its merge list is **empty** — `merges.txt` is a header and nothing else — so no merge can ever rebuild `Cl` from `C` and `l`, and `l` is not in its alphabet either:
+`DeepChem/ChemBERTa-77M-MLM` is a widely used checkpoint. Its published `vocab.json` is an atom-level vocabulary of 591 entries, 558 of them multi-character: `Cl` is token 28, `Br` is 37, `[N+]` is 41, `[C@H]` is 33. But the repository also ships a byte-level BPE (byte-pair encoding) `tokenizer.json`, and that is what `AutoTokenizer` picks. Its merge list is **empty** — `merges.txt` is a header and nothing else — so no merge can ever rebuild `Cl` from `C` and `l`, and `l` is not in its alphabet either:
 
 ```python
 tok = AutoTokenizer.from_pretrained("DeepChem/ChemBERTa-77M-MLM")
@@ -129,19 +129,19 @@ Three lines, and it would have caught this.
 
 ## A checkpoint that brings its own code
 
-Not every checkpoint is a stock architecture. `ibm-research/MoLFormer-XL-both-10pct` ships `modeling_molformer.py` and declares an `auto_map` in its `config.json`, so loading it needs `trust_remote_code=True` — which runs the repository's Python inside your process. That is a decision to take deliberately, not a flag to copy off a card.
+Not every checkpoint is a stock architecture. `ibm-research/MoLFormer-XL-both-10pct` ships `modeling_molformer.py` and declares an `auto_map` in its `config.json`, so loading it needs `trust_remote_code=True` — which runs the repository's Python inside your process. The transformers documentation advises setting it only for repositories you trust and whose code you have read.
 
-Three things in its published files change results. These come from reading that `config.json` and model card; unlike everything else on this page, I did not run this model.
+Three things in its published files change results. These come from reading that `config.json` and model card; unlike the rest of this page, this model was not run for the note.
 
 - **`deterministic_eval` ships as `false`.** The architecture uses linear attention with `num_random_features: 32`, so the feature map is random, and the card's own example passes `deterministic_eval=True`. Left at the default, there is nothing guaranteeing that one SMILES string gives one vector twice.
 - **`max_position_embeddings` is 202.** Molecules longer than 202 tokens were dropped during pretraining, and the card says the model is untested past roughly 200 atoms.
-- **Canonicalise first.** The card states training SMILES were canonicalised with RDKit with isomeric information removed, and that noncanonical input may perform worse — so `Chem.MolToSmiles(Chem.MolFromSmiles(s), isomericSmiles=False)` before tokenising. Note what that means: this model discards stereochemistry by design, where the other one lost it by accident.
+- **Canonicalise first.** The card states training SMILES were canonicalised with RDKit with isomeric information removed, and that noncanonical input may perform worse — so `Chem.MolToSmiles(Chem.MolFromSmiles(s), isomericSmiles=False)` before tokenising. Note what that means: this model discards stereochemistry by design, where the other one lost it through a mismatch between files.
 
 The card also pins compatibility: with `transformers` v4 you need `revision="compat-v4"`.
 
-## An in-domain vocabulary is most of what a domain model is
+## What an in-domain vocabulary changes
 
-The same check read the other way explains why domain-specific pretraining works at all. Tokenising two ordinary biomedical words:
+The same check read the other way shows one mechanism behind domain-specific pretraining. Tokenising two ordinary biomedical words:
 
 | checkpoint | `cyclooxygenase` | `thrombocytopenia` |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ The same check read the other way explains why domain-specific pretraining works
 | `dmis-lab/biobert-base-cased-v1.2` | 8 pieces | 6 pieces |
 | `bert-base-uncased` | 5 pieces | 6 pieces |
 
-BioBERT continued pretraining from general-domain BERT and kept its vocabulary, so a drug class is spelled out in word fragments. PubMedBERT built its vocabulary from PubMed, so the same word is one unit with one embedding to learn. That is the mechanism behind its result rather than a side effect of it, and it is covered in the [note on reading what is written about a drug](../biomedical-text-encoders-en/).
+BioBERT continued pretraining from general-domain BERT and kept its vocabulary, so a drug class is spelled out in word fragments. PubMedBERT built its vocabulary from PubMed, so the same word is one unit with one embedding to learn. This is one of the mechanisms behind the gains reported for it, and it is covered in the [note on reading what is written about a drug](../biomedical-text-encoders-en/).
 
 ## A masked-language checkpoint is not a sentence embedder
 
@@ -164,9 +164,9 @@ Four sentences: two paraphrases of the same pharmacology (`para1`, `para2`), one
 | `ncbi/MedCPT-Query-Encoder` | 0.930 | 0.514 | 0.416 |
 | `cambridgeltl/SapBERT-from-PubMedBERT-fulltext` | 0.824 | 0.364 | 0.460 |
 
-PubMedBERT scores 0.988 on the paraphrase, which looks excellent until you read the next column: it also scores 0.957 on a sentence about zebra finches. <mark>The whole space is squeezed into a narrow band, so a high cosine means nothing.</mark> It is a strong encoder for fine-tuning and a bad similarity metric straight out of the box.
+PubMedBERT scores 0.988 on the paraphrase, which looks excellent until you read the next column: it also scores 0.957 on a sentence about zebra finches. <mark>The whole space is squeezed into a narrow band, so a high cosine on its own does not indicate similarity.</mark> The checkpoint is built as a starting point for fine-tuning, not as a similarity measure used as is.
 
-Each of the three biomedical checkpoints that separates the pair from the bird by more than 0.1 had further training with a sentence-level objective — retrieval pairs for MedCPT, question–passage pairs for the MS MARCO variant, synonym pairs from a biomedical vocabulary for SapBERT. If you need cosine similarity, pick one of those; if you are going to fine-tune anyway, the raw encoder is the right starting point. This is the same distinction as [linear probing versus full fine-tuning](../transfer-learning-en/).
+Each of the three biomedical checkpoints that separates the pair from the bird by more than 0.1 had further training with a sentence-level objective — retrieval pairs for MedCPT, question–passage pairs for the MS MARCO variant, synonym pairs from a biomedical vocabulary for SapBERT. For cosine similarity, those are the suitable checkpoints; for fine-tuning, the raw encoder is the usual starting point. This is the same distinction as [linear probing versus full fine-tuning](../transfer-learning-en/).
 
 ## Housekeeping that changes the numbers
 
@@ -191,8 +191,8 @@ Each of the three biomedical checkpoints that separates the pair from the bird b
 - Mean-pool over the `attention_mask`; CLS summarises nothing unless a sentence-level objective trained it
 - **Round-trip the tokeniser** on every new checkpoint: `DeepChem/ChemBERTa-77M-MLM` loaded through `AutoTokenizer` turns `Cl` into `C` and `Br` into `B` and drops stereochemistry, with no unknown token to warn you
 - A checkpoint with an `auto_map` runs its own code under `trust_remote_code=True`, and MoLFormer additionally wants `deterministic_eval=True` and canonical input
-- A domain model's gain is largely its vocabulary: `cyclooxygenase` is 1 piece for PubMedBERT and 8 for BioBERT
-- A masked-language checkpoint is not a similarity model — PubMedBERT puts an unrelated sentence at 0.957; MedCPT and SapBERT, trained on pairs, separate properly
+- Part of a domain model's gain comes from its vocabulary: `cyclooxygenase` is 1 piece for PubMedBERT and 8 for BioBERT
+- A masked-language checkpoint is not a similarity model — PubMedBERT puts an unrelated sentence at 0.957; MedCPT and SapBERT, trained on pairs, separate the paraphrase from the unrelated sentence
 - `.eval()`, `no_grad()`, explicit `truncation`, a pinned version, and the version recorded beside the vectors
 
 ## References

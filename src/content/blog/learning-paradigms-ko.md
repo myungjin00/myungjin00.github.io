@@ -3,7 +3,7 @@ title: "지도 · 비지도 · 자기지도 학습"
 date: 2024-11-15
 description: "정답이 어디서 오는가로 셋을 가른다 · 지도·비지도·자기지도 · 마스킹과 대조 학습 · 분자에서 증강이 위험한 이유"
 category: concept
-updated: 2024-12
+updated: 2026-12
 lang: ko
 group: paradigms
 topic: Machine learning
@@ -70,7 +70,7 @@ MoleculeNet 벤치마크가 전형적이다. BBBP는 이진 분류, ESOL은 회�
 
 single-cell RNA-seq (scRNA-seq) 분석이 좋은 예다. 세포 수만 개를 군집으로 나누고 그 결과를 UMAP으로 들여다본 뒤, 그제야 각 군집이 어떤 세포 유형인지 붙인다. 군집을 나눌 때는 정답이 없었다.
 
-> 평가가 어렵다는 게 비지도학습의 근본적인 약점이다. 맞혀야 할 정답이 없으니 "잘했다"의 기준도 모호하다.
+> 비지도학습에서는 평가가 가장 큰 난점이다. 맞혀야 할 정답이 없으니 "잘했다"의 기준도 모호하다.
 
 ## 자기지도학습 (self-supervised)
 
@@ -96,12 +96,7 @@ $$
 
 분자에서 "같은 것의 두 모습"을 어떻게 만드느냐가 설계의 핵심이다. 보통은 원자를 지우거나 부분 그래프를 떼는 **증강** (augmentation)을 쓴다. 다만 분자에서는 위험하다. <mark>원자 하나를 바꾸면 다른 분자가 되기 때문이다.</mark>
 
-<figure>
-<img src="/assets/fig/dual-view-paracetamol.svg" alt="The atom graph and the junction tree of paracetamol, side by side" loading="lazy" />
-<figcaption><b>한 분자, 두 개의 그래프.</b> 왼쪽은 원자 하나가 node다. 오른쪽은 고리 하나, 결합 하나, 또는 셋 이상이 맞닿는 원자 하나가 node라서, 6원 고리가 node 여섯 개에서 하나로 줄고 그래프에서 고리가 아예 사라진다. RDKit과 Jin et al.(2018)의 분해 방식으로 계산했다.</figcaption>
-</figure>
-
-> 증강 없이 하는 방법도 있다. 한 분자를 **원자 그래프**와 **junction tree** 두 가지로 표현하면, 둘은 애초에 같은 분자의 두 모습이므로 양성 쌍 (positive pair)이 공짜로 생긴다. 내가 [SJoINT](../../projects/sjoint/)에서 쓴 방식이다.
+> 증강을 쓰지 않는 방법도 있다. 같은 분자를 서로 다른 두 **표현**으로 적는 것이다. SMILES 문자열과 그래프, 2D 그래프와 3D conformer 같은 조합이다. 두 표현 모두 같은 분자를 서술하므로 아무것도 변형하지 않았고, 그대로 양성 쌍 (positive pair)으로 쓸 수 있다.
 
 ## 지도·비지도·자기지도 비교
 
@@ -113,7 +108,7 @@ $$
 
 실제 pipeline은 보통 **자기지도 → 지도** 순서다. 라벨 없는 분자 수십만 개로 먼저 표현을 배우고, 라벨이 있는 수천 개로 마무리한다. 그 연결 고리가 [다음 편](../transfer-learning-ko/)의 주제다.
 
-> **일반적으로 보면.** BERT가 가장 알기 쉬운 예다. 문장의 15%를 가리고 맞히게 하는 것만으로, 사람이 라벨 하나 붙이지 않고 언어 표현을 배운다. 분자에서 원자를 가리고 맞히게 하는 것은 이 아이디어를 그대로 옮긴 것이다. 이미지 쪽의 SimCLR는 같은 자기지도를 대조 방식으로 한다.
+> **일반적으로 보면.** BERT가 잘 알려진 예다. 문장의 15%를 가리고 맞히게 하는 것만으로, 사람이 라벨 하나 붙이지 않고 언어 표현을 배운다. 분자에서 원자를 가리고 맞히게 하는 것은 이 아이디어를 그대로 옮긴 것이다. 이미지 쪽의 SimCLR는 같은 자기지도를 대조 방식으로 한다.
 
 ## 정리
 
@@ -121,10 +116,10 @@ $$
 - 지도: 사람이 붙임 — 정확하지만 비쌈
 - 비지도: 없음 — 구조는 보이지만 평가가 어려움
 - 자기지도: 데이터가 만듦 — 라벨 없는 데이터를 쓸 수 있음
-- 분자 쪽에서는 자기지도로 사전학습하고 지도로 fine-tuning하는 것이 표준
+- 분자 쪽에서는 자기지도로 사전학습하고 지도로 fine-tuning하는 흐름이 흔하다
 
 ## 참고
 
 - Devlin et al., [BERT](https://arxiv.org/abs/1810.04805) (2018) — masking 기반 자기지도의 대표
-- Chen et al., [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — 대조 학습의 표준 형태
-- Hu et al., [Strategies for Pre-training Graph Neural Networks](https://arxiv.org/abs/1905.12265) (ICLR 2020) — 분자 그래프에 처음 체계적으로 적용
+- Chen et al., [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — 널리 쓰이는 대조 학습 설정
+- Hu et al., [Strategies for Pre-training Graph Neural Networks](https://arxiv.org/abs/1905.12265) (ICLR 2020) — 분자 그래프에 대한 초기의 체계적 연구

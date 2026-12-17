@@ -3,7 +3,7 @@ title: "MASLD: the names, and the two axes that are staged"
 date: 2026-03-13
 description: "Why NAFLD became MASLD in 2023 and what the new definition requires · MASLD, MASH and MetALD · steatosis grade S0–S3 against fibrosis stage F0–F4 · why only one of them predicts outcome · and what that means for a 'disease versus control' comparison"
 category: concept
-updated: 2026-04
+updated: 2026-12
 lang: en
 group: masld-staging
 topic: Bioinformatics
@@ -11,11 +11,11 @@ subtopic: Cell biology
 tags: [MASLD, liver, staging, fibrosis]
 ---
 
-Working on liver transcriptomes, I kept hitting labels — NAFLD, NASH, MASLD, MASH, and stage labels like F2 and S3 — that get used as if they were one scale and are not. The four acronyms are non-alcoholic fatty liver disease (NAFLD), non-alcoholic steatohepatitis (NASH), and their replacements metabolic dysfunction-associated steatotic liver disease (MASLD) and metabolic dysfunction-associated steatohepatitis (MASH).
+Liver transcriptome studies carry labels — NAFLD, NASH, MASLD, MASH, and stage labels like F2 and S3 — that are often used as if they were one scale and are not. The four acronyms are non-alcoholic fatty liver disease (NAFLD), non-alcoholic steatohepatitis (NASH), and their replacements metabolic dysfunction-associated steatotic liver disease (MASLD) and metabolic dysfunction-associated steatohepatitis (MASH).
 
 Fat can accumulate inside liver cells; that is steatosis. On its own it is usually harmless and reversible. Sometimes it also causes inflammation and cell death, and the liver responds the way any tissue does — it lays down scar tissue, and the build-up of that scar is fibrosis. Scar does not do the liver's job and does not go away easily, and enough of it stiffens and remodels the organ. So the disease has two separate things to measure: **how much fat**, and **how much scar**. They are graded on different scales, they move independently, and only one of them tells you how the patient will do.
 
-## The rename, and why it was not cosmetic
+## The rename, and what it changed
 
 In 2023 a multi-society consensus replaced the old names.
 
@@ -25,7 +25,7 @@ In 2023 a multi-society consensus replaced the old names.
 | NASH | **MASH** | the same, plus inflammation and hepatocyte injury on histology |
 | — | **MetALD** (metabolic dysfunction and alcohol-related liver disease) | MASLD in someone also drinking moderately |
 
-<mark>"Non-alcoholic" defined the disease by what it was not.</mark> A diagnosis of exclusion is awkward to study and worse to code: patients who drank a little fell out of the category without belonging to the alcohol one either. MASLD defines the disease by what it **is** — fat in the liver together with metabolic dysfunction — and MetALD gives the people in between a name.
+<mark>"Non-alcoholic" defined the disease by what it was not.</mark> Under a diagnosis of exclusion, patients who drank a little fell out of the category without belonging to the alcohol one either. MASLD defines the disease by what it **is** — fat in the liver together with metabolic dysfunction — and MetALD gives the people in between a name.
 
 <figure>
 <img src="/assets/fig/sld-classification.jpg" alt="The SLD classification tree, diagnostic criteria for MASLD and ALD, and the five cardiometabolic risk factors" width="701" height="905">
@@ -45,13 +45,13 @@ The **cardiometabolic risk factors**, any one of which qualifies:
 
 <figure>
 <img src="/assets/fig/masld-drivers-cmi.jpg" alt="Drivers of steatotic liver disease and the reversibility of each step along the spectrum" width="1996" height="895" loading="lazy">
-<figcaption><b>What drives it, and where it stops being reversible.</b> Genetics (<i>PNPLA3</i>, <i>TM6SF2</i>, <i>MBOAT7</i>), the cardiometabolic factors above, diet and alcohol all feed the same spectrum. The percentages are the share of patients who take each step, and they are small — most steatotic livers never progress. The reversibility labels are the part worth keeping: the first two transitions can go backwards, cirrhosis largely cannot.
+<figcaption><b>What drives it, and where it stops being reversible.</b> Genetics (<i>PNPLA3</i>, <i>TM6SF2</i>, <i>MBOAT7</i>), the cardiometabolic factors above, diet and alcohol all feed the same spectrum. The percentages are the share of patients who take each step, and they are small — most steatotic livers never progress. The reversibility labels mark the first two transitions as able to go backwards; cirrhosis largely cannot.
 <br><span class="credit">He et al., <a href="https://doi.org/10.1038/s41423-025-01307-5"><i>Cell. Mol. Immunol.</i> <b>22</b> (2025)</a> &#183; paper figure, Figure 1</span></figcaption>
 </figure>
 
 ## Two axes, staged separately
 
-The part that trips people up: fat and scar are scored on different scales and move independently.
+Fat and scar are scored on different scales and move independently.
 
 **Steatosis grade (S0–S3)** — what fraction of liver cells contain fat. Read from a biopsy under a microscope:
 
@@ -91,7 +91,7 @@ MASH is the mechanism in between. Fat alone sits there; fat **plus inflammation 
 ## What this does to an analysis
 
 - **"MASLD versus control" averages S3 F0 with S1 F3.** The control group here is non-diseased liver, but the disease group is not one thing: two very different biologies land in it, and the differential expression result is their mean. Check the stage before trusting it.
-- **Stratify on fibrosis, not on diagnosis**, when the question is about progression. A comparison across F0→F4 is a comparison along the axis that matters; a comparison across S0→S3 — the fat axis — often is not.
+- **Stratify on fibrosis, not on diagnosis**, when the question is about progression. A comparison across F0→F4 follows the axis associated with outcome; a comparison across S0→S3 — the fat axis — does not.
 - **Old and new labels coexist in public data.** A GEO (Gene Expression Omnibus) series from 2019 says NAFLD and NASH; one from 2025 says MASLD and MASH. They are not interchangeable — MASLD requires a cardiometabolic risk factor that the NAFLD cohort was never screened for, so a re-labelled old cohort is an approximation.
 - **Histology is the staging source, and most samples do not have it.** Where stage is absent, non-invasive surrogates appear instead — the FIB-4 (fibrosis-4) index, elastography — and they are not the same variable.
 

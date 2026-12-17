@@ -3,7 +3,7 @@ title: "Linux #1 — The command line"
 date: 2024-03-08
 description: "Reading the prompt · absolute versus relative paths · looking at files with ls, less and tail -f · typing less with Tab and Ctrl+R"
 category: tutorial
-updated: 2024-03
+updated: 2026-12
 lang: en
 group: linux-1
 topic: Linux
@@ -18,15 +18,20 @@ The first time you log into the lab server you get a black screen and a blinking
 
 The **shell** turns what you type into work the operating system does. It is an interface made of words instead of windows and icons. The **terminal** is the window the shell runs in; the two words get used for each other constantly.
 
-It does not replace the GUI (graphical user interface); it is a different tool. Opening one file is faster with a mouse. <mark class="blue">Doing the same thing to **3,000 files** is where the shell wins outright, and that is why we use it.</mark>
+It does not replace the GUI (graphical user interface); it is a different tool. Opening one file is faster with a mouse. <mark class="blue">Doing the same thing to **3,000 files** is where the shell is much faster, because one command can be applied to all of them.</mark>
 
-On most distributions the default shell is **bash**. To see what you are running:
+On most distributions the default shell is **bash**. To see which shell your account uses and which one is running:
 
 ```bash
-echo $SHELL
+echo $SHELL            # the login shell set for your account
+ps -p $$ -o comm=      # the shell running right now
 ```
 
+`$SHELL` holds the login shell recorded for your account, which is not necessarily the shell you are in: if you start another shell from the prompt, `$SHELL` normally still names the login shell. `ps -p $$` asks about the current shell process itself.
+
 ## Reading the prompt
+
+After you log in you see a line like this.
 
 ```
 user@server:~$
@@ -90,7 +95,7 @@ data/zinc250k.csv      # the data folder below you
 | `~` | your home directory |
 | `-` | **the directory you were in before** (`cd -` to bounce) |
 
-> Use absolute paths in scripts and relative paths when typing. A script does not know where it will be run from.
+> Scripts commonly use absolute paths and interactive typing uses relative ones, because a script can be run from any directory and a relative path would then point somewhere else.
 
 <figure>
 <img src="/assets/fig/linux-tree.svg" alt="The Linux filesystem as one tree, with an absolute and a relative path to the same file" loading="lazy" />
@@ -159,14 +164,14 @@ which python           # where this command actually lives
 type cd                # built into the shell, or a program on disk?
 ```
 
-Inside `man`, search with `/term` and jump to the next hit with `n`. Manual pages look long, but usually only **OPTIONS** and **EXAMPLES** at the bottom matter.
+Inside `man`, search with `/term` and jump to the next hit with `n`. Manual pages are long; for everyday use the **OPTIONS** section and, where a page has one, the **EXAMPLES** section near the end are usually enough.
 
 ## Summary
 
 - The prompt tells you who you are and where you are
 - Paths are absolute (from `/`) or relative (from here)
 - `pwd` `ls` `cd` to move, `less` and `tail -f` to look
-- `Tab` and `Ctrl + R` remove half your typing
+- `Tab` and `Ctrl + R` cut down on typing
 - When stuck, `man`
 
 Next: [creating, copying and deleting files, and permissions](../linux-2-files-en/).
@@ -174,5 +179,5 @@ Next: [creating, copying and deleting files, and permissions](../linux-2-files-e
 ## References
 
 - [GNU Bash Reference Manual](https://www.gnu.org/software/bash/manual/)
-- [Ryan's Linux Tutorial](https://ryanstutorials.net/linuxtutorial/) — good exercises
+- [Ryan's Linux Tutorial](https://ryanstutorials.net/linuxtutorial/) — includes exercises
 - [GeeksforGeeks Linux Tutorial](https://www.geeksforgeeks.org/linux-unix/linux-tutorial/)

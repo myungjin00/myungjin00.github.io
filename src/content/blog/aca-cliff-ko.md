@@ -1,9 +1,9 @@
 ---
-title: "activity cliff을 손실 함수 안으로: AC awareness"
+title: "activity cliff를 손실 함수 안으로: AC awareness"
 date: 2026-11-07
-description: "대부분의 모델은 activity cliff를 학습이 끝난 뒤 재는 대상으로 둔다. 이 논문은 학습 중에 cliff triplet을 캐내 contrastive 항으로 넣어서, 구조–활성 곡면이 끊기는 곳에서 잠재 공간을 직접 휜다."
+description: "activity-cliff awareness (ACA) 손실. 학습 중에 cliff triplet을 캐내 회귀 손실에 contrastive 항을 더해서, 구조–활성 관계가 끊기는 곳에서 잠재 공간을 다시 짠다. 네 종류의 과제, 52개 데이터셋으로 평가한다."
 category: review
-updated: 2026-11
+updated: 2026-12
 lang: ko
 topic: Cheminformatics
 subtopic: Prediction
@@ -17,9 +17,9 @@ draft: true
 > Cui, Chao, et al. "Activity-cliff awareness enables robust graph learning for molecular property prediction." *Nature Communications*, vol. 17, no. 1, 2026, article 9376, [doi.org/10.1038/s41467-026-75713-2](https://doi.org/10.1038/s41467-026-75713-2).
 > [PMC13534492](https://pmc.ncbi.nlm.nih.gov/articles/PMC13534492/)
 
-## activity cliff을 다루는 통상적인 방식
+## activity cliff를 다루는 통상적인 방식
 
-[activity cliff](../activity-cliff-ko/)은 보통 보고의 문제로 다뤄진다. 평범하게 학습한 뒤 test 오차를 cliff와 non-cliff로 나누고, cliff 쪽이 나쁘다는 걸 인정하는 식이다. 이 방식을 퍼뜨린 벤치마크인 [MoleculeACE](../activity-cliff-ko/)는 fingerprint + SVM (support vector machine)이 바로 그 쌍들에서 그래프 신경망(GNN)을 이긴다는 불편한 결론으로 끝난다.
+[activity cliff](../activity-cliff-ko/)는 보통 평가 단계에서 다뤄진다. 평범하게 학습한 뒤 test 오차를 cliff 화합물과 non-cliff 화합물로 나눠 본다. 이 방식을 정착시킨 벤치마크인 [MoleculeACE](../activity-cliff-ko/)는 fingerprint + SVM (support vector machine)이 바로 그 화합물들에서 그래프 신경망(GNN)을 이긴다는 결과를 보고했다.
 
 <mark>이 논문은 다른 걸 한다. cliff를 손실 함수 안에 넣는다.</mark>
 
@@ -39,25 +39,25 @@ $$
 \mathcal{L} = \mathcal{L}_{\text{reg}} + \alpha \,\mathcal{L}_{\text{triplet}}
 $$
 
-매 학습 단계가 *가치 높은* cliff triplet — 기준 분자, 활성이 가까운 분자, 구조는 가깝지만 활성이 먼 분자 — 을 찾아서, 구조적 이웃이 곧 잠재 공간의 이웃이 되는 배치에 벌점을 준다. $\alpha$가 잠재 공간을 얼마나 세게 휠지를 정한다.
+학습 단계마다 *가치 높은* cliff triplet — 기준 분자, 활성이 가까운 분자, 구조는 가깝지만 활성이 먼 분자 — 을 찾아, 구조적 이웃이 곧 잠재 공간의 이웃이 되는 배치에 벌점을 준다. 활성 차이에 대한 두 임계값이 무엇을 가깝고 멀다고 볼지 정하고, $\alpha$가 잠재 공간을 얼마나 세게 휠지를 정한다.
 
 <figure>
 <img src="/assets/fig/aca-fig1.png" alt="The ACA loss and the ACANET architecture" width="2003" height="1637">
-<figcaption><b>Figure 1.</b> 손실과 모델. <b>(a)</b> 배치마다 cliff triplet을 온라인으로 캐내 회귀 항과 함께 ACA 손실을 계산한다. <b>(b)</b> ACANET 자체는 평범한 GNN이다. 기여는 구조가 아니라 목적 함수에 있고, 그래서 여러 backbone으로 옮겨 간다.
+<figcaption><b>Figure 1.</b> 손실과 모델. <b>(a)</b> 배치마다 cliff triplet을 온라인으로 캐내 회귀 항과 함께 ACA 손실을 계산한다. <b>(b)</b> ACANET 자체는 표준 GNN(기본값 PNA)이다. 기여는 목적 함수에 있고, 논문은 이를 GCN·GIN·GAT·PNA 네 backbone에서 시험한다.
 <br><span class="credit">Cui et al., <a href="https://doi.org/10.1038/s41467-026-75713-2"><i>Nat. Commun.</i> <b>17</b> (2026)</a> &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 
-**mining은 온라인으로 한다.** cliff 쌍을 전부 나열하면 $O(n^2)$이고 대부분은 아무것도 가르쳐 주지 않는다. 배치마다 캐내면 비용이 낮게 유지되고, 학습이 진행돼도 triplet이 계속 어렵게 남는다.
+**mining은 온라인으로 한다.** 배치마다 모델의 현재 상태를 기준으로 triplet을 고르며, 논문은 이것이 오프라인 mining보다 효율적이고 확장성이 좋다고 설명한다. triplet 손실이 아직 0보다 큰 것만 가치 높은 triplet으로 센다.
 
 ## 잠재 공간에서 무슨 일이 일어나나
 
 <figure>
 <img src="/assets/fig/aca-fig6.png" alt="Chemical space and the latent spaces learned with and without ACA on the BRAF dataset" width="2000" height="2516">
-<figcaption><b>Figure 6.</b> BRAF 저해제를 세 공간에서 본 것 — 원래 화학 공간, awareness 없이 배운 잠재 공간, awareness로 배운 잠재 공간. 주장은 시각적이지만 확인 가능하다. ACA로 학습한 뒤에는 함께 모여 있는 분자는 구조가 아니라 활성이 비슷한 분자다.
+<figcaption><b>Figure 6.</b> BRAF 저해제를 세 공간에서 본 것 — 원래 화학 공간, awareness 없이 배운 잠재 공간, awareness로 배운 잠재 공간. 논문에 따르면 ACA로 학습한 뒤에는 함께 모여 있는 분자가 구조만이 아니라 활성도 비슷하다.
 <br><span class="credit">Cui et al., <a href="https://doi.org/10.1038/s41467-026-75713-2"><i>Nat. Commun.</i> <b>17</b> (2026)</a> &#183; 논문 그림, Figure 6</span></figcaption>
 </figure>
 
-논문은 이 그림을 학습 중에 옳은 방향으로 움직이는 두 수치로 뒷받침한다. 캐내지는 cliff 위반의 개수가 줄고, **label-incoherence index** — 한 분자의 활성이 잠재 공간 이웃들과 얼마나 어긋나는가 — 가 떨어진다.
+논문은 이 그림을 두 수치로 뒷받침한다. ACA를 쓰면 가치 높은 cliff triplet 위반 개수가 학습 중에 꾸준히 줄지만, 회귀 학습만으로는 거의 그대로다. 그리고 **label-incoherence index** — 한 분자의 활성이 잠재 공간 이웃들과 얼마나 어긋나는가 — 가 ACA 잠재 공간에서 더 낮다.
 
 ## 평가
 
@@ -65,14 +65,14 @@ $$
 
 | 과제 | 무엇을 시험하나 |
 | --- | --- |
-| 표본 적고 scaffold 좁은 계열 | 약화학 팀이 실제로 다루는 congeneric series |
-| 큰 혼합 scaffold 벤치마크 | MoleculeACE 30개 타깃 |
-| matched-pair cliff 분류 | 이 쌍이 cliff인가 — 역가 예측과는 다른 질문 |
-| ADMET (absorption, distribution, metabolism, excretion, toxicity) | 생리활성 바깥에서도 아이디어가 버티는가 |
+| 표본 적고 scaffold 좁은 계열 (9) | fragment-to-lead 작업처럼 한 연구실이 만든 congeneric series |
+| 큰 혼합 scaffold 벤치마크 (30) | MoleculeACE 30개 타깃 |
+| matched-pair cliff 분류 (3) | 이 쌍이 cliff인가 — 역가 예측과는 다른 질문 |
+| ADMET (absorption, distribution, metabolism, excretion, toxicity) (10) | 짝지은 화합물 사이의 성질 차이, 생리활성 바깥 |
 
-MoleculeACE 30개에서 ACANET은 전체 RMSE (root-mean-square error)와 cliff 한정 RMSE 양쪽에서 fingerprint 기반 모델을 **70~76%의 데이터셋에서** 이긴다. 원 벤치마크의 결론은 fingerprint가 이긴다는 것이었으니, 그래프 모델이 구조가 아니라 목적 함수를 바꿔서 그 데이터셋들을 되찾아온 셈이다.
+MoleculeACE 30개에서 ACANET은 전체 RMSE (root-mean-square error)와 cliff 한정 RMSE 양쪽에서 fingerprint 기반 모델을 **70~76%의 데이터셋에서** 이긴다. cliff 임계값과 $\alpha$는 데이터셋마다 nested 5-fold CV (cross-validation) 안에서 선형 탐색으로 정한다. 논문은 $\alpha$에 따른 성능 변화를 근거로 이 결과를 ACA 항의 몫으로 보며, 30개 데이터셋 전체에 설정 하나를 공유해도 ACA 모델이 대부분의 타깃에서 ACA 없는 변형보다 낫다고 보고한다.
 
-cliff 분류에서는 비교 대상이 같은 구조에서 awareness 항만 뺀 모델이고, 지표는 MCC (Matthews correlation coefficient)다.
+cliff 분류에서는 matched-pair cliff 예측용 그래프 네트워크인 ACGCN을 ACA 항(여기서는 쌍 단위 contrastive 손실)이 있을 때와 없을 때로 학습해 비교하고, 지표는 MCC (Matthews correlation coefficient)다.
 
 | MMP (matched molecular pair) 데이터셋 | cliff 비인지 | cliff 인지 |
 | --- | --- | --- |
@@ -80,28 +80,20 @@ cliff 분류에서는 비교 대상이 같은 구조에서 awareness 항만 뺀 
 | Mu opioid receptor | 0.451 | 0.550 |
 | Thrombin | 0.487 | 0.510 |
 
-같은 backbone, 같은 데이터, 손실만 다르다. <mark class="blue">이것이 의미 있는 ablation이고, 많은 논문이 다른 구조를 이기는 쪽을 택하며 건너뛰는 바로 그 실험이다.</mark>
+<mark class="blue">두 모델은 backbone, 데이터 분할, 지표가 같고 손실만 다르다.</mark> 논문은 세 데이터셋 모두에서 ACA 쪽의 AUC와 F1도 더 높다고 보고한다.
 
-## 내가 물을 것
+## 저자가 밝힌 한계
 
-- **cliff의 정의가 이제 하이퍼파라미터다.** cliff 임계값과 $\alpha$를 nested CV (cross-validation) 안에서 데이터셋마다 선형 탐색으로 맞춘다. nested로 한 건 옳지만, 그러면 이득의 일부는 더 나은 모델이 아니라 그 데이터셋에 더 잘 맞춘 "cliff"의 정의에서 온다. 얼마만큼인지는 논문이 분리해 주지 않는다.
-- **ADMET 비교는 간접적이다.** ACANET은 절대값을 예측하고 delta를 유도하는데, DeepDelta는 쌍으로 직접 학습한다. 학습 대상이 다른데 "비슷한 성능"이라고 하면 두 과제의 차이를 과소평가하게 된다.
-- **구조가 닮은 것을 밀어내는 항은 어딘가에서 대가를 치러야 한다.** cliff가 아닌 90%의 화학에서 모델을 작동하게 하는 바로 그 매끄러움을 무디게 할 것이기 때문이다. 논문은 전체 RMSE에서도 이득을 보고하므로 경험적으로는 그 교환이 유리하지만, 왜 그 대가를 피할 수 있는지는 설명되어 있지 않다.
-
-## 내 작업과의 관계
-
-[SJoINT](https://github.com/sslim-aidrug/SJoINT)에서도 같은 MoleculeACE 30개 타깃을 보고하는데, 거기서 cliff 부분집합은 **진단**이다. 분자의 두 view 사이 contrastive 목적으로 표현을 학습한 뒤, cliff RMSE가 나아졌는지 확인한다. 이 논문은 cliff를 contrastive 항의 부산물이 아니라 *표적* 으로 삼는다.
-
-둘은 충돌하지 않고, 당연히 해 볼 만한 건 둘 다 쓰는 것이다. 표현은 view-contrastive 사전학습으로, fine-tuning에서는 cliff 인지 triplet으로. 내가 안 했던 이유는 이거다. triplet이 라벨에 의존하는 항을 넣으면 cliff 지표가 부분적으로 자기참조가 되고, cliff RMSE가 좋아졌다는 결과를 믿으려면 음성 대조가 필요해진다. 이 논문의 답이 위의 ablation이다. cliff가 재는 대상인지 맞서 학습하는 대상인지가 내 연구에서도 열려 있던 질문이었고, 지금까지 본 답 중에 이 ablation이 가장 납득할 만하다.
+- **cliff 임계값은 데이터셋에 따라 다르다.** 캐내는 triplet 수가 최대가 되는 임계값이 활성 분포에 따라 데이터셋마다 달라서, 저자들은 과제와 데이터셋마다 튜닝할 것을 권한다.
+- **남은 방향.** 저자들은 멀티태스크 학습, 생성 모델, 단백질–리간드 결합력 예측에서의 cliff awareness, 그리고 독성·약물유사성·선택성 같은 endpoint별 cliff 정의를 앞으로의 과제로 꼽는다.
 
 ## 정리
 
 - activity cliff는 보통 학습 뒤에 재는데, 이 논문은 **손실 함수 안에** 온라인으로 캐낸 soft-margin triplet 항으로 넣는다
-- 구조는 평범한 GNN이다. 기여는 목적 함수이고, 그래서 여러 backbone으로 옮겨 간다
-- cliff 위반 개수와 label-incoherence index가 학습 중에 떨어지는 것을 측정으로 보인다
+- 구조는 표준 GNN이다. 기여는 목적 함수이고, 네 backbone에서 시험했다
+- cliff triplet 위반 개수가 학습 중에 줄고, ACA를 쓰면 label incoherence가 더 낮다
 - **52개 데이터셋, 네 종류의 과제** — 역가 회귀만이 아니라 cliff 분류와 ADMET까지
-- 가장 강한 근거는 같은 구조에서 항만 뺀 비교다. MCC 0.373 → 0.462, 0.451 → 0.550, 0.487 → 0.510
-- 약점은 cliff의 정의 자체를 데이터셋마다 맞춘다는 점이다. 이득의 일부는 더 잘 맞춘 임계값이다
+- ACGCN에 ACA 항을 넣기 전과 후: MCC 0.373 → 0.462, 0.451 → 0.550, 0.487 → 0.510
 
 ## 참고
 

@@ -3,7 +3,7 @@ title: "Python 환경 관리: conda, mamba, venv, uv"
 date: 2024-07-12
 description: "프로젝트마다 환경을 따로 두는 이유 · Anaconda·Miniconda·Miniforge 중 무엇을 깔 것인가 · conda와 mamba와 uv 비교 · CUDA·PyTorch를 깨뜨리지 않고 설치하는 법 · 남에게 건넬 수 있는 environment.yml"
 category: tutorial
-updated: 2025-02
+updated: 2026-12
 lang: ko
 group: environments
 topic: Python
@@ -22,16 +22,16 @@ tags: [conda, mamba, uv, reproducibility]
 | --- | --- | --- | --- |
 | **Anaconda** | 패키지 250여 개 + GUI (graphical user interface) | `defaults` (상업 라이선스 조건 있음) | 처음부터 다 깔려 있길 원할 때 |
 | **Miniconda** | conda + Python만 | `defaults` | 최소 설치, 공식 |
-| **Miniforge** | conda + mamba + Python | **conda-forge** | 기본으로 권할 선택 |
+| **Miniforge** | conda + mamba + Python | **conda-forge** | 대부분의 프로젝트 |
 | **Micromamba** | 정적 바이너리 하나, base 없음 | conda-forge | CI (continuous integration), 컨테이너 |
 | **venv** (표준 라이브러리) | Python 패키지만 격리 | PyPI (Python Package Index) | 순수 Python 프로젝트 |
 | **uv** | venv + 설치 도구, Rust로 작성 | PyPI | 빠른 순수 Python 프로젝트 |
 
-<mark>특별한 이유가 없으면 **Miniforge**를 깔면 된다.</mark> 기본 채널이 conda-forge이고, 커뮤니티가 운영해서 라이선스 조건이 붙지 않으며, mamba가 같이 들어 있다. Anaconda의 `defaults` 채널은 규모가 큰 조직에는 유료 라이선스를 요구한다. 취향 문제가 아니라 피할 실질적 이유다.
+<mark>특별한 요구가 없을 때 흔히 쓰는 기본값은 **Miniforge**다.</mark> 기본 채널이 conda-forge이고, 커뮤니티가 운영해서 라이선스 조건이 붙지 않으며, mamba가 같이 들어 있다. Anaconda의 `defaults` 채널은 Anaconda 서비스 약관에 따라 규모가 큰 조직에 유료 라이선스를 요구한다. 취향이 아니라 실질적인 제약이다.
 
 컨테이너는 이 모두보다 한 단계 아래까지 내려간다. 그 선이 어디인지는 [Docker 글](../docker-ko/)에서 다룬다.
 
-conda가 `venv`·`uv`와 결정적으로 다른 점은 하나다. **Python이 아닌 의존성을 설치할 수 있다.** CUDA 런타임, 컴파일러, `samtools`, R 자체까지. 생물정보와 딥러닝이 conda 쪽에 자리 잡고 웹 쪽은 그러지 않은 이유가 여기 있다.
+conda가 `venv`·`uv`와 결정적으로 다른 점은 하나다. **Python이 아닌 의존성을 설치할 수 있다.** CUDA 런타임, 컴파일러, `samtools`, R 자체까지. 이런 의존성이 흔한 생물정보와 딥러닝 쪽에서 conda가 널리 쓰이는 주된 이유다.
 
 <figure>
 <img src="/assets/fig/conda-environments.svg" alt="Three conda environments side by side, each with its own interpreter and packages" loading="lazy" />
@@ -59,7 +59,7 @@ base                 *  /opt/miniforge3
 myproj                  /opt/miniforge3/envs/myproj
 ```
 
-`conda list`는 활성 환경에 깔린 것을 찍는다. 볼 곳은 마지막 열이다. 의도하지 않은 채널이나 `pip`에서 들어온 패키지가, 이유 없이 import가 깨지는 흔한 원인이다.
+`conda list`는 활성 환경에 깔린 것을 찍는다. 볼 곳은 마지막 열이다. 의도하지 않은 채널이나 `pip`에서 들어온 패키지는 import가 이유 없이 깨지는 흔한 원인이다.
 
 ```bash
 $ conda list | head -5
@@ -85,11 +85,11 @@ mamba create -n myproj python=3.12
 mamba install -c conda-forge pytorch
 ```
 
-예전에는 이게 30초와 10분의 차이였다. conda 23.10부터 빠른 solver(`libmamba`)가 기본이라 격차는 많이 줄었다. 그래도 `mamba`가 조금 더 빠르고, Miniforge를 깔면 어차피 같이 온다.
+예전에는 큰 환경에서 mamba의 solver가 conda보다 훨씬 빨랐다. conda 23.10부터는 conda도 `libmamba` solver를 기본으로 쓰므로 격차는 많이 줄었다. Miniforge에는 둘 다 들어 있다.
 
 ## uv
 
-`uv`는 PyPI 쪽에서 같은 역할을 한다. `pip` + `venv`를 Rust로 다시 구현했고 보통 10~100배 빠르다.
+`uv`는 PyPI 쪽에서 같은 역할을 한다. `pip` + `venv`를 Rust로 다시 구현했고, 개발사는 `pip`보다 10~100배 빠르다고 밝힌다.
 
 ```bash
 uv venv                       # .venv/ 생성
@@ -97,7 +97,7 @@ source .venv/bin/activate
 uv pip install numpy pandas scikit-learn
 ```
 
-CUDA나 컴파일러는 설치하지 못하므로 GPU 프로젝트에서 conda를 대체하지는 못한다. 순수 Python 패키지나 CLI (command-line interface) 도구라면 지금은 이쪽이 낫다.
+CUDA나 컴파일러는 설치하지 못하므로 GPU 프로젝트에서 conda를 대체하지는 못한다. 순수 Python 패키지나 CLI (command-line interface) 도구라면 속도 때문에 흔히 이쪽을 쓴다.
 
 ## 환경을 글로 남기기
 
@@ -123,7 +123,7 @@ conda env create -f environment.yml
 conda env update -f environment.yml --prune   # 수정한 뒤. --prune은 지운 것도 같이 뺀다
 ```
 
-**이 파일은 손으로 쓴다.** `conda env export`는 빌드 해시까지 박힌 전체 덤프를 뱉는데, 같은 OS·아키텍처에서만 동작한다. lock 파일로는 쓸 만하지만 명세 (spec)로는 못 쓴다. lock이 필요하면 둘 다 두면 된다.
+**명세는 보통 손으로 쓴다.** `conda env export`는 빌드 해시까지 박힌 전체 덤프를 내놓는데, 같은 OS·아키텍처에서만 동작한다. 그래서 다른 장비로 옮길 명세 (spec)가 아니라 lock 파일 역할을 한다. lock도 남기려면 둘 다 둔다.
 
 ```bash
 conda env export > environment.lock.yml
@@ -131,21 +131,23 @@ conda env export > environment.lock.yml
 
 ## pip과 conda 섞기
 
-<mark>환경이 망가지는 가장 흔한 경로다.</mark> 살려 두는 규칙은 네 가지다.
+<mark>환경이 망가지는 흔한 경로다.</mark> 이를 피하는 규칙은 네 가지다.
 
 1. **conda 먼저, pip 마지막.** conda-forge에 있는 건 전부 conda로 깔고, 없는 것만 pip으로.
 2. **환경 안에서 `pip install --user` 금지.** 환경 바깥에 써서 다른 모든 환경으로 새어 나간다.
-3. **pip 이후에 conda install을 다시 하지 않는다.** conda는 pip이 바꾼 걸 모르고 그냥 덮어쓴다.
+3. **pip 이후에 conda install을 다시 하지 않는다.** conda는 pip이 바꾼 걸 모르고 덮어쓸 수 있다.
 4. **`base`에는 아무것도 깔지 않는다.** `base`가 깨지면 conda 자체가 깨진다. conda만 들어 있게 둔다.
 
 ## PyTorch와 CUDA
 
-**시스템에 CUDA를 따로 깔 필요가 없다.** pip이 내려받는 미리 빌드된 패키지인 PyTorch 휠이 CUDA 런타임을 들고 다니고, 최신이어야 하는 건 NVIDIA 드라이버뿐이다.
+**시스템에 CUDA를 따로 깔 필요가 없다.** PyTorch 휠 (pip이 내려받는 미리 빌드된 패키지)이 CUDA 런타임을 함께 담고 있고, 최신이어야 하는 건 NVIDIA 드라이버뿐이다.
 
 ```bash
 # 드라이버에 맞는 cu 버전을 pytorch.org에서 고른다
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 ```
+
+설치한 뒤에는 이렇게 확인한다. 아래 출력은 예시이며, 버전 문자열과 장치 이름은 설치한 빌드와 GPU에 따라 다르다.
 
 ```python
 >>> import torch
@@ -154,12 +156,12 @@ pip install torch --index-url https://download.pytorch.org/whl/cu128
 >>> torch.cuda.is_available()
 True
 >>> torch.cuda.get_device_name(0)
-'NVIDIA RTX PRO 6000'
+'NVIDIA A100-SXM4-80GB'
 ```
 
-`is_available()`가 `False`면 순서대로 본다. 드라이버 버전(`nvidia-smi`) → CPU 전용 빌드를 깐 건 아닌지 → 프로세스가 GPU를 볼 수 있는지(`CUDA_VISIBLE_DEVICES`). 환경 설정 탓인 경우는 거의 없다.
+`is_available()`가 `False`면 순서대로 본다. 드라이버 버전(`nvidia-smi`) → CPU 전용 빌드를 깐 건 아닌지 → 프로세스가 GPU를 볼 수 있는지(`CUDA_VISIBLE_DEVICES`).
 
-## 반나절씩 잡아먹는 문제들
+## 자주 겪는 문제
 
 - **스크립트 안에서 `conda activate`가 실패한다.** 비대화형 셸은 conda 훅을 읽지 않는다. `source "$(conda info --base)/etc/profile.d/conda.sh"`를 먼저 하거나, 인터프리터를 절대 경로로 직접 부른다. 후자가 어차피 더 튼튼하다.
 - **solver가 멈춘다.** 대개 채널 충돌이다. conda-forge만 쓰고 `channel_priority: strict`로 둔다(`conda config --set channel_priority strict`). solver가 두 채널의 빌드를 섞지 않게 막는다.
@@ -169,7 +171,7 @@ True
 ## 정리
 
 - 프로젝트마다 환경 하나. 요점은 의존성이 전역이 아니게 되는 것
-- **Miniforge를 깐다** — conda-forge 기본, mamba 포함, 라이선스 조건 없음
+- 흔히 쓰는 기본값은 **Miniforge** — conda-forge 기본, mamba 포함, 라이선스 조건 없음
 - conda는 Python 아닌 의존성 (CUDA·컴파일러·R)을 설치한다. `venv`·`uv`는 못 한다
 - 순수 Python이면 `uv`, 네이티브가 섞이면 `mamba`/conda
 - 명세는 손으로 쓴 `environment.yml`, 잠금은 export한 파일로 따로

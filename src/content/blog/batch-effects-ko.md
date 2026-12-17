@@ -3,7 +3,7 @@ title: "batch effect, 그리고 integration이 실제로 지우는 것"
 date: 2025-12-12
 description: "batch effect가 어디서 생기나 · shift는 왜 noise와 다른가 · 보정하기 전에 찾아내는 법 · ComBat·Harmony·Seurat anchor·scVI·fastMNN이 각각 내놓는 것 · 보정된 embedding은 보정된 count가 아니다 · 과보정, 그리고 섞임 점수만으로는 성공이 아닌 이유"
 category: concept
-updated: 2026-01
+updated: 2026-12
 lang: ko
 group: batch-effects
 topic: Bioinformatics
@@ -11,29 +11,29 @@ subtopic: Transcriptomics
 tags: [batch effects, data integration, scRNA-seq, Harmony]
 ---
 
-흔한 작업 하나는 GEO(Gene Expression Omnibus)에서 공개된 bulk·scRNA-seq(single-cell RNA sequencing) 시리즈를 받아다 하나의 데이터베이스로 쌓는 일이다. 예를 들어 [MASLD(metabolic dysfunction-associated steatotic liver disease)](../masld-staging-ko/) 연구가 그렇다. 그 데이터셋들은 애초에 서로 합칠 생각으로 모인 게 아니다. 그래서 질문은 batch effect가 있느냐가 아니다. 있다. 문제는 보정이 데이터에 무슨 일을 하는지, 그리고 그 결과물을 뒤의 어느 단계가 써도 되는지다.
+여러 데이터셋을 합치는 일은 흔하다. 다른 날 처리한 run일 수도 있고, 서로 다른 랩이 만든 GEO(Gene Expression Omnibus)의 공개 bulk·scRNA-seq(single-cell RNA sequencing) 시리즈일 수도 있다. 따로 수집한 데이터에는 batch effect가 있다고 보고 시작한다. 물어야 할 것은 보정이 데이터에 무슨 일을 하는지, 그리고 그 결과물을 뒤의 어느 단계가 써도 되는지다.
 
 ## batch effect란 무엇인가
 
 batch effect는 샘플이 무엇인지가 아니라 **언제, 어디서, 어떻게** 처리됐는지를 따라가는 체계적인 변동이다. 재현된다. 같은 재료를 같은 두 파이프라인에 다시 넣으면 같은 차이가 또 나온다.
 
-내가 겪는 골치 순서대로 적으면 이렇다.
+흔한 원인은 이렇다.
 
-- **아예 다른 랩.** 공개 데이터에서는 이게 압도적으로 크고, 변수 하나가 아니다. 아래 항목이 한꺼번에 전부 다른데 무엇이 달랐는지 기록이 없는 상태다.
+- **아예 다른 랩.** 공개 데이터에서는 대개 이게 가장 크고, 변수 하나가 아니다. 아래 항목이 한꺼번에 전부 다른데 무엇이 달랐는지 기록이 없는 상태다.
 - **library prep kit의 화학.** 10x Genomics v2와 v3는 포획 효율이 달라서, 같은 세포 유형인데 검출 유전자 수와 0의 비율이 다르게 나온다.
 - **조직 해리(dissociation) 프로토콜.** 효소, 온도, 조직이 그 안에 있던 시간. 해리 자체가 스트레스 반응 유전자를 유도하고 따뜻한 프로토콜에서 더 많이 유도된다. 그래서 "활성화 signature"가 프로토콜의 것일 수 있다.
 - **시퀀싱 run.** flow cell, 장비, kit lot, depth.
-- **조직을 다룬 시간.** 적출에서 동결까지의 분 단위 시간. 간이라면 허혈 시간이 대사 유전자에 그대로 드러난다.
+- **조직을 다룬 시간.** 적출에서 동결까지의 분 단위 시간. 동결되기 전까지 조직은 허혈에 계속 반응한다.
 - **실험한 사람.** 피펫팅, 타이밍, 판단이 들어가는 모든 단계의 판단.
 - **파이프라인과 annotation 버전.** 두 reference annotation의 유전자 목록이 같지 않으니, batch effect가 "어떤 유전자가 존재하는가"에 들어앉는다. [GEO에서 count까지](../geo-fastq-ko/)에 더 적어 뒀다.
 
 ## 그냥 noise가 아닌 이유
 
-noise와 batch는 문제의 모양이 다르다. noise는 대칭이고 평균이 되면 사라진다. 반복을 늘리면 집단 평균이 수렴한다. batch effect는 **shift**다. 한 집단의 샘플 전체를 한 방향으로 밀어 버리므로, 그 batch의 샘플을 늘리면 shift가 더 정확히 추정될 뿐 작아지지 않는다.
+noise와 batch는 문제의 모양이 다르다. noise는 대칭이고 평균을 내면 상쇄된다. 반복을 늘리면 집단 평균이 수렴한다. batch effect는 **shift**다. 한 집단의 샘플 전체를 한 방향으로 밀어 버리므로, 그 batch의 샘플을 늘리면 shift가 더 정확히 추정될 뿐 작아지지 않는다.
 
-더 고약한 성질은 그 shift가 보려는 **생물학과 confound되는** 경우가 많다는 것이다. 결정적인 경우는 구체적이다. 내 데이터에서 MASLD 샘플이 전부 한 연구에서 왔고 대조군이 전부 다른 연구에서 왔다고 하자. 그러면 "연구"와 "질병"이 design matrix의 같은 열이고, 차등 발현으로 나오는 모든 유전자가 둘 중 어느 쪽으로도 똑같이 잘 설명된다.
+더 고약한 성질은 그 shift가 보려는 **생물학과 confound되는** 경우가 많다는 것이다. 결정적인 경우는 구체적이다. 모은 데이터에서 질환 샘플이 전부 한 연구에서 왔고 대조군이 전부 다른 연구에서 왔다고 하자. 그러면 "연구"와 "질병"이 design matrix의 같은 열이고, 차등 발현으로 나오는 모든 유전자가 둘 중 어느 쪽으로도 똑같이 잘 설명된다.
 
-이건 분석의 문제가 아니라 설계의 문제다. `ComBat`, Harmony, scVI는 그래도 깔끔한 결과를 내놓고, [어떤 설계가 복구 가능한지](../experimental-design-ko/)는 따로 쓴 글이다. 이 글은 그걸 이미 확인했고 답이 "가능"이었다고 가정한다.
+이건 분석의 문제가 아니라 설계의 문제다. `ComBat`, Harmony, scVI는 그래도 깔끔한 결과를 내놓고, [어떤 설계가 복구 가능한지](../experimental-design-ko/)는 따로 쓴 글이다. 이 글은 설계를 확인했고 복구 가능하다는 결론이 났다고 가정한다.
 
 ## 보정하기 전에 먼저 찾아낸다
 
@@ -48,7 +48,7 @@ noise와 batch는 문제의 모양이 다르다. noise는 대칭이고 평균이
 | 세포당 검출 유전자 수가 데이터셋 사이에서 몇 배씩 다르다 | 생물학이 아니라 화학이나 depth다 |
 | UMAP(uniform manifold approximation and projection)에서는 batch가 갈리는데 이웃 그래프에서는 섞인다 | 겉보기만인 경우가 많다. 보정 전에 그래프를 확인한다 |
 
-군집 대 샘플 교차표는 내가 아는 가장 값싼 진단이고, 가장 자주 건너뛰는 것이기도 하다.
+군집 대 샘플 교차표는 별도의 방법 없이 할 수 있는 값싼 진단이다.
 
 ## 방법들, 그리고 각자 내놓는 것
 
@@ -64,7 +64,7 @@ noise와 batch는 문제의 모양이 다르다. noise는 대칭이고 평균이
 
 <mark class="blue">single-cell integration 방법은 대부분 count가 아니라 embedding을 보정한다. 그래서 군집화와 시각화는 보정된 값으로 하고, DE(differential expression)는 raw count로 돌아가 batch를 모형의 covariate로 넣는다.</mark>
 
-이 실수는 아주 흔하고, 모르는 사이에 하기 쉽다. Harmony는 기존 표현 옆에 새 표현을 하나 더 써 주고, 뒤의 모든 단계가 그래도 돌아가기 때문이다.
+모르는 사이에 둘을 헷갈리기 쉽다. Harmony는 기존 표현 옆에 새 표현을 하나 더 써 주고, 뒤의 모든 단계가 그래도 돌아가기 때문이다.
 
 ```python
 import scanpy as sc
@@ -80,24 +80,24 @@ sc.tl.leiden(adata)
 
 ## 과보정
 
-남은 batch effect는 모두가 걱정하는 쪽이다. 과보정(over-correction)은 내가 더 많이 손해 본 쪽이다.
+남은 batch effect가 더 흔히 논의되는 위험이다. 과보정(over-correction)은 그 반대쪽 위험이다.
 
-integration의 목적 함수는 batch를 겹치게 만드는 것이다. 어떤 연구만 잡은 집단이 있다면 — 희귀 면역 세포 집단, 진행된 질병 코호트에만 있는 섬유화 상태, 다른 랩의 해리 과정에서 깨져 버린 세포 유형 — "batch를 겹치게 만들라"와 "그 집단을 지워라"가 같은 지시가 되고, 방법은 둘을 구분할 수 없다. 질병과 연구가 부분적으로만 겹쳐 있을 때의 진짜 질병 효과도 마찬가지다. 생물학의 일부가 batch와 함께 조용히 빠져나간다.
+integration의 목적 함수는 batch를 겹치게 만드는 것이다. 어떤 연구만 잡은 집단이 있다면 — 희귀 면역 세포 집단, 진행된 병기의 코호트에만 있는 질환 상태, 다른 랩의 해리 과정에서 깨져 버린 세포 유형 — "batch를 겹치게 만들라"와 "그 집단을 지워라"가 같은 지시가 되고, 방법은 둘을 구분할 수 없다. 질병과 연구가 부분적으로만 겹쳐 있을 때의 진짜 질병 효과도 마찬가지다. 생물학의 일부가 batch와 함께 조용히 빠져나간다.
 
-integration 벤치마크가 점수를 하나가 아니라 둘로 내놓는 이유가 이것이다. kBET(k-nearest-neighbour batch effect test)과 LISI(local inverse Simpson's index)는 이웃 안에서 batch가 얼마나 잘 섞였는지를 재고, 별도의 지표들이 알려진 세포 유형 label·희귀 집단·trajectory가 살아남았는지를 묻는다. Luecken et al.(2022)의 scIB(single-cell integration benchmarking)가 정확히 이 구분 위에 만들어졌다. batch 보정과 생물학적 보존을 따로 집계한 뒤 합치는데, 한쪽 축에서 이기는 방법이 다른 축에서 지는 일이 흔하다.
+integration 벤치마크가 점수를 하나가 아니라 둘로 내놓는 이유가 이것이다. kBET(k-nearest-neighbour batch effect test)과 LISI(local inverse Simpson's index)는 이웃 안에서 batch가 얼마나 잘 섞였는지를 재고, 별도의 지표들이 알려진 세포 유형 label·희귀 집단·trajectory가 살아남았는지를 묻는다. Luecken et al.(2022)의 scIB(single-cell integration benchmarking)가 정확히 이 구분 위에 만들어졌다. batch 보정과 생물학적 보존을 따로 집계한 뒤 합치는데, 두 집계가 방법의 순위를 늘 같게 매기지는 않는다.
 
-<mark>섞임 점수가 높다는 것만으로는 성공이 아니다. 완벽하게 섞인 상태는 생물학을 지워도 얻을 수 있다.</mark>
+<mark>섞임 점수가 높다는 것만으로는 성공을 보여 주지 못한다. 완벽하게 섞인 상태는 생물학을 지워도 얻을 수 있다.</mark>
 
-실제로는 점수보다 센 증거로 판단한다. 이름을 댈 수 있는 세포 유형이 보정 뒤에도 갈리는지, 그리고 통합된 군집이 전에 가지고 있던 marker를 아직 갖고 있는지.
+점수보다 직접적인 증거는 이름을 댈 수 있는 세포 유형이 보정 뒤에도 갈리는지, 그리고 통합된 군집이 전에 가지고 있던 marker를 아직 갖고 있는지다.
 
 ## 실무 규칙
 
 - **필요해지기 전에 batch metadata를 적어 둔다.** 샘플마다 연구, run, kit 화학, 해리 프로토콜, 실험한 사람, 날짜를 한 열씩. 나중에 복원하려면 GEO 레코드를 다시 읽어야 하고, 애초에 기록이 없는 항목도 있다.
-- **보지 않고 보정하지 않는다.** batch effect를 본 적이 없으면 보정이 도움이 됐는지, 무엇을 얼마나 같이 가져갔는지 판단할 수 없다.
+- **보정하기 전에 먼저 본다.** batch effect를 본 적이 없으면 보정이 도움이 됐는지, 무엇을 얼마나 같이 가져갔는지 판단할 수 없다.
 - **보정 안 한 객체를 남겨 둔다.** 보정된 값은 이웃 그래프와 그림용이다. 모든 비교와 유전자 수준의 모든 숫자는 원래 count에서 나오니, 둘 다 손에 있어야 한다.
 - **batch를 design matrix에 넣는다.** 보정된 행렬을 검정하는 대신 `~ batch + condition`으로 쓴다.
-- **알고 있는 marker가 아직 갈리는지 확인한다.** 간이라면 [간세포와 면역세포](../liver-cells-ko/)가 점검용이다. integration 뒤에 이 둘이 더는 갈리지 않으면 섞임 점수가 뭐라고 하든 보정이 너무 셌다.
-- **되는 것 중 가장 약한 방법을 쓴다.** 균형 잡힌 bulk 설계에서 batch가 그냥 covariate라면, 행렬을 보정하는 것보다 모형에 항 하나 넣는 게 낫다. 데이터셋들이 공유 latent space를 정말로 필요로 할 때 깊은 모형을 꺼낸다.
+- **알고 있는 marker가 아직 갈리는지 확인한다.** 상피세포와 면역세포처럼 누가 봐도 다른 두 세포 유형이 점검용이다. integration 뒤에 이 둘이 더는 갈리지 않으면 섞임 점수가 뭐라고 하든 보정이 너무 셌다.
+- **문제를 해결하는 가장 단순한 방법을 고른다.** 균형 잡힌 bulk 설계에서 batch가 그냥 covariate라면, 모형에 항 하나 넣는 것으로 충분하고 count도 건드리지 않는다. 데이터셋들이 공유 latent space를 정말로 필요로 할 때 깊은 모형을 꺼낸다.
 
 ## 정리
 
@@ -107,7 +107,7 @@ integration 벤치마크가 점수를 하나가 아니라 둘로 내놓는 이�
 - 먼저 진단한다. batch로 색칠한 PCA, 그리고 군집 대 샘플 교차표
 - **single-cell 방법은 대부분 count가 아니라 embedding을 보정한다.** 군집화와 그림은 보정된 값으로, 검정은 raw count에 `~ batch + condition`으로
 - **과보정은 진짜 생물학을 지운다.** 한 연구만 잡은 집단도 함께
-- 섞임 지표와 생물학적 보존 지표는 서로 절충 관계다. 섞임 점수만으로는 아무것도 증명되지 않는다
+- 섞임 지표와 생물학적 보존 지표는 서로 절충 관계다. 섞임 점수만으로는 충분하지 않다
 - 보정 안 한 객체를 남기고, integration 뒤에 알고 있는 marker가 아직 갈리는지 확인한다
 
 ## 참고

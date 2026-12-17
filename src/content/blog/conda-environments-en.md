@@ -3,7 +3,7 @@ title: "Python environments: conda, mamba, venv, uv"
 date: 2024-07-12
 description: "Why every project needs its own environment · Anaconda vs Miniconda vs Miniforge and which to install · conda, mamba and uv side by side · pinning CUDA and PyTorch without breaking the solver · an environment.yml you can hand to someone else"
 category: tutorial
-updated: 2025-02
+updated: 2026-12
 lang: en
 group: environments
 topic: Python
@@ -27,11 +27,11 @@ They differ only in what ships by default and which channel they point at — a 
 | **venv** (stdlib) | isolates Python packages only | PyPI (Python Package Index) | pure-Python projects |
 | **uv** | venv + installer, written in Rust | PyPI | fast, pure-Python projects |
 
-<mark>**Install Miniforge** unless something forces otherwise.</mark> It defaults to conda-forge, which is community-run and has no licence terms attached, and it bundles mamba. Anaconda's `defaults` channel now requires a paid licence for larger organisations — a real reason to avoid it, not a style preference.
+<mark>**Miniforge** is a common default when nothing else is required.</mark> It defaults to conda-forge, which is community-run and has no licence terms attached, and it bundles mamba. Anaconda's `defaults` channel requires a paid licence for larger organisations under Anaconda's terms of service, which is a practical constraint rather than a style preference.
 
 A container goes one level deeper than any of these &mdash; [Docker, and when you actually need it](../docker-en/) covers where that line falls.
 
-The one thing conda does that `venv` and `uv` cannot: install **non-Python** dependencies. CUDA runtimes, compilers, `samtools`, R itself. That is why bioinformatics and deep learning ended up on conda while web projects did not.
+The one thing conda does that `venv` and `uv` cannot: install **non-Python** dependencies. CUDA runtimes, compilers, `samtools`, R itself. This is a main reason conda is common in bioinformatics and deep learning, where such dependencies are routine.
 
 <figure>
 <img src="/assets/fig/conda-environments.svg" alt="Three conda environments side by side, each with its own interpreter and packages" loading="lazy" />
@@ -59,7 +59,7 @@ base                 *  /opt/miniforge3
 myproj                  /opt/miniforge3/envs/myproj
 ```
 
-`conda list` prints what is installed in the active environment. The column to read is the last one: a package that came from `pip` or from a channel you did not intend is the usual cause of an import that fails for no visible reason.
+`conda list` prints what is installed in the active environment. The column to read is the last one: a package that came from `pip` or from a channel you did not intend is a common cause of an import that fails for no visible reason.
 
 ```bash
 $ conda list | head -5
@@ -85,11 +85,11 @@ mamba create -n myproj python=3.12
 mamba install -c conda-forge pytorch
 ```
 
-Historically this was the difference between 30 seconds and 10 minutes. Since conda 23.10 the fast solver (`libmamba`) is the default, so the gap has closed; `mamba` is still a little quicker and is what Miniforge gives you anyway.
+Historically mamba's solver was much faster than conda's on large environments. Since conda 23.10 the `libmamba` solver is conda's default too, so the gap has largely closed; Miniforge ships both.
 
 ## uv
 
-`uv` is the PyPI-side equivalent: a Rust reimplementation of `pip` + `venv`, typically 10–100× faster.
+`uv` is the PyPI-side equivalent: a Rust reimplementation of `pip` + `venv`, which its developers report as 10–100× faster than `pip`.
 
 ```bash
 uv venv                       # creates .venv/
@@ -97,7 +97,7 @@ source .venv/bin/activate
 uv pip install numpy pandas scikit-learn
 ```
 
-It cannot install CUDA or compilers, so for a GPU project it is not a conda replacement. For a pure-Python package or a CLI (command-line interface) tool it is the better choice now.
+It cannot install CUDA or compilers, so for a GPU project it is not a conda replacement. For a pure-Python package or a CLI (command-line interface) tool it is a common choice because of its speed.
 
 ## Writing the environment down
 
@@ -123,7 +123,7 @@ conda env create -f environment.yml
 conda env update -f environment.yml --prune   # after editing; --prune also removes what you deleted
 ```
 
-**Write this file by hand.** `conda env export` produces a full build-pinned dump that only works on the same OS and architecture — useful as a lock file, useless as a spec. If you want the lock, keep both:
+**A hand-written file is the usual spec.** `conda env export` produces a full build-pinned dump that only works on the same OS and architecture, so it serves as a lock file rather than a portable spec. To keep a lock as well:
 
 ```bash
 conda env export > environment.lock.yml
@@ -131,13 +131,13 @@ conda env export > environment.lock.yml
 
 ## Mixing pip and conda
 
-<mark>The usual way an environment gets destroyed.</mark>
+<mark>A common way an environment breaks.</mark>
 
-Rules that keep it alive:
+Four rules avoid it:
 
 1. **conda first, pip last.** Install everything available on conda-forge, then pip for the rest.
 2. **Never `pip install --user`** inside an environment. It writes outside the environment and leaks into every other one.
-3. **After pip, do not conda install again.** conda does not see pip's changes and will happily overwrite them.
+3. **After pip, do not conda install again.** conda does not see pip's changes and can overwrite them.
 4. **Never install into `base`.** Breaking `base` breaks conda itself. Keep it holding conda and nothing else.
 
 ## PyTorch and CUDA
@@ -149,6 +149,8 @@ Rules that keep it alive:
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 ```
 
+A quick check afterwards (example output; the version string and device name depend on your install and GPU):
+
 ```python
 >>> import torch
 >>> torch.__version__
@@ -156,12 +158,12 @@ pip install torch --index-url https://download.pytorch.org/whl/cu128
 >>> torch.cuda.is_available()
 True
 >>> torch.cuda.get_device_name(0)
-'NVIDIA RTX PRO 6000'
+'NVIDIA A100-SXM4-80GB'
 ```
 
-If `is_available()` is `False`, check in this order: driver version (`nvidia-smi`), then whether you installed a CPU-only build, then whether the process can see the GPU at all (`CUDA_VISIBLE_DEVICES`). It is almost never the environment's fault.
+If `is_available()` is `False`, check in this order: driver version (`nvidia-smi`), then whether you installed a CPU-only build, then whether the process can see the GPU at all (`CUDA_VISIBLE_DEVICES`).
 
-## Things that cost an afternoon
+## Common problems
 
 - **`conda activate` fails in a script.** Non-interactive shells do not source the conda hook. Either `source "$(conda info --base)/etc/profile.d/conda.sh"` first, or call the interpreter by absolute path — which is more robust anyway.
 - **The solver hangs.** Usually conflicting channels. Use conda-forge alone and set `channel_priority: strict` (`conda config --set channel_priority strict`), which stops the solver from mixing builds from two channels.
@@ -171,7 +173,7 @@ If `is_available()` is `False`, check in this order: driver version (`nvidia-smi
 ## Summary
 
 - One environment per project; the point is that dependencies stop being global
-- **Install Miniforge** — conda-forge by default, mamba included, no licence terms
+- **Miniforge** is a common default — conda-forge by default, mamba included, no licence terms
 - conda handles non-Python dependencies (CUDA, compilers, R); `venv`/`uv` do not
 - `uv` is the fast choice for pure-Python work, `mamba`/conda for anything with native parts
 - Keep a hand-written `environment.yml` as the spec and an exported file as the lock

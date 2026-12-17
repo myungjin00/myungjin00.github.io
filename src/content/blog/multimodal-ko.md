@@ -1,9 +1,9 @@
 ---
 title: "멀티모달 모델: 무엇이 모달리티이고, 어디서 합치나"
 date: 2026-06-12
-description: "모달리티는 두 번째 데이터 타입이 아니라 한 대상에 대한 두 번째 측정이다 · 상보성과 중복성이 둘 다 필요한 이유 · early·intermediate·late fusion · 합치는 지점으로서의 cross-attention · 라벨 없이 공간을 맞추는 contrastive 정렬 · 그리고 multimodal 숫자가 아무 의미도 없게 되는 다섯 가지 경우"
+description: "모달리티는 두 번째 데이터 타입이 아니라 한 대상에 대한 두 번째 측정이다 · 상보성과 중복성이 둘 다 필요한 이유 · early·intermediate·late fusion · 합치는 지점으로서의 cross-attention · 라벨 없이 공간을 맞추는 contrastive 정렬 · 흔한 실패 양상 다섯 가지"
 category: concept
-updated: 2026-07
+updated: 2026-12
 lang: ko
 group: multimodal
 topic: Machine learning
@@ -45,13 +45,13 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 | **intermediate (joint) fusion** | 모달리티별로 따로 인코딩하고 표현을 합친 뒤 이어서 간다 | 인코더가 각자 자기 데이터에 맞다. cross-attention이 들어가는 자리가 여기다 | 파라미터가 늘고, 합치는 지점이 하이퍼파라미터가 된다 |
 | **late fusion** | 모델을 따로 학습하고 예측값을 합친다 (평균, 가중 투표, stacking) | 모달리티가 없으면 그 모델만 빠진다. 인코더를 독립적으로, 짝이 안 맞는 데이터로도 학습할 수 있다 | 상호작용을 전혀 배울 수 없다. 두 모달리티가 서로를 한 번도 못 본다 |
 
-실제 시스템은 대부분 intermediate이고, 이유는 단순하다. 1024차원 이미지 embedding 옆에 임상 변수 8개를 세워 두면 early fusion은 감당하지 못하고, late fusion은 애초에 동기였던 교차 모달 상호작용을 그냥 포기한다. intermediate fusion은 인코더가 각자 할 일을 하게 두면서 둘이 대화할 자리를 남긴다.
+실제로는 intermediate fusion을 흔히 택하고, 이유는 단순하다. 1024차원 이미지 embedding 옆에 임상 변수 8개를 세워 두면 early fusion은 감당하지 못하고, late fusion은 애초에 동기였던 교차 모달 상호작용을 그냥 포기한다. intermediate fusion은 인코더가 각자 할 일을 하게 두면서 둘이 대화할 자리를 남긴다.
 
 ## 합치는 방식
 
 기제 네 가지를, 표현할 수 있는 범위가 커지는 순서로.
 
-**이어붙이기 (concatenation).** 두 표현 벡터를 붙여서 MLP (multilayer perceptron)에 넣는다. 잘 되고, 어느 논문이든 baseline으로 보고해야 하는 방법이다. 한계는 상호작용을 위층이 처음부터 배워야 한다는 점이다.
+**이어붙이기 (concatenation).** 두 표현 벡터를 붙여서 MLP (multilayer perceptron)에 넣는다. 잘 되고, 비교의 표준 baseline으로 쓰인다. 한계는 상호작용을 위층이 처음부터 배워야 한다는 점이다.
 
 **gating.** 한 모달리티가 다른 모달리티의 차원마다 곱할 값을 만든다. 한 view가 옆에 나란히 서는 대신 다른 view의 feature를 조절하는 셈이다. 비용이 낮고, 이걸로 충분한 경우가 많다.
 
@@ -62,7 +62,7 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 - 모달리티 A에서 $Q$: *A의 각 원소가 무엇을 알아야 하나*
 - 모달리티 B에서 $K$, $V$: *B가 무엇을 제공하고, 무엇을 건네주나*
 
-출력은 query마다 한 행이므로 A의 모양과 길이가 유지된다. 실용적인 결과가 두 가지다. 첫째, **비대칭**이다. A가 B를 읽는 것과 B가 A를 읽는 것은 다른 연산이고, 둘 다 원하면 블록을 두 개 돌린다. 둘째, 대상 전체끼리가 아니라 **원소 대 원소**로 상호작용한다. 원자가 자기를 품은 부분구조에 질문하고, 단어가 이미지 패치에 질문한다. pooling한 벡터 둘을 이어붙이는 쪽보다 cross-attention을 쓰는 주된 이유가 이 수준까지 내려간다는 점이다. 이어붙이기에서 남는 상호작용은 요약 둘 사이의 것뿐이다.
+출력은 query마다 한 행이므로 A의 모양과 길이가 유지된다. 실용적인 결과가 두 가지다. 첫째, **비대칭**이다. A가 B를 읽는 것과 B가 A를 읽는 것은 다른 연산이고, 둘 다 원하면 블록을 두 개 돌린다. 둘째, 대상 전체끼리가 아니라 **원소 대 원소**로 상호작용한다. SMILES 토큰이 그래프의 원자 노드에 질문하고, 단어가 이미지 패치에 질문한다. pooling한 벡터 둘을 이어붙이는 쪽보다 cross-attention을 쓰는 주된 이유가 이 수준까지 내려간다는 점이다. 이어붙이기에서 남는 상호작용은 요약 둘 사이의 것뿐이다.
 
 ## contrastive 정렬
 
@@ -70,21 +70,21 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 
 문제는 positive pair다. 이미지에서는 같은 입력을 두 번 증강해서 만들고, 분자에서는 그 단계가 안전하지 않다. 원자를 지우면 *다른 화합물*이고, 그게 [증강 노트](../augmentation-ko/)의 논지 전부다.
 
-이중 view 분자 모델은 설계로 그 단계를 건너뛴다. [MoleSG](../molesg-ko/)는 SMILES 문자열과 그래프를 짝짓고, [SJoINT](https://github.com/sslim-aidrug/SJoINT)는 원자 수준 그래프와 부분구조 위의 [junction tree](../fragmentation-ko/)를 짝짓는다. <mark class="blue">둘 다 한 분자의 두 view이고, 그래서 안전하지 않은 증강이 아예 필요하지 않다. positive pair가 어떤 변환을 하기도 전에 이미 있었다.</mark>
+이중 view 분자 모델은 설계로 그 단계를 건너뛴다. 예를 들어 [MoleSG](../molesg-ko/)는 SMILES 문자열과 그래프를 짝짓는다. <mark class="blue">문자열과 그래프는 한 분자의 두 view이고, 그래서 안전하지 않은 증강이 아예 필요하지 않다. positive pair가 어떤 변환을 하기도 전에 이미 있었다.</mark>
 
 ## 어디서 잘못되나
 
-내가 실제로 부딪힌 순서대로.
+흔한 실패 양상 다섯 가지.
 
-**(a) 모달리티 하나가 지배한다.** 모델이 센 view만 읽고 다른 쪽을 무시하는 것을 배우는데, 숫자는 그래도 올라간다. 센 view 혼자서도 좋았기 때문이다. 단일 모달리티 baseline을 같은 split, 같은 튜닝 예산으로 반드시 함께 학습해야 한다. 그게 없으면 multimodal 점수는 해석이 불가능하고, "영상을 넣으니 좋아졌다"는 말이 실은 영상만이 유일하게 쓸 만한 입력이었다는 뜻일 수도 있다.
+**(a) 모달리티 하나가 지배한다.** 모델이 센 view만 읽고 다른 쪽을 무시하는 것을 배우는데, 숫자는 그래도 올라간다. 센 view 혼자서도 좋았기 때문이다. 단일 모달리티 baseline을 같은 split, 같은 튜닝 예산으로 반드시 함께 학습해야 한다. 그게 없으면 multimodal 점수는 해석할 수 없고, "영상을 넣으니 좋아졌다"는 말이 실은 영상만이 유일하게 쓸 만한 입력이었다는 뜻일 수도 있다.
 
 **(b) 테스트 시점에 모달리티가 빠진다.** 임상 데이터에서 흔하다. 영상이 일부 환자에게만 있다. early fusion은 그대로 깨진다. intermediate fusion은 학습된 placeholder나 0을 채워야 하는데 그러면 표현의 분포가 틀어진다. late fusion은 성능이 서서히 떨어지고, 구조적으로 약한 쪽인데도 그 이유로 선택되는 경우가 많다.
 
 **(c) 상관은 있지만 상보적이지 않다.** 두 view가 크게 겹치면서 아무것도 더하지 않을 수 있다. 정렬은 아주 잘 학습되고 공유 공간도 깔끔해 보이는데 downstream 이득이 0이다. 확인에는 실험 하나면 된다. A만 쓴 모델의 잔차에 대해 모달리티 B가 개선을 주는가.
 
-**(d) 정렬에는 짝지어진 데이터가 필요하고, 정작 희소한 게 그것이다.** 각 모달리티의 짝 없는 데이터는 보통 넘친다. 한 대상에서 둘 다 측정된 샘플은 그렇지 않다. 생물 쪽 멀티모달 연구의 규모를 제한하는 건 구조가 아니라 이것이다.
+**(d) 정렬에는 짝지어진 데이터가 필요하고, 정작 희소한 게 그것이다.** 각 모달리티의 짝 없는 데이터는 보통 넘친다. 한 대상에서 둘 다 측정된 샘플은 그렇지 않다. 생물 쪽 멀티모달 연구의 규모를 제한하는 것은 구조보다 이쪽인 경우가 많다.
 
-**(e) baseline을 제대로 학습시켜야 한다.** multimodal 모델이 단일 모달리티 모델을 이긴 게 흥미로운 건, 단일 모달리티 모델도 같은 하이퍼파라미터 탐색, 같은 seed 수, 같은 split을 받았을 때뿐이다. 덜 학습된 baseline은 어떤 구조든 좋아 보이게 만들고, [허술한 split](../data-splitting-ko/)은 두 숫자를 모두 무의미하게 만든다.
+**(e) baseline을 제대로 학습시켜야 한다.** multimodal 모델이 단일 모달리티 모델을 이긴 결과가 의미 있는 건, 단일 모달리티 모델도 같은 하이퍼파라미터 탐색, 같은 seed 수, 같은 split을 받았을 때뿐이다. 덜 학습된 baseline은 어떤 구조든 좋아 보이게 만들고, [허술한 split](../data-splitting-ko/)은 두 숫자를 모두 무의미하게 만든다.
 
 ## 정리
 
@@ -96,7 +96,7 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 - cross-attention은 비대칭이고, 요약끼리가 아니라 **원소 대 원소**로 작동한다
 - **contrastive 정렬**은 라벨 없이 공유 공간을 주고, 한 분자의 두 view면 positive pair가 공짜다
 - 실패 양상: 모달리티 하나의 지배, 테스트 시점의 결측, 상관만 있고 상보적이지 않은 view, 희소한 짝 데이터, 덜 학습된 단일 모달리티 baseline
-- **단일 모달리티 baseline을 돌려라. 안 돌리면 multimodal 숫자는 아무 의미도 없다**
+- **단일 모달리티 baseline 없이는 multimodal 점수를 해석할 수 없다**
 
 ## 참고
 

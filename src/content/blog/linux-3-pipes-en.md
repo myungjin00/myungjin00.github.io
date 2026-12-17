@@ -3,7 +3,7 @@ title: "Linux #3 — Pipes, redirection and search"
 date: 2024-04-19
 description: "stdout and stderr are separate · why the order of 2>&1 matters · grep versus find · counting with sort | uniq -c"
 category: tutorial
-updated: 2024-05
+updated: 2026-12
 lang: en
 group: linux-3
 topic: Linux
@@ -77,7 +77,7 @@ grep -r "TODO" src/             # search a whole tree
 grep -A 3 -B 1 "Error" log      # 1 line before, 3 after
 ```
 
-The two most useful in practice:
+Two common uses:
 
 ```bash
 grep -rn "load_model" src/      # where is this function used
@@ -116,7 +116,7 @@ A dot is special in a pattern, so to match a literal dot write `\.`.
 | `sed 's/a/b/g'` | substitute |
 | `awk '{print $1}'` | work column by column — `$1` is the first one |
 
-> **`uniq` always follows `sort`.** It only compares neighbouring lines, so without sorting it misses duplicates that are far apart. `sort | uniq -c | sort -rn` is the standard way to count by frequency.
+> **`uniq` normally comes after `sort`.** It only compares neighbouring lines, so without sorting it misses duplicates that are far apart. `sort | uniq -c | sort -rn` is the common idiom for counting by frequency.
 
 ## Combinations you will actually use
 

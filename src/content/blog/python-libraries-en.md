@@ -1,9 +1,9 @@
 ---
-title: "Python libraries worth knowing"
+title: "Python libraries by task"
 date: 2026-05-15
-description: "The core stack, grouped by job · RDKit, PyTorch Geometric and DeepChem for molecules · Scanpy and PyDESeq2 for omics · what Polars and uv replace · the small utilities that pay for themselves in a day"
+description: "The core stack, grouped by job · RDKit, PyTorch Geometric and DeepChem for molecules · Scanpy and PyDESeq2 for omics · near-duplicates such as pandas vs Polars and pip vs uv · small utilities and what each replaces"
 category: tutorial
-updated: 2026-06
+updated: 2026-12
 lang: en
 group: py-libs
 topic: Python
@@ -12,17 +12,17 @@ tags: [RDKit, PyTorch Geometric, Scanpy, tooling]
 
 A per-library reference — what is inside each package, including the plotting ones — is on the [libraries page](../libraries/).
 
-<mark>A list of libraries is only useful if it says **what each one replaces**.</mark> The grouping below is by job rather than by popularity.
+<mark>The tables below note **what each library replaces** or is used for.</mark> The grouping is by job rather than by popularity.
 
 ## The basics
 
 | Library | For | Note |
 | --- | --- | --- |
 | NumPy | arrays, linear algebra | everything else is built on it |
-| pandas | tabular data | the default; slow above ~10 GB |
-| Polars | tabular data | Rust, multi-threaded, lazy; worth it on large files |
+| pandas | tabular data | widely used; single-threaded and eager, so large files get slow |
+| Polars | tabular data | Rust, multi-threaded, lazy; faster on large files |
 | SciPy | statistics, sparse matrices, optimisation | `scipy.sparse` is what single-cell data lives in |
-| scikit-learn | classical machine learning, splits, metrics | the baseline you must beat |
+| scikit-learn | classical machine learning, splits, metrics | the standard baseline |
 
 `scikit-learn` deserves a note. It is not just a model collection — `train_test_split`, `Pipeline`, `cross_val_score` and the metrics module are the correctness scaffolding around whatever model you actually use.
 
@@ -42,11 +42,11 @@ R2 per fold: [0.378, 0.511, 0.433, 0.353, 0.441]
 mean 0.423 +/- 0.055
 ```
 
-Five folds, one line, and a standard deviation that tells you whether a 0.01 improvement means anything. <mark class="blue">Most reported gains do not survive this.</mark>
+Five folds and one line give <mark class="blue">a standard deviation that shows whether a 0.01 improvement is larger than the fold-to-fold variation</mark> — here 0.055, more than five times larger.
 
 ## Molecules
 
-**RDKit** is the whole field. Parsing, [descriptors and fingerprints](../descriptors-fingerprints-en/), substructure search, scaffolds, depiction, conformers.
+**RDKit** is a widely used open-source cheminformatics toolkit: parsing, [descriptors and fingerprints](../descriptors-fingerprints-en/), substructure search, scaffolds, depiction, conformers.
 
 ```python
 from rdkit import Chem
@@ -77,16 +77,16 @@ Two things to carry away from that output. `MolFromSmiles` returns `None` on an 
 
 | Library | For |
 | --- | --- |
-| RDKit | everything cheminformatics |
+| RDKit | general cheminformatics |
 | PyTorch Geometric (PyG) | graph neural networks |
 | DGL | graph neural networks, alternative API |
 | DeepChem | datasets + splitters + baseline models |
-| Chemprop | directed message passing on bonds, a strong property-prediction baseline |
+| Chemprop | directed message passing on bonds, a common property-prediction baseline |
 | TorchDrug | datasets and models for molecules and knowledge graphs |
 | MolVS / RDKit standardiser | structure normalisation before anything else |
-| datamol | a thin, friendlier wrapper over RDKit |
+| datamol | a thin wrapper over RDKit with a simpler API |
 
-**DeepChem** is worth installing for the splitters alone — scaffold splits, and the MoleculeNet loaders, implemented the way the papers did it. <mark>Reimplementing a scaffold split yourself is how benchmark numbers quietly stop being comparable.</mark>
+**DeepChem** provides splitters, scaffold splits among them, and the MoleculeNet loaders, implemented as in the MoleculeNet benchmark. <mark>Scaffold split implementations differ in detail, so numbers from a reimplemented split may not be comparable with published ones.</mark>
 
 ## Graphs and deep learning
 
@@ -108,7 +108,7 @@ Data(x=[3, 8], edge_index=[2, 4])
 nodes 3 | edges 4 | undirected True
 ```
 
-`edge_index` is `[2, num_edges]`, and an undirected edge is stored **twice**, once in each direction. PyG's `Batch` then stacks many small graphs into one disconnected graph rather than padding them — which is the reason molecular graphs batch efficiently at all.
+`edge_index` is `[2, num_edges]`, and an undirected edge is stored **twice**, once in each direction. PyG's `Batch` then stacks many small graphs into one disconnected graph rather than padding them — so molecules of different sizes share one batch with no wasted padding.
 
 | Library | For |
 | --- | --- |
@@ -120,7 +120,7 @@ nodes 3 | edges 4 | undirected True
 | Weights & Biases / TensorBoard | run tracking |
 | Hydra / OmegaConf | config files instead of 40 argparse flags |
 
-A caution on Lightning: it is a real time-saver on standard supervised training and a liability when the training loop is the research. For anything with a custom loss schedule or multi-stage pretraining, plain PyTorch is easier to debug.
+Lightning removes boilerplate on standard supervised training. When the training loop itself is under study — a custom loss schedule, multi-stage pretraining — plain PyTorch keeps every step explicit, which can make debugging easier.
 
 ## Omics
 
@@ -134,11 +134,11 @@ A caution on Lightning: it is a real time-saver on standard supervised training 
 | muon | multi-modal — RNA, ATAC (assay for transposase-accessible chromatin), protein | Seurat v5 |
 | pertpy | perturbation analysis | — |
 
-The conclusion from the [R vs Python](../r-vs-python-en/) note still holds: statistics and annotation resources are deeper in R, everything that has to join up with a model is easier in Python.
+The [R vs Python](../r-vs-python-en/) note compares the two: many statistical and annotation resources are more developed in R, while work that has to connect to a model is usually done in Python.
 
 ## The small libraries
 
-These are the ones that pay for themselves within a day.
+Each replaces a piece of code that would otherwise be written by hand.
 
 | Library | What it replaces |
 | --- | --- |
@@ -151,26 +151,26 @@ These are the ones that pay for themselves within a day.
 | pytest | `assert` scripts you run by hand |
 | pyarrow / Parquet | CSV for anything you write more than once |
 
-Two of these change habits rather than code. **Parquet instead of CSV** for intermediate files: typed, compressed, and roughly an order of magnitude faster to read, which matters because intermediate files get read many times. ruff replaces three tools with one and is fast enough to run on save.
+Two of these change habits rather than code. **Parquet instead of CSV** for intermediate files: typed, compressed, and usually much faster to read, which matters because intermediate files get read many times. ruff replaces three tools with one and is fast enough to run on save.
 
-## Picking between near-duplicates
+## Near-duplicates compared
 
-| Choice | Take | Because |
-| --- | --- | --- |
-| pandas vs Polars | pandas, Polars when it hurts | ecosystem; switch when files get large |
-| PyG vs DGL | PyG | more molecular machine-learning code targets it |
-| matplotlib vs plotnine | matplotlib + seaborn | control when the figure is final |
-| argparse vs typer vs Hydra | typer for a CLI, Hydra for experiments | different jobs |
-| pip vs conda vs uv | see [environments](../conda-environments-en/) | depends on native dependencies |
+| Choice | Difference |
+| --- | --- |
+| pandas vs Polars | pandas has the larger ecosystem; Polars is faster on large files |
+| PyG vs DGL | similar scope; they differ mainly in API and in which existing code builds on them |
+| matplotlib vs plotnine | matplotlib (with seaborn) gives fine control over a final figure; plotnine follows the ggplot2 grammar |
+| argparse vs typer vs Hydra | argparse is in the standard library; typer builds a CLI from type hints; Hydra composes config files for experiments |
+| pip vs conda vs uv | depends on native dependencies; see [environments](../conda-environments-en/) |
 
 ## Summary
 
-- NumPy / pandas / SciPy / scikit-learn are the floor — and `cross_val_score` plus a standard deviation kills most imaginary improvements
-- **RDKit** is all of cheminformatics; check for `None` after parsing, and remember fingerprints are very sparse
+- NumPy / pandas / SciPy / scikit-learn are the base layer — and `cross_val_score` plus a standard deviation shows whether an improvement exceeds fold-to-fold variation
+- **RDKit** covers everyday cheminformatics; check for `None` after parsing, and remember fingerprints are very sparse
 - **PyG** for graphs; `edge_index` is `[2, E]` and undirected edges appear twice
 - **DeepChem** for splitters and MoleculeNet loaders, so benchmark numbers stay comparable
-- **Scanpy / AnnData / PyDESeq2** cover the omics side; R still wins on statistics and annotation
-- tqdm, joblib, rich, typer, ruff, pytest, Parquet — small, and they pay back immediately
+- **Scanpy / AnnData / PyDESeq2** cover the omics side; many statistics and annotation tools are R-first
+- tqdm, joblib, rich, typer, ruff, pytest, Parquet — small utilities that replace hand-written code
 
 ## References
 

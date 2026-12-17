@@ -3,7 +3,7 @@ title: "Hyperparameter search: grid, random and Bayesian optimisation"
 date: 2026-02-27
 description: "Why these settings cannot be learned by gradient descent · the budget is the real constraint · how grid search wastes it · what a surrogate and an acquisition function actually do · searching on the validation set and nowhere else"
 category: concept
-updated: 2026-03
+updated: 2026-12
 lang: en
 group: hyperparameter-search
 topic: Machine learning
@@ -11,7 +11,7 @@ subtopic: Evaluation
 tags: [hyperparameter search, Bayesian optimisation, Gaussian process, grid search]
 ---
 
-When a model for [molecular property prediction](../mpp-en/) is tuned, the configuration is not something picked once and forgotten. A typical setup on a benchmark such as [MoleculeACE](../activity-cliff-en/) is Gaussian process Bayesian optimisation with a budget of about 50 trials per dataset, and that one line hides most of the method.
+When a model for [molecular property prediction](../mpp-en/) is tuned, the configuration is not something picked once and forgotten. A common setup is Gaussian process Bayesian optimisation with a budget of a few dozen trials per dataset, and that one line hides most of the method.
 
 ## This is not training
 
@@ -50,7 +50,7 @@ Bergstra & Bengio's result is often repeated as "random is luckier", which is no
 <figcaption><b>The grid tries four values of the axis that matters; random tries sixteen.</b> Colour is the score, and only the horizontal axis moves it. On this seed the two finish level &mdash; 0.986 for random against 0.985 for grid &mdash; because one grid column happened to land 0.015 away from the optimum. Put the optimum in a random position and repeat 2,000 times and random wins 74% of them, with a mean best of 0.92 against the grid&rsquo;s 0.76: the four columns are fixed in advance, so when the optimum falls between them no amount of budget finds it.</figcaption>
 </figure>
 
-So if the score depends mostly on one or two axes — which is the usual case — random search finds a good value of the axis that matters, and it does so at small budgets where a grid is degenerate. Two more practical points: a random search has no shape to commit to in advance, so any prefix of it is still a valid search and you can stop when you run out of time; and it costs nothing to set up. **Random search is the right default when you have no time to set anything else up.**
+So if the score depends mostly on one or two axes — which is the usual case — random search finds a good value of the axis that matters, and it does so at small budgets where a grid is degenerate. Two more practical points: a random search has no shape to commit to in advance, so any prefix of it is still a valid search and you can stop when you run out of time; and it costs nothing to set up. **Random search is a common default because it needs no setup and degrades gracefully at small budgets.**
 
 ## Bayesian optimisation
 
@@ -81,9 +81,9 @@ Two things to know about GPs. They handle continuous parameters well, which is w
 | method | how it chooses | budget it suits | categorical | when it is the right choice |
 | --- | --- | --- | --- | --- |
 | **grid** | every combination of fixed lists | small, 2 knobs at most | yes | when you must report an exhaustive sweep, or when a knob has three legitimate values and nothing else varies |
-| **random** | independent draws from each range | any, and interruptible | yes | the default; no setup, and strong when few axes matter |
+| **random** | independent draws from each range | any, and interruptible | yes | a common default; no setup, and strong when few axes matter |
 | **Bayesian, GP** | surrogate + acquisition function, continuous | 20–200 | poorly | expensive trials, mostly continuous knobs — e.g. a ~50-trial budget |
-| **Bayesian, TPE** | density of good vs. other trials | 50–1,000 | yes | mixed and conditional search spaces; the sane default in Optuna |
+| **Bayesian, TPE** | density of good vs. other trials | 50–1,000 | yes | mixed and conditional search spaces; Optuna's default sampler |
 | **Hyperband / successive halving** | start many trials, kill the weak ones early | large, with cheap partial evaluation | yes | when a bad configuration is visible after a few epochs, so most trials never finish |
 
 Hyperband is orthogonal to the others rather than a competitor: it decides **how long** to run each trial, not which trial to run next, and it composes with TPE or a GP choosing the settings.
@@ -92,7 +92,7 @@ Hyperband is orthogonal to the others rather than a competitor: it decides **how
 
 A search is a selection procedure, so it is governed by the same discipline as [evaluating a model](../evaluation-protocol-en/).
 
-**The search runs on the validation set. The test set is touched once, at the end.** A hyperparameter search is a selection procedure, and whatever set it selects on stops being an unbiased estimate: search on the test set and it has become a second validation set, with the reported score optimistic by however hard you searched. The amount of optimism grows with the budget, so 200 trials scored on the test set is worse than 20, not better. Under cross-validation (CV) the same rule has a specific shape — the search belongs in an inner loop, inside the folds, with the outer loop only scoring.
+**The search runs on the validation set. The test set is touched once, at the end.** Whatever set the search selects on stops being an unbiased estimate: search on the test set and it has become a second validation set, with the reported score optimistic by however hard you searched. The amount of optimism grows with the budget, so 200 trials scored on the test set is worse than 20, not better. Under cross-validation (CV) the same rule has a specific shape — the search belongs in an inner loop, inside the folds, with the outer loop only scoring.
 
 **Report the search space and the budget.** A result from 500 trials is not comparable to one from 20, and neither is comparable to a result from a space that happened to be centred on a good configuration. Without the space and the trial count, a table of numbers is a table of search efforts.
 
@@ -104,11 +104,11 @@ A search is a selection procedure, so it is governed by the same discipline as [
 | --- | --- | --- |
 | [learning rate](../training-basics-en/) | **always** | log scale, e.g. $10^{-5}$ to $10^{-2}$ — a linear range wastes most of its draws on values that are all too large |
 | weight decay, dropout | usually | log scale for decay, linear for dropout |
-| batch size | low priority | matters less than people expect, and mostly through its interaction with the learning rate |
+| batch size | low priority | usually matters less than the learning rate, and mostly through its interaction with it |
 | width, depth | low priority | a few discrete options is enough; capacity rarely out-ranks the learning rate |
 | number of epochs | **no** | handle it with [early stopping](../training-basics-en/) on the validation loss, which adapts per run instead of forcing one number on every configuration |
 
-Searching the number of epochs is the common waste: it turns a quantity that early stopping can determine for free into an axis that costs trials, and it interacts with the learning rate so badly that the result does not transfer to the next configuration.
+Searching the number of epochs spends budget unnecessarily: it turns a quantity that early stopping can determine for free into an axis that costs trials, and it interacts with the learning rate so badly that the result does not transfer to the next configuration.
 
 The failure mode no algorithm fixes: **a search over a badly chosen space finds the best point in a bad space.** If the learning rate range is $10^{-1}$ to $1$, every method here will confidently return $10^{-1}$. When a chosen value sits at the edge of its range, that is the search telling you the range was wrong.
 

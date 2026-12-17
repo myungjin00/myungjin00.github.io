@@ -3,7 +3,7 @@ title: "Loss functions: what you are actually asking the model to do"
 date: 2024-11-01
 description: "The loss is the specification · squared, absolute and Huber error, and which one noisy labels want · cross-entropy rather than accuracy · triplet, InfoNCE and NT-Xent built up from the goal · what the temperature really changes · and the ways a loss quietly specifies the wrong thing"
 category: concept
-updated: 2024-11
+updated: 2026-12
 lang: en
 group: loss-functions
 topic: Machine learning
@@ -19,7 +19,7 @@ Three losses, differing only in how the penalty grows with the size of the error
 
 | Loss | Form | Penalty shape | Right when |
 | --- | --- | --- | --- |
-| **MSE** (mean squared error) | $\frac{1}{n}\sum_i (y_i - \hat y_i)^2$ | quadratic — an error twice as large costs four times as much | errors are roughly symmetric and every label is trustworthy. The default |
+| **MSE** (mean squared error) | $\frac{1}{n}\sum_i (y_i - \hat y_i)^2$ | quadratic — an error twice as large costs four times as much | errors are roughly symmetric and every label is trustworthy. The common default |
 | **MAE** (mean absolute error) | $\frac{1}{n}\sum_i \lvert y_i - \hat y_i \rvert$ | linear — every error costs in proportion to its size | the labels contain outliers you do not want the model chasing. Not differentiable at zero |
 | **Huber** / smooth L1 | quadratic below $\delta$, linear above | quadratic near zero, linear far from it | you want MAE's robustness and MSE's smooth gradient near the optimum |
 
@@ -34,7 +34,7 @@ $$
 
 MAE's problem is the kink: the gradient is $\pm 1$ everywhere and does not shrink as the error does, so the last stretch of convergence is a model stepping back and forth across the optimum at constant size. Huber keeps the quadratic region where that matters and switches to linear where the outliers are, with $\delta$ deciding where "outlier" starts.
 
-This is not a detail in [molecular property prediction](../mpp-en/). A solubility or lipophilicity set is assembled from many papers and many labs, and a handful of labels are off by two log units because of an assay difference nobody recorded. Under MSE an error of 2 costs a hundred times an error of 0.2, so a few bad labels can take most of the gradient and the model spends its capacity fitting measurement noise. <mark>With a few thousand molecules and a handful of bad ones, the choice between squared and absolute error is a choice about which labels the model believes.</mark>
+This matters in [molecular property prediction](../mpp-en/). A solubility or lipophilicity set is often assembled from many papers and many labs, and differences between assays can leave some labels off by as much as two log units. Under MSE an error of 2 costs a hundred times an error of 0.2, so a few bad labels can take most of the gradient and the model spends its capacity fitting measurement noise. <mark>With a few thousand molecules and a handful of bad ones, the choice between squared and absolute error is a choice about which labels the model believes.</mark>
 
 ## Classification losses
 
@@ -72,7 +72,7 @@ $$
 
 The loss is zero as soon as the negative is further away than the positive by at least the **margin** $m$, and positive otherwise. The margin is the entire mechanism. With $m = 0$ the loss is minimised perfectly by an encoder that maps every input to the same point: then $d(a,p) = d(a,n) = 0$, the difference is zero, and nothing is learned. That is the **trivial collapse**, and it is what a loss looks like when it is satisfiable without doing the task. Demanding a *gap* rather than an ordering is what a constant map cannot supply.
 
-The practical cost is that most triplets are already satisfied and contribute no gradient, so triplet training needs mining — picking hard triplets per batch. A regression model can carry a triplet term for the same reason, which is what activity-cliff-aware models do with [cliff](../activity-cliff-en/) triplets.
+The practical cost is that most triplets are already satisfied and contribute no gradient, so triplet training needs mining — picking hard triplets per batch. A regression model can also carry a triplet term next to its main loss, which is what activity-cliff-aware models do with [cliff](../activity-cliff-en/) triplets.
 
 ### InfoNCE and NT-Xent
 
@@ -109,7 +109,7 @@ print("chance level = ln(127) =", round(torch.log(torch.tensor(127.0)).item(), 3
 # chance level = ln(127) = 4.844
 ```
 
-With 64 molecules and two views each there are 127 candidates per anchor, so an encoder that knows nothing should score $\ln 127 = 4.844$ — and at $\tau = 0.5$ a random encoder scores 4.856, which is the sanity check worth running before any pre-training run. At $\tau = 0.07$ the same random embeddings score 6.242, *worse* than chance, because some negative is accidentally nearer than the positive and a small temperature charges full price for it.
+With 64 molecules and two views each there are 127 candidates per anchor, so an encoder that knows nothing should score $\ln 127 = 4.844$ — and at $\tau = 0.5$ a random encoder scores 4.856, which makes a useful sanity check before a pre-training run. At $\tau = 0.07$ the same random embeddings score 6.242, *worse* than chance, because some negative is accidentally nearer than the positive and a small temperature charges full price for it.
 
 ### Temperature
 
@@ -129,9 +129,9 @@ for tau in (0.05, 0.2, 1.0):
 
 Those softmax weights are what each negative gets pushed by. At $\tau = 0.05$ the nearest negative takes essentially all of it and the other four are not trained on at all; at $\tau = 0.2$ it takes 0.826; at $\tau = 1.0$ the five are nearly uniform, from 0.329 down to 0.121.
 
-So a **small $\tau$ makes the loss perform hard-negative mining by itself**, and a large one treats all negatives alike. Neither is free. A sharp temperature produces well-separated embeddings, but the hardest negative in a molecular batch is often a genuinely similar compound — an analogue, or the same structure written as another tautomer — and the model is being told at full strength to separate two things that belong together. A flat temperature is tolerant of those near-duplicates and gives a representation that is less evenly spread. Wang and Isola describe this as the trade-off between alignment of positive pairs and uniformity of the embeddings on the sphere.
+So a **small $\tau$ makes the loss perform hard-negative mining by itself**, and a large one treats all negatives alike. Neither is free. A sharp temperature produces well-separated embeddings, but the hardest negative in a molecular batch is often a genuinely similar compound — an analogue, or the same structure written as another tautomer — and the model is being told at full strength to separate two things that belong together. A flat temperature is tolerant of those near-duplicates and gives a representation that is less evenly spread. Wang and Liu call this the uniformity–tolerance dilemma: the temperature trades how uniformly the embeddings spread over the sphere against how tolerant the loss is to semantically similar samples. (Alignment and uniformity as properties of the contrastive loss were set out earlier by Wang and Isola.)
 
-$\tau$ is not a minor knob. It changes which negatives the model is trained on, and so what the representation ends up encoding.
+The temperature therefore changes which negatives the model is trained on, and so what the representation ends up encoding.
 
 ### Negatives come from the batch
 
@@ -139,9 +139,9 @@ In the NT-Xent form there is no negative sampler: the negatives are simply the o
 
 ### Two views, not two augmentations
 
-Where the positive pair comes from is the real design decision, and it is upstream of the loss. In images you augment the same image twice. In molecules augmentation is the unsafe step — delete an atom and you have a different compound — which is the [whole argument against augmentation-based positive pairs](../augmentation-en/).
+Where the positive pair comes from is a separate design decision, upstream of the loss. In images you augment the same image twice. In molecules augmentation is less safe — delete an atom and you have a different compound — which is the [main concern with augmentation-based positive pairs](../augmentation-en/).
 
-A dual-view encoder makes the pair differently: one molecule is encoded both as an atom graph and as a [junction tree](../fragmentation-en/), and those two are already two descriptions of the same molecule. The positive pair is free, nothing was perturbed, and no label-preserving augmentation has to be assumed. That is the setup in my own pre-training work, and the loss itself is unmodified NT-Xent — only the source of the numerator changed.
+A multi-view setup makes the pair differently: one molecule is encoded in two representations — a SMILES string and a graph, for example, or a 2D graph and a 3D conformer — and those two are already two descriptions of the same molecule. The positive pair is free, nothing was perturbed, and no label-preserving augmentation has to be assumed. The loss itself is unmodified NT-Xent — only the source of the numerator changes.
 
 It fixes the numerator and not the denominator. Two distinct molecules in the same batch can still be near-duplicates, and the loss will push them apart regardless, because nothing in it knows they are related.
 
@@ -168,12 +168,12 @@ $\lambda_t$ is a hyperparameter on the same footing as the learning rate and bel
 ## Summary
 
 - The loss is the specification. What is not in that number is not learned
-- MSE is the default; MAE resists outliers but has a constant gradient; Huber is quadratic near zero and linear beyond $\delta$
-- A few mismeasured labels can take most of the gradient under MSE, which is the usual case in molecular property data
+- MSE is the common default; MAE resists outliers but has a constant gradient; Huber is quadratic near zero and linear beyond $\delta$
+- A few mismeasured labels can take most of the gradient under MSE, a common situation in molecular property data pooled from many sources
 - Cross-entropy, not accuracy, because a count of correct answers has **no useful gradient**; label smoothing stops logits growing without end
 - Triplet loss needs a **margin**, and the margin is what rules out mapping everything to one point
 - InfoNCE and NT-Xent are **one classification problem: pick the positive out of the batch**, with the positive in the numerator and all negatives in the denominator
-- The temperature decides how much of the gradient the hardest negative gets — at $\tau = 0.05$ essentially all of it, at $\tau = 1.0$ nearly none in particular
+- The temperature decides how much of the gradient the hardest negative gets — at $\tau = 0.05$ essentially all of it, at $\tau = 1.0$ hardly more than the others
 - Negatives come from the batch, so **batch size is part of the loss**
 - Two views of one molecule give a positive pair with no augmentation; the denominator stays as problematic as before
 - Loss weights in a multi-task sum are **a real hyperparameter**, and an unweighted sum is a decision too
@@ -183,4 +183,5 @@ $\lambda_t$ is a hyperparameter on the same footing as the learning rate and bel
 - Chen et al., [A simple framework for contrastive learning of visual representations](https://arxiv.org/abs/2002.05709) (ICML 2020) — SimCLR and the NT-Xent form, including the batch-size dependence
 - van den Oord et al., [Representation learning with contrastive predictive coding](https://arxiv.org/abs/1807.03748) (2018) — where InfoNCE comes from
 - Schroff et al., [FaceNet: a unified embedding for face recognition and clustering](https://arxiv.org/abs/1503.03832) (CVPR 2015) — triplet loss with a margin, and online mining
+- Wang & Liu, [Understanding the behaviour of contrastive loss](https://arxiv.org/abs/2012.09740) (CVPR 2021) — the temperature as a penalty on hard negatives, and the uniformity–tolerance dilemma
 - Wang & Isola, [Understanding contrastive representation learning through alignment and uniformity on the hypersphere](https://arxiv.org/abs/2005.10242) (ICML 2020) — what the contrastive loss optimises, stated as two measurable properties

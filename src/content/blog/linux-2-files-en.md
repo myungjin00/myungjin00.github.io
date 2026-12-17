@@ -3,7 +3,7 @@ title: "Linux #2 — Files and permissions"
 date: 2024-03-29
 description: "mkdir -p, cp -r, mv, rm · checking a wildcard with ls before rm · rwx and 644, 755, 600 · rules for a shared server"
 category: tutorial
-updated: 2024-04
+updated: 2026-12
 lang: en
 group: linux-2
 topic: Linux
@@ -66,7 +66,7 @@ ls run_[1-3].log               # run_1 run_2 run_3
 cp exp_{train,test}.json ~/    # two files in one go
 ```
 
-> **How to check before deleting.** Run the same pattern through `ls` first. If the list is what you expected, change `ls` to `rm`. That one step prevents most accidents.
+> **How to check before deleting.** Run the same pattern through `ls` first. If the list is what you expected, change `ls` to `rm`. This catches a pattern that matches more than intended before anything is deleted.
 
 ## Reading permissions
 
@@ -98,7 +98,7 @@ That `w` on a directory matters. Even if a file itself is read-only, <mark>you c
 
 <figure>
 <img src="/assets/fig/linux-permissions.svg" alt="The ten permission characters split into type, user, group and other, with their octal values" loading="lazy" />
-<figcaption><b>Reading the ten characters.</b> One for the type, then three triplets &mdash; you, your group, everyone else. Each triplet is read 4 + write 2 + execute 1, which is where <code>754</code> comes from. On a directory the letters mean something different: <code>x</code> is permission to enter it, and <code>w</code> on the directory is what lets you delete files inside.</figcaption>
+<figcaption><b>Reading the ten characters.</b> One for the type, then three triplets &mdash; the owner, the group, everyone else. Each triplet is read 4 + write 2 + execute 1, which is where <code>754</code> comes from. On a directory the letters mean something different: <code>x</code> is permission to enter it, and <code>w</code> on the directory is what lets you delete files inside.</figcaption>
 </figure>
 
 ## Changing permissions
@@ -160,7 +160,7 @@ du -sh results/                # how much this folder takes
 du -sh * | sort -hr            # biggest first (-h sorts human sizes, -r descending)
 ```
 
-Training output piles up quickly. Checking `df -h` before launching a big run is a good habit.
+Training output piles up quickly. Checking `df -h` before launching a big run shows whether there is room for its output.
 
 ## Summary
 

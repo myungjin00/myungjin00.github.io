@@ -3,7 +3,7 @@ title: "Graph neural networks"
 date: 2025-03-21
 description: "What a molecule looks like as matrices · one layer of message passing · GCN, GraphSAGE, GAT, GATv2 and GIN compared · over-smoothing and the edge-feature trap"
 category: concept
-updated: 2025-04
+updated: 2026-12
 lang: en
 group: gnn
 topic: Graphs
@@ -20,7 +20,7 @@ Before a molecule can go into a model, you have to decide what shape it has.
 | fingerprint | a bit vector | a person chooses which substructures to count |
 | graph | atoms = nodes, bonds = edges | 3D coordinates (for a 2D graph) |
 
-The graph is closest to what a molecule actually is. Written out, $G = (V, E)$: $V$ the atoms, $E$ the bonds, each node $v$ carrying a feature vector $h_v$. However you number those atoms it is the same molecule, so the output must not change either — **permutation invariance**, which a GNN (graph neural network) has built in. Why that requirement is forced, and how a graph is stored and batched, are in [what becomes a graph](../graph-data-en/).
+The graph is closest to what a molecule actually is. Written out, $G = (V, E)$: $V$ the atoms, $E$ the bonds, each node $v$ carrying a feature vector $h_v$. However you number those atoms it is the same molecule, so the prediction for the molecule must not change either — **permutation invariance**, which a GNN (graph neural network) has built in (per-atom outputs instead permute along with the atoms, which is permutation equivariance). Why that requirement is forced, and how a graph is stored and batched, are in [what becomes a graph](../graph-data-en/).
 
 <figure>
 <img src="/assets/fig/molecule-as-graph-david2020.jpg" alt="Acetic acid as a graph: adjacency matrix, node feature matrix, edge feature matrix" width="1600" height="408">
@@ -94,7 +94,7 @@ $$
 h_v^{(l+1)} = \sigma\Big(\sum_{u \in \mathcal{N}(v) \cup \{v\}} \frac{1}{\sqrt{d_v d_u}} W h_u^{(l)}\Big)
 $$
 
-Neighbours are summed with a degree normalisation, which makes it a weighted mean — so **how many neighbours there were is erased.** It is light and fast and always worth running as a baseline, but on data where valence carries meaning, that loss hurts.
+Neighbours are summed with a degree normalisation, which makes it a weighted mean — so **how many neighbours there were is erased.** It is light and fast, which makes it a common baseline; on data where valence carries meaning, the lost neighbour count is a real limitation.
 
 ### GraphSAGE (sample and aggregate)
 
@@ -122,7 +122,7 @@ $$
 \alpha_{vu} = \mathrm{softmax}_u\big(a^\top \mathrm{LeakyReLU}(W [h_v \,\|\, h_u])\big)
 $$
 
-Moving $a$ **outside** the nonlinearity allows a different ranking per node (dynamic attention). The implementation differs by a line and costs about the same, so **for new work, GATv2 is the right default.**
+Moving $a$ **outside** the nonlinearity allows a different ranking per node (dynamic attention). The implementation differs by a line and costs about the same, so **GATv2 works as a drop-in replacement for GAT** — it removes the static-attention limitation at no extra cost.
 
 ### GIN (graph isomorphism network)
 
@@ -132,16 +132,16 @@ $$
 
 Unlike mean or max, **summing preserves how many neighbours there were and how often each appeared.** That gives GIN the same discriminative power as the 1-dimensional Weisfeiler-Lehman (1-WL) test, which is the theoretical ceiling for message passing. GCN and mean-aggregating GraphSAGE are strictly weaker.
 
-This is why GIN is the standard backbone for molecular pre-training: a mean sees the neighbourhoods {C, H} and {C, C, H, H} as identical, and a sum does not.
+This is why GIN is a common backbone for molecular pre-training: a mean sees the neighbourhoods {C, H} and {C, C, H, H} as identical, and a sum does not.
 
 ### Choosing one for molecules
 
-| situation | reasonable choice |
-| --- | --- |
-| a baseline | GCN or GraphSAGE |
-| pre-training backbone | GIN (an edge-feature variant) |
-| attention you intend to interpret | GATv2 |
-| a very large knowledge graph | GraphSAGE, with sampling |
+| situation | common choice | reason |
+| --- | --- | --- |
+| a baseline | GCN or GraphSAGE | simple and fast |
+| pre-training backbone | GIN (an edge-feature variant) | sum aggregation reaches the 1-WL bound |
+| attention you intend to interpret | GATv2 | attention that can differ per node |
+| a very large knowledge graph | GraphSAGE, with sampling | a fixed number of neighbours per node keeps cost bounded |
 
 One trap matters. <mark>As originally defined, GCN, GAT and GIN **do not use edge features.**</mark> Bond order — single, double, aromatic — is essential information in a molecule, and plain implementations throw it away. Use a variant that accepts edge features: `GINEConv` or `NNConv` in PyTorch Geometric, or an MPNN (message passing neural network) layer.
 
@@ -163,14 +163,14 @@ A CNN (convolutional neural network) stacks dozens of layers. GNNs usually stop 
 
 **Over-squashing.** Information from an $L$-hop neighbourhood is compressed into one fixed-size vector. Signals from far-away nodes effectively never arrive.
 
-<mark>So if you want to capture an interaction between two distant functional groups, adding layers is not the answer.</mark> **Adding shortcuts** usually is: a virtual node, a separate substructure-level graph (which is what a junction tree gives you), or global attention.
+<mark>So adding layers is a poor way to capture an interaction between two distant functional groups.</mark> The usual alternative is **adding shortcuts**: a virtual node connected to every atom, or global attention.
 
 ## Practical problems on molecules
 
 - **Feature choice.** A person still decides what goes into a node: atomic number, degree, formal charge, aromaticity, hydrogen count — and for bonds, order and ring membership.
 - **Rings.** Decomposition rules like BRICS deliberately do not cut rings, so a fused polycyclic system can come out as one enormous fragment.
 - **Stereochemistry.** A 2D graph cannot tell enantiomers apart. When activity depends on it, you need 3D information or explicit features.
-- **Data size.** Labelled sets are usually a few thousand molecules, which is why [pre-training](../transfer-learning-en/) is close to mandatory.
+- **Data size.** Labelled sets are usually a few thousand molecules, which is why [pre-training](../transfer-learning-en/) is widely used.
 
 > **The general view.** Graphs are not a molecular idea — social networks, recommendation, knowledge graphs and road networks are all graphs. What differs is **scale**. Molecules give you millions of small graphs of 20–50 nodes; a social network is one graph with hundreds of millions. So molecular work centres on graph-level prediction and readout, and theirs on node-level prediction and sampling.
 
@@ -194,4 +194,4 @@ A CNN (convolutional neural network) stacks dozens of layers. GNNs usually stop 
 - Kipf & Welling, [GCN](https://arxiv.org/abs/1609.02907) (ICLR 2017) · Hamilton et al., [GraphSAGE](https://arxiv.org/abs/1706.02216) (NeurIPS 2017)
 - Veličković et al., [GAT](https://arxiv.org/abs/1710.10903) (ICLR 2018) · Brody et al., [GATv2](https://arxiv.org/abs/2105.14491) (ICLR 2022)
 - Xu et al., [How Powerful are Graph Neural Networks?](https://arxiv.org/abs/1810.00826) (ICLR 2019) — GIN and the WL test
-- [A Gentle Introduction to Graph Neural Networks](https://distill.pub/2021/gnn-intro/) — Distill, interactive and the best place to start
+- [A Gentle Introduction to Graph Neural Networks](https://distill.pub/2021/gnn-intro/) — Distill, an interactive introduction

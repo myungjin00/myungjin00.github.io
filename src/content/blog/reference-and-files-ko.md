@@ -3,7 +3,7 @@ title: "참조 유전체, annotation, 그리고 그 사이의 파일들"
 date: 2026-11-13
 description: "참조 유전체가 실제로 무엇인지 · 세는 데 왜 유전자 위치를 알려주는 두 번째 파일이 필요한지 · FASTA, FASTQ, SAM, BAM, GTF, BED, VCF를 표 하나로 · 정렬이 read에 더해주는 것 · 그리고 read가 세어지지 못하고 버려지는 이유들"
 category: concept
-updated: 2026-11
+updated: 2026-12
 lang: ko
 group: reference-and-files
 topic: Bioinformatics
@@ -26,7 +26,7 @@ tags: [reference genome, annotation, GTF, BAM, file formats]
 | 사람 | GRCh38 (hg38); 예전 작업에는 GRCh37/hg19도 흔하다 |
 | 생쥐 | GRCm39; 그 전은 GRCm38/mm10 |
 
-좌표는 assembly 사이에서 통하지 않는다. GRCh37의 1번 염색체 1,000,000번은 GRCh38의 같은 염기가 아니다. 섞어 쓰면 멀쩡해 보이면서 틀린 결과가 나온다. assembly를 method에 적는 이유다.
+좌표는 assembly 사이에서 통하지 않는다. GRCh37의 1번 염색체 1,000,000번은 GRCh38의 같은 염기가 아니다. 섞어 쓰면 멀쩡해 보이면서 틀린 결과가 나온다. assembly를 methods 절에 적는 이유다.
 
 ## annotation: 유전자가 어디 있는지 알려주는 파일
 
@@ -36,35 +36,35 @@ GTF는 표다. feature 하나당 한 줄이고, 염색체·시작·끝 좌표 (c
 
 세려면 두 파일이 다 필요하다. 정렬 (alignment) 도구는 참조 유전체로 read가 어디서 왔는지 찾고, 세는 도구는 annotation으로 그 위치가 어느 유전자인지 정한다. <mark class="blue">annotation을 바꾸면 read가 똑같아도 count가 바뀐다. assembly와 마찬가지로 annotation의 **출처와 버전**도 method의 일부다.</mark>
 
-- **GENCODE와 Ensembl** — 같은 유전자 집합이다. GENCODE는 거기에 속성 (attribute)을 더 얹어서 내보내고 사람·생쥐의 표준 선택이며, Ensembl은 포장 방식이 다르다
+- **GENCODE와 Ensembl** — 같은 유전자 집합이다. GENCODE는 거기에 속성 (attribute)을 더 얹어서 내보내고 사람·생쥐에서는 보통 이쪽을 쓰며, Ensembl은 포장 방식이 다르다
 - **RefSeq** — 따로 큐레이션되고, 더 보수적이며 유전자당 전사체 (transcript)가 적다
 
-GENCODE와 Ensembl은 같은 Ensembl 유전자 식별자 (gene identifier, `ENSG…`)를 쓰고 RefSeq은 자기 ID (`NM_…`, Entrez gene ID)를 쓴다. 뒤에 오는 도구가 맞춰보는 게 바로 그 식별자다. ID 체계를 변환하면 유전자가 조용히 사라진다. 흔하고, 눈에 안 보이는 방식으로 결과를 잃는 길이다.
+GENCODE와 Ensembl은 같은 Ensembl 유전자 식별자 (gene identifier, `ENSG…`)를 쓰고 RefSeq은 자기 ID (`NM_…`, Entrez gene ID)를 쓴다. 뒤에 오는 도구가 맞춰보는 게 바로 그 식별자다. ID 체계를 변환하면 일대일로 대응하지 않는 유전자가 대개 경고 없이 빠지므로, 결과가 줄어도 알아차리기 어렵다.
 
 ## 파일 형식, 표 하나로
 
 | 형식 | 담는 것 | 모양 |
 | --- | --- | --- |
 | **FASTA** | 서열 — 유전체, 전사체, 단백질 집합 | `>이름` 다음에 글자들 |
-| **FASTQ** | 서열 *과* 염기별 품질 — 원시 read | read 하나당 네 줄 |
+| **FASTQ** | 서열*과* 염기별 품질 — 원시 read | read 하나당 네 줄 |
 | **SAM** | 참조 유전체 위에 놓인 read | 텍스트, 정렬 하나당 한 줄 |
 | **BAM** | 같은 것을 압축한 것 — 좌표로 정렬하면 색인 (index)을 붙일 수 있다 | 이진. 실제로 보관하는 건 이것 |
 | **GTF / GFF** | 유전자가 어디 있는지 | feature 하나당 한 줄 |
 | **BED** | 단순 구간 — peak, 영역, 무엇이든 | 염색체, 시작, 끝 |
 | **VCF** | 변이 — 참조 유전체와 다른 지점 | 변이 위치당 한 줄 |
 
-외워둘 함정이 하나 있다. **BED는 0부터 세고 끝을 제외한다. GTF는 1부터 세고 끝을 포함한다.** 같은 엑손이 BED에서는 `chr1 999 1100`, GTF에서는 `chr1 1000 1100`이다. 도구들은 알아서 변환하지만 손으로 쓴 스크립트는 자주 틀리고, 결과는 어떤 에러 메시지도 알려주지 않는 1칸 어긋남이다.
+외워둘 함정이 하나 있다. **BED는 0부터 세고 끝을 제외한다. GTF는 1부터 세고 끝을 포함한다.** 같은 엑손이 BED에서는 `chr1 999 1100`, GTF에서는 `chr1 1000 1100`이다. 검증된 도구들은 제대로 변환하지만 손으로 짠 변환은 틀릴 수 있고, 그 결과는 어떤 에러 메시지도 알려주지 않는 1칸 어긋남이다.
 
 ## 정렬 (alignment)이 read에 더해주는 것
 
-FASTQ의 read는 주소가 없는 문자열이다. 정렬 후에는 주소가 생기고, 장부가 몇 줄 붙는다. BAM에서 알아볼 만한 것들:
+FASTQ의 read는 주소가 없는 문자열이다. 정렬 후에는 주소가 생기고, 부가 정보가 몇 가지 붙는다. BAM에서 알아볼 만한 것들:
 
 - **position** — read가 시작하는 염색체와 좌표
 - **CIGAR** — read가 어떻게 맞춰졌는지를 압축한 문자열. `100M`은 100개 염기가 indel 없이 쭉 정렬됐다는 뜻이다 — 일치든 불일치든 상관없다. 둘을 구분하는 건 `=`와 `X`뿐이다. 반면 `50M200N50M`은 50개 맞고 200개 건너뛰고 50개 맞았다는 뜻이다. RNA-seq에서 그 건너뜀이 **인트론** (intron)이다. 즉 이 read는 splice junction을 가로질렀다
 - **MAPQ** — 이 위치가 맞을 거라는 확신도
 - **flag** — paired 여부, 짝의 위치, 역방향 (reverse strand), 중복 (duplicate)
 
-MAPQ에는 주의가 하나 붙는다. 정렬 도구마다 척도가 다르다. STAR는 고유하게 매핑된 (unique) read에 255를 쓰는데 — SAM 명세가 "매핑 품질을 알 수 없음"을 뜻하도록 예약해 둔 값이다 — BWA-MEM은 최대가 60이며 0은 여러 곳에 똑같이 잘 붙었다는 뜻이다. 한 파이프라인에서 베껴온 필터가 다른 파이프라인에서 전부를 버릴 수 있다.
+MAPQ에는 주의가 하나 붙는다. 정렬 도구마다 척도가 다르다. STAR는 고유하게 매핑된 (unique) read에 255를 쓰는데 — SAM 명세가 "매핑 품질을 알 수 없음"을 뜻하도록 예약해 둔 값이다 — BWA-MEM은 최대가 60이며 0은 여러 곳에 똑같이 잘 붙었다는 뜻이다. 한 파이프라인에서 베껴온 필터가 다른 파이프라인에서는 조용히 전부를 버릴 수 있다.
 
 ## read가 세어지지 않는 이유
 
@@ -77,17 +77,17 @@ read가 정렬을 통과하고도 matrix에 아무것도 기여하지 못할 수
 
 이 숫자들은 보고되고, 읽어볼 만하다. "no feature" 비율이 큰 샘플은 보통 strandedness 설정이 틀린 경우다 — 다른 게 다 멀쩡해도 그것만으로 대부분의 read가 여기로 떨어진다 — 아니면 유전체 DNA 오염 (genomic DNA contamination)이거나 annotation이 틀린 경우고, "unmapped" 비율이 크면 보통 종이 틀렸거나 앞 단계에서 뭔가 잘못된 경우다.
 
-## 요약
+## 정리
 
 - **참조 유전체**는 FASTA에 든 반수체 모자이크 서열이다. **assembly 버전**은 결과의 일부이고 좌표는 버전 간에 통하지 않는다
 - 참조 유전체는 유전자 위치를 말해주지 않는다. 그건 별도의 **annotation** 파일(보통 GTF)이고, 그 출처와 버전이 count를 바꾼다
 - GENCODE와 Ensembl은 같은 유전자 집합이고 RefSeq은 따로 큐레이션된다. RefSeq ID는 Ensembl ID와 달라서, 변환하면 유전자가 조용히 사라진다
 - **BED는 0-based·끝 제외, GTF는 1-based·끝 포함**
 - 정렬은 read에 위치, **CIGAR**(RNA-seq에서 `N`은 splice junction), **MAPQ**, flag를 붙인다
-- MAPQ 척도는 도구마다 다르다. STAR의 유일 매핑은 255, BWA의 최대는 60
+- MAPQ 척도는 도구마다 다르다. STAR의 고유 매핑은 255, BWA의 최대는 60
 - read는 multi-mapping·ambiguous·no feature·unmapped로 버려질 수 있고, 그 네 숫자가 샘플을 진단한다
 
-## 참고문헌
+## 참고
 
 - Danecek et al., [Twelve years of SAMtools and BCFtools](https://doi.org/10.1093/gigascience/giab008), *GigaScience* (2021)
 - Mudge et al., [GENCODE 2025: reference gene annotation for human and mouse](https://doi.org/10.1093/nar/gkae1078), *Nucleic Acids Res.* (2025)

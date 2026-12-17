@@ -3,7 +3,7 @@ title: "Reading what is written about a drug"
 date: 2026-11-12
 description: "Prose about a compound carries pharmacology its structure does not · where the text comes from · the label leakage waiting in an indication field · the encoder lineage from BioBERT onward · what BLURB settles and what it cannot · which checkpoint to reach for · and whether decoder LLMs replaced any of this"
 category: concept
-updated: 2026-11
+updated: 2026-12
 lang: en
 group: biomedical-text-encoders
 topic: Bioinformatics
@@ -30,15 +30,15 @@ Several of these sit on the [databases page](../databases/) with their scale and
 
 It carries **pharmacology**, which a structure does not state.
 
-Two drugs built on unrelated scaffolds, prescribed for the same condition, are far apart in fingerprint space and close together in text — because the sentences written about them are nearly the same sentences. That similarity is not derivable from the atoms. It is exactly the signal a [repurposing](../repurposing-en/) method wants, and it is the honest reason to add a text view rather than a second structural one.
+Two drugs built on unrelated scaffolds, prescribed for the same condition, are far apart in fingerprint space and close together in text — because the sentences written about them are nearly the same sentences. That similarity is not derivable from the atoms. It is exactly the signal a [repurposing](../repurposing-en/) method wants, and it is the main argument for adding a text view rather than a second structural one.
 
 ## The trap: the label is in the input
 
-Encode DrugBank's indication text, then train a model to predict therapeutic category. The score will be excellent, and it means nothing: **the text says what the drug is used for.**
+Encode DrugBank's indication text, then train a model to predict therapeutic category. The score will be high and says little about representation: **the text says what the drug is used for.**
 
-This is label leakage wearing the clothes of representation learning. It is easy to miss because nothing about the pipeline looks wrong — a corpus, an encoder, a fine-tuning step, a held-out test set. The leak is not in the procedure, it is in the fields.
+This is label leakage presented as representation learning. It is easy to miss because nothing about the pipeline looks wrong — a corpus, an encoder, a fine-tuning step, a held-out test set. The leak is not in the procedure, it is in the fields.
 
-Three ways to keep it honest:
+Three safeguards:
 
 - **Strip the fields that state the outcome.** If the target is indication, the indication and mechanism text cannot be in the input. Dropping only the exact phrase is not enough — a mechanism sentence usually names the disease anyway, and when one study deleted every intervention-identifying field from a trial protocol, a language model still recovered the drug class 45% of the time.
 - **Hold out by drug**, never by sentence, or the same drug's prose appears on both sides of the split.
@@ -46,7 +46,7 @@ Three ways to keep it honest:
 
 ## Named in 2026 — for genes and for trials, not yet for drugs
 
-Until this year the failure had been measured but never called a validity threat. Three studies from 2026 name it, and they disagree about how big it is — which is the useful part.
+Until this year the failure had been measured but never called a validity threat. Three studies from 2026 name it, and they disagree about how big it is.
 
 **Gene summaries.** The Alliance of Genome Resources turns Gene Ontology annotations into sentences, NCBI Gene displays them, and a gene-embedding model takes them as input. Those summaries cover 6,172 of 19,256 human protein-coding genes. Embedding the same corpus without them and refitting the probe cut per-gene AUROC by **0.078** among genes with one to ten publications (95% bootstrap interval 0.072–0.084). A plain TF-IDF encoder benefited from the summaries too, which rules out encoder sophistication as the explanation.
 
@@ -56,7 +56,7 @@ Until this year the failure had been measured but never called a validity threat
 
 Taken together: the leak is real, it is measurable, and its size is a property of the dataset rather than a constant. <mark>What does not vary is that deleting the field which states the answer does not delete the answer.</mark>
 
-The drug case — DrugBank's description, indication and pharmacodynamics fields against therapeutic class or mechanism of action — has not been audited. The method is fully specified by the gene paper: embed the corpus with and without the outcome-bearing fields, refit the probe, report the per-drug delta stratified by how much has been written about each compound, and include a TF-IDF control.
+The drug case — DrugBank's description, indication and pharmacodynamics fields against therapeutic class or mechanism of action — has no published audit that could be found. The method is fully specified by the gene paper: embed the corpus with and without the outcome-bearing fields, refit the probe, report the per-drug delta stratified by how much has been written about each compound, and include a TF-IDF control.
 
 Before this year, the mechanism had been measured twice on the drug side and reported as a finding rather than a problem.
 
@@ -66,13 +66,13 @@ Before this year, the mechanism had been measured twice on the drug side and rep
 
 The nearest thing to a published critique argues that indication is simply the wrong prediction target, because the features encode it — a model whose only input is **which** target proteins have any affinity data at all predicts a 14-class therapeutic category at 47.3% against 7.14% for chance ([Kim et al.](https://proceedings.mlr.press/v209/kim23a.html), CHIL 2023).
 
-What the field does mitigate is narrower than the problem. The standard precaution, in molecule-text work, is to replace the molecule's **name** with the words "The molecule" — which removes the name and leaves any sentence stating its class or role completely intact. And an uncontrolled instance is easy to find: a 2025 paper predicts drug–side-effect pairs at AUC 0.915 from the cosine similarity between a biomedical BERT embedding of the **drug name** and one of the **side-effect term**, with no structure in the model at all, over a corpus of PubMed abstracts that state those very relationships.
+The usual mitigation is narrower than the problem. In molecule-text work, the standard precaution is to replace the molecule's **name** with the words "The molecule" — which removes the name and leaves any sentence stating its class or role completely intact. An instance without such a control: a 2025 paper predicts drug–side-effect pairs at AUC 0.915 from the cosine similarity between a biomedical BERT embedding of the **drug name** and one of the **side-effect term**, with no structure in the model at all, over a corpus of PubMed abstracts that state those very relationships.
 
-So this sits inside the *illegitimate feature* class of the general leakage taxonomy, and the drug-description species of it is the one nobody has audited.
+So this sits inside the *illegitimate feature* class of the general leakage taxonomy.
 
 ## So does adding text actually help prediction?
 
-Barely, and the one place it reliably helps is the place you should look at hardest.
+The published gains are small, and the largest reproducible one sits on a dataset where leakage is plausible.
 
 The cleanest published comparison puts task-specific models beside instruction-tuned language models on the same six MoleculeNet sets:
 
@@ -86,17 +86,17 @@ Read the columns, not the rows. Where the text model matches or edges ahead — 
 
 A controlled comparison of representations points the same way: a plain ECFP4 fingerprint with a small network beat both graph pretraining and an LLM-written-text representation outright on SIDER and BACE, and the text method's headline ClinTox win carried a standard deviation of **±17.63** — wide enough to contain the graph-pretraining baselines it was compared against.
 
-Which brings the argument back round. The one reproducible "text helps property prediction" result in this literature is concentrated on **ClinTox** — MoleculeSTM reports its large gain there on its graph branch and close to nothing elsewhere. ClinTox is 1,478 molecules whose label is clinical-trial failure, and whose negatives are approved drugs: precisely the molecules whose DrugBank and PubChem text describes them as approved. That is the indication field again, one dataset down.
+Which brings the argument back round. The one reproducible "text helps property prediction" result in this literature is concentrated on **ClinTox** — MoleculeSTM reports its large gain there on its graph branch and close to nothing elsewhere. ClinTox is 1,478 molecules whose label is clinical-trial failure, and whose negatives are approved drugs: precisely the molecules whose DrugBank and PubChem text describes them as approved. The indication-field leakage described above could therefore explain the gain.
 
-I have not found a paper that runs the ablation separating the two explanations. Until someone does, the field's headline evidence that text teaches chemistry is equally consistent with text restating the label on a small, imbalanced set.
+No published ablation separating the two explanations was found. Without one, the ClinTox result is consistent both with text adding chemistry and with text restating the label on a small, imbalanced set.
 
-One adjacent 2026 result is worth the scope it comes with. A [task-conditioned encoder](https://arxiv.org/abs/2602.04696) was given the correct natural-language description of each toxicity task, then a randomly chosen one: AUROC fell from **97.5** to **92.4**, and a random out-of-distribution string scored 92.5 — no better than the in-distribution one. The spreads overlap at one standard deviation, so read it as a direction rather than a clean separation. So roughly five points sat in the *meaning* of the text rather than in having a conditioning vector at all. That is a clean demonstration, but note what the text was — a description of the task, not prose about the compound.
+One adjacent 2026 result comes with a narrower scope. A [task-conditioned encoder](https://arxiv.org/abs/2602.04696) was given the correct natural-language description of each toxicity task, then a randomly chosen one: AUROC fell from **97.5** to **92.4**, and a random out-of-distribution string scored 92.5 — no better than the in-distribution one. So roughly five points sat in the *meaning* of the text rather than in having a conditioning vector at all. The spreads overlap at one standard deviation, though, so read it as a direction rather than a clean separation. The text in that experiment was a description of the task, not prose about the compound.
 
 ## Where text is used, task by task
 
 Property prediction is not where this technique mostly lives. Counting papers, prose about a drug is used most in **drug–drug interaction** and in **repurposing**. In property prediction the "text" is almost always a *molecule caption* — a PubChem record description or an LLM-written paragraph — rather than clinical drug prose. In adverse-event prediction, per-drug prose is nearly absent.
 
-What matters is which papers **remove the text and report what happens**. Most do not. These do:
+What matters is which papers **remove the text and report what happens**. These do:
 
 | task | paper | what the ablation shows |
 | --- | --- | --- |
@@ -112,15 +112,15 @@ What matters is which papers **remove the text and report what happens**. Most d
 
 One pattern runs through all of it. <mark>Text pays when structure is missing or the compound is unseen</mark> — zero-shot, cold-start, a drug with no interaction record — and the payment shrinks or reverses once molecular features are in the model.
 
-The empty-caption control is the sharpest single number here. A fusion model with **nothing** in its text channel scores what the plain graph model scores, which means any reported gain has to come from the words rather than from the extra parameters — and most reported gains have never been tested that way.
+The empty-caption control is the sharpest single number here. A fusion model with **nothing** in its text channel scores what the plain graph model scores, which means any reported gain has to come from the words rather than from the extra parameters — and few of the other reported gains include this control.
 
-The experiment that would settle the argument is still missing: **no paper reports a with-and-without-text ablation under a cold-start or scaffold split.** The papers that run cold-start experiments run their ablations warm.
+One experiment is missing from this set: **none of the papers reviewed here reports a with-and-without-text ablation under a cold-start or scaffold split.** The papers that run cold-start experiments run their ablations warm.
 
 One last thing to watch in this literature. Several of its most-cited papers do not use prose at all. DeepDDI takes drug names and structures and *generates* its sentences as output. DDIMDL uses structured feature tables. Decagon uses binary side-effect indicators. More than one model calls SMILES "text". Check what actually went into the model before citing it as evidence about language.
 
-## Beyond interactions: where it loses, and where nobody has tried
+## Beyond interactions: other tasks
 
-Outside property prediction, interactions and repurposing, the picture is less flattering than the volume of papers suggests.
+Outside property prediction, interactions and repurposing, the evidence is thinner than the number of papers suggests.
 
 | task | what the evidence supports |
 | --- | --- |
@@ -129,7 +129,7 @@ Outside property prediction, interactions and repurposing, the picture is less f
 | protein-description text for function transfer | gains are large, and the input text paraphrases the label |
 | pharmacovigilance narratives | **not supported** — see below |
 | target prioritisation from literature | **not supported** — see below |
-| ADMET and pharmacokinetics from prose | **no qualifying work exists** |
+| ADMET and pharmacokinetics from prose | **no qualifying work found** |
 
 Two of those deserve their numbers.
 
@@ -137,17 +137,17 @@ Two of those deserve their numbers.
 
 **Target prioritisation.** One study scored its language model's gene rankings against raw PubMed publication frequency: Spearman **ρ = 0.795** with no retrieval at all, against a validation benchmark carrying the same bias at ρ = 0.802. A model that has retrieved nothing ranks genes about as well as counting papers does, judged against a reference built from those papers. That is the literature bias above, measured.
 
-And the empty cell is worth saying out loud. Nobody has published prose-as-input work for ADMET or pharmacokinetics. If that is where you wanted a drug's description to earn its place, there is no precedent to follow and no baseline to beat.
+For ADMET and pharmacokinetics no prose-as-input work was found, so that use has no precedent and no baseline.
 
-## Two limits that do not go away
+## Two structural limits
 
 **Literature bias.** A well-studied drug has more text, so text coverage tracks how much attention a compound has received rather than how it behaves. This is the [same complaint that applies to GO (Gene Ontology) annotations](../gene-sets-en/): a famous entry looks well-connected partly because it is famous.
 
-**A novel compound has no text at all.** The prose exists because the drug has been studied, approved, prescribed and written up — which is the opposite of the case where a prediction would change a decision. A text view is strongest exactly where it is least needed, and silent on the scaffold that came out of a screen last week. The [structure view](../descriptors-fingerprints-en/) has no such gap: every molecule has a structure.
+**A novel compound has no text at all.** The prose exists because the drug has been studied, approved, prescribed and written up — so the text view is richest for well-characterised drugs and silent on a scaffold that came out of a screen last week. The [structure view](../descriptors-fingerprints-en/) has no such gap: every molecule has a structure.
 
 ## The lineage
 
-You do not pretrain this from scratch. You start from a biomedical encoder, and the lineage is short enough to hold in your head.
+Work in this area usually starts from a pretrained biomedical encoder rather than pretraining from scratch. The lineage is short:
 
 | model | venue | corpus and approach | weights |
 | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ You do not pretrain this from scratch. You start from a biomedical encoder, and 
 | [MedCPT](https://doi.org/10.1093/bioinformatics/btad651) | *Bioinformatics* **39** (2023) | contrastive training on 255M PubMed search logs; a query tower and a document tower | `ncbi/MedCPT-Query-Encoder` |
 | [BioLORD-2023](https://doi.org/10.1093/jamia/ocae029) | *JAMIA* **31** (2024) | concept definitions and relations, as a sentence-embedding model | `FremyCompany/BioLORD-2023` |
 
-Two findings in that table matter more than the ordering.
+Two findings in that table concern the corpus rather than the ordering.
 
 **PubMedBERT's finding**: for a domain this distinct, pretraining from scratch beats adapting a general model, because the vocabulary itself was wrong before. The mechanism is visible in one line of tokenisation — `cyclooxygenase` is a single token for PubMedBERT and eight word fragments for BioBERT, [measured here](../huggingface-practice-en/).
 
@@ -190,7 +190,7 @@ BLURB bundles named-entity recognition, relation extraction, PICO extraction, se
 Three cautions before quoting any of it.
 
 - **Five of these eleven rows are third-party.** BioBERT, SciBERT, ClinicalBERT, BlueBERT and plain BERT never reported BLURB — those numbers come from PubMedBERT's own Table 6. More than one value for PubMedBERT-base circulates; the one above is the figure in its own Table 6, and the leaderboard carries a higher one from a later fine-tuning study.
-- **More text is not better text.** PubMedBERT trained on abstracts scores 81.16; on abstracts plus full text, 81.01 — a small regression, reaching 81.50 only with 60% more training. The abstracts-plus-full-text checkpoint is nonetheless the one everyone downloads. Do not claim full text helps.
+- **More text is not better text.** PubMedBERT trained on abstracts scores 81.16; on abstracts plus full text, 81.01 — a small regression, reaching 81.50 only with 60% more training. The abstracts-plus-full-text checkpoint is nonetheless the more widely downloaded one. These numbers do not show that full text helps.
 - **BLURB is literature-only, so it cannot choose a clinical encoder.** ClinicalBERT sits near the bottom of this table and remains the most-downloaded model in the family, because hospital notes are a different dialect and BLURB does not contain any.
 
 ## Which one to reach for
@@ -201,13 +201,13 @@ Three cautions before quoting any of it.
 | clinical notes | **BioClinical ModernBERT**, with Bio_ClinicalBERT to reproduce older work | reported to beat both ClinicalBERT and GatorTron on 4 of 5 clinical tasks at 150M parameters with an 8,192-token context — though it is still a preprint |
 | mention string to dictionary entry | **SapBERT** | no fine-tuning needed, and the task is surface-form normalisation |
 | mention plus context to a concept ID | **KRISSBERT** | 77.4 against SapBERT's 66.4 averaged over seven datasets, because it disambiguates |
-| retrieval over articles | **MedCPT** | still the endorsed default for retrieval-augmented generation over PubMed |
+| retrieval over articles | **MedCPT** | trained on PubMed search logs and widely used for retrieval-augmented generation over PubMed |
 
-One thing the 2024–2026 literature has reversed: a domain-specific embedder is **not** reliably better than a strong general one. MedCPT's own paper showed a 330M domain model beating a 175B general model in 2023. Since then the cleanest head-to-head puts general-purpose BGE-large slightly ahead of MedCPT on biomedical retrieval, and a 2026 reasoning-heavy medical benchmark finds domain pretraining buying nothing at 7B scale. Scale now buys more than domain, and nobody is good at the hard version of the task.
+One thing the 2024–2026 literature has reversed: a domain-specific embedder is **not** reliably better than a strong general one. MedCPT's own paper showed a 330M domain model beating a 175B general model in 2023. Since then the cleanest head-to-head puts general-purpose BGE-large slightly ahead of MedCPT on biomedical retrieval, and a 2026 reasoning-heavy medical benchmark finds domain pretraining buying nothing at 7B scale.
 
-## The bibliographic record is getting worse
+## Peer review and usage
 
-Something in that recommendation table deserves to be said out loud. From 2023 onward, only a handful of these models carry a peer-reviewed venue — MedCPT in *Bioinformatics* and BioLORD-2023 in *JAMIA* among them. BioClinical ModernBERT, Clinical ModernBERT, the ModernBERT-bio variants, MedTE and most of the 2025–2026 embedding models are **arXiv preprints**, and some widely used checkpoints have no paper at all.
+From 2023 onward, only a handful of these models carry a peer-reviewed venue — MedCPT in *Bioinformatics* and BioLORD-2023 in *JAMIA* among them. BioClinical ModernBERT, Clinical ModernBERT, the ModernBERT-bio variants, MedTE and most of the 2025–2026 embedding models are **arXiv preprints**, and some widely used checkpoints have no paper at all.
 
 Usage runs the other way from citability. Counting downloads in the month to 12 November 2026:
 
@@ -220,19 +220,19 @@ Usage runs the other way from citability. Counting downloads in the month to 12 
 | `ncbi/MedCPT-Query-Encoder` | 64,929 | *Bioinformatics* (2023) |
 | `michiyasunaga/BioLinkBERT-large` | 18,065 | ACL (2022) |
 
-The best-scoring model on BLURB is downloaded 130 times less often than a 2019 workshop model, and the most-used sentence embedder in the family has no publication behind it. **Which model is good, which is citable and which is actually deployed are three different orderings**, and it is worth knowing which one you are reading when someone recommends a checkpoint.
+The best-scoring model on BLURB is downloaded 130 times less often than a 2019 workshop model, and the most-used sentence embedder in the family has no publication behind it. **Which model is good, which is citable and which is actually deployed are three different orderings**, and a recommendation can rest on any one of them.
 
 ## Encoder or decoder
 
-The generative work moved to decoder LLMs. The encoders did not die, and for the job in this note they are usually still right.
+The generative work moved to decoder LLMs. Encoders remain in use, and for fine-tuned classification the studies below still favour them.
 
 - On 12 biomedical NLP benchmarks, fine-tuning beat zero- and few-shot LLMs on most tasks, with closed-source models ahead only on reasoning-style question answering (*Nat. Commun.* **16**, 3280, 2025).
 - On 938,150 prescriptions across 11 categories, a fine-tuned Bio+Clinical BERT reached F1 0.97–0.98 against zero-shot GPT-4's 0.71–0.86 (*Commun. Med.* **5**, 83, 2025).
 - On systematic-review screening, a PubMedBERT and BioLinkBERT ensemble beat four zero-shot frontier models, which also showed badly miscalibrated confidence (*J. Clin. Epidemiol.* **200**, 112514, 2026).
 
-The exceptions are real and growing — 8B-class LLMs now beat 300M encoders on several biomedical named-entity tasks, at one to two orders of magnitude more inference cost.
+There are exceptions — 8B-class LLMs now beat 300M encoders on several biomedical named-entity tasks, at one to two orders of magnitude more inference cost.
 
-For **embedding** specifically the architecture question has dissolved, and the way it dissolved is worth noticing. The recipe that turns a decoder LLM into a strong text encoder begins by **removing the causal mask** — that is, by making the decoder bidirectional, like BERT. So decoders did not replace encoders for embeddings; larger bidirectional models replaced smaller ones.
+For **embedding** specifically the architecture question has largely dissolved. The recipe that turns a decoder LLM into a strong text encoder begins by **removing the causal mask** — that is, by making the decoder bidirectional, like BERT. So decoders did not replace encoders for embeddings; larger bidirectional models replaced smaller ones.
 
 ## Using one
 
@@ -247,13 +247,13 @@ And if you plan to run both views, structure and text, the question that decides
 - Prose about a drug is a different input from its structure, and it carries **pharmacology the structure does not state**
 - Two unrelated scaffolds used for one condition look alike in text — that is the signal, and the reason to add a text view
 - **The trap is leakage**: indication text states the therapeutic category, so strip the outcome fields, hold out by drug, and ablate the text to check — and note that deleting the field does not delete the answer, since a trial protocol stripped of every drug field still gives up the drug class 45% of the time
-- The mechanism was **named as a validity threat in 2026**, for gene summaries against GO terms and for trial protocols against drug class; the drug-description version of that audit is unclaimed
+- The mechanism was **named as a validity threat in 2026**, for gene summaries against GO terms and for trial protocols against drug class; no published audit of the drug-description version was found
 - Prose is used mostly for **interactions and repurposing**, and the ablations agree: text pays when structure is missing or the drug is unseen, and the gain shrinks once molecular features are added
-- **Text barely helps property prediction**, and the one reproducible gain sits on ClinTox, whose negatives are the approved drugs the text describes as approved
-- Text is biased toward well-studied drugs and **absent for a novel compound**, which is the case you wanted a model for
+- **Text adds little to property prediction in the published comparisons**, and the one reproducible gain sits on ClinTox, whose negatives are the approved drugs the text describes as approved
+- Text is biased toward well-studied drugs and **absent for a novel compound**, where a prediction would be most useful
 - PubMedBERT showed from-scratch pretraining with an in-domain vocabulary beats continuing from general BERT; LinkBERT showed citation links beat more of the same abstracts
 - **BLURB ranks literature encoders and cannot choose a clinical one** — and its own numbers say full text does not help
-- Outside interactions the record thins fast: **assay-description text is the best-supported case**, pharmacovigilance narratives lose to coded fields by 0.127 AUC, literature-based target scores correlate 0.795 with publication count, and for ADMET nobody has tried
+- Outside interactions the record thins fast: **assay-description text is the best-supported case**, pharmacovigilance narratives lose to coded fields by 0.127 AUC, literature-based target scores correlate 0.795 with publication count, and for ADMET no work was found
 - Reach for BiomedBERT on abstracts, BioClinical ModernBERT on notes, SapBERT or KRISSBERT for linking, MedCPT for retrieval
 - A domain embedder is **no longer reliably better than a strong general one**; at 7B scale domain pretraining buys little
 - Encoders still win on fine-tuned classification for cost and calibration, and the decoder embedders that beat them work by removing the causal mask

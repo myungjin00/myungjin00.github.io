@@ -3,7 +3,7 @@ title: "리눅스 #5 — 셸 스크립트"
 date: 2024-06-14
 description: "set -euo pipefail이 왜 첫 줄인가 · 변수에 따옴표를 씌우는 이유 · [ ] 안의 공백과 비교 연산자 · 인자와 종료 코드"
 category: tutorial
-updated: 2024-07
+updated: 2026-12
 lang: ko
 group: linux-5
 topic: Linux
@@ -12,7 +12,7 @@ tags: [linux, bash, shell]
 
 **시리즈** · [#1 명령줄](../linux-1-command-line-ko/) · [#2 파일과 권한](../linux-2-files-ko/) · [#3 pipe와 검색](../linux-3-pipes-ko/) · [#4 프로세스](../linux-4-processes-ko/) · #5 셸 스크립트
 
-<mark class="blue">같은 명령을 세 번 쳤다면 스크립트로 만들 때다.</mark>
+<mark class="blue">반복해서 입력하는 명령은 스크립트로 저장해 두면 매번 같은 방식으로 실행된다.</mark>
 
 ## 첫 스크립트
 
@@ -34,7 +34,7 @@ chmod +x run.sh            # 실행 권한 (한 번만)
 
 첫 줄 `#!/bin/bash`가 **shebang**이다. `#!` 뒤에 인터프리터의 절대 경로를 적는다. 그 외에 `#`로 시작하는 줄은 주석이다.
 
-리눅스에는 `sh` (Bourne), `ksh` (Korn), `bash` (Bourne-Again) 등이 있고 대부분의 배포판 기본은 **bash**이다. Debian·Ubuntu에서 `/bin/sh`는 `dash`라 bash 전용 문법을 거부하므로, bash 기능을 쓴다면 `#!/bin/sh`가 아니라 `#!/bin/bash`라고 써야 한다.
+리눅스에는 `sh` (Bourne), `ksh` (Korn), `bash` (Bourne-Again) 등 여러 셸이 있고 대부분의 배포판 기본은 **bash**이다. Debian·Ubuntu에서 `/bin/sh`는 `dash`라 bash 전용 문법을 거부하므로, bash 기능을 쓴다면 `#!/bin/sh`가 아니라 `#!/bin/bash`라고 써야 한다.
 
 ## 맨 위에 넣어둘 한 줄
 
@@ -65,7 +65,7 @@ echo "$out"
 변수는 두 종류다.
 
 - **환경 변수** — 시스템이 정의하며 관례상 대문자. `printenv`로 전체를 본다. `HOME`, `PATH` (셸이 프로그램을 찾는 디렉터리 목록), `CUDA_VISIBLE_DEVICES`.
-- **사용자 변수** — 내가 정의하며, 지금 셸 안에만 존재한다. `export`하면 그 셸이 실행하는 프로그램에도 전달된다.
+- **사용자 변수** — 사용자가 정의하며, 지금 셸 안에만 존재한다. `export`하면 그 셸이 실행하는 프로그램에도 전달된다.
 
 > <mark>**변수는 항상 따옴표로 감싼다.**</mark> 값에 공백이 있어도 `"$path"`는 한 덩어리로 유지되지만 `$path`는 쪼개진다. 파일 경로를 다룰 때 사고가 여기서 난다.
 
@@ -204,7 +204,7 @@ if grep -q "Error" train.log; then
 fi
 ```
 
-내 스크립트의 종료 코드는 `exit`로 정한다.
+스크립트 자체의 종료 코드는 `exit`로 정한다.
 
 ```bash
 exit 0    # 성공

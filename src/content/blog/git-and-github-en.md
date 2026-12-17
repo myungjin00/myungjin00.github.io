@@ -3,14 +3,14 @@ title: "Git and GitHub"
 date: 2024-08-09
 description: "How Git differs from GitHub · working → staging → local → remote · revert versus reset · what should never be committed"
 category: tutorial
-updated: 2024-08
+updated: 2026-12
 lang: en
 group: git
 topic: Git
 tags: [git, github]
 ---
 
-The two names get used interchangeably, and that is worth untangling first: most of the confusion about which command does what comes from not knowing which of the two you are talking to.
+The two names are often used interchangeably, but they are different things, and knowing which one a command talks to makes it clearer what that command does.
 
 ## Git and GitHub are different things
 
@@ -116,7 +116,7 @@ git merge feature-x            # bring feature-x into the current branch
 git branch -d feature-x        # delete when done
 ```
 
-Older material says `git checkout -b`. It still works, but `checkout` did so many different jobs that Git 2.23 split it into **`switch`** (change branch) and **`restore`** (undo file changes). If you are learning now, the newer pair is less confusing.
+Older material says `git checkout -b`. It still works, but `checkout` did so many different jobs that Git 2.23 split it into **`switch`** (change branch) and **`restore`** (undo file changes). Each of the newer commands has a single job, which makes them easier to tell apart.
 
 ## Undoing things
 
@@ -179,7 +179,7 @@ Edit the file into the shape you want, delete all three marker lines, then `git 
 
 **Commit messages.** The convention is a short imperative sentence: `Fix data loader` rather than `fixed the data loader bug`. One line, a blank line, then the reasoning if it needs one.
 
-**A large file committed by accident.** If it is not pushed and it was the last commit, `git reset HEAD~1` (the file stays on disk) and add it to `.gitignore`. If it is pushed, removing it means rewriting history, which is not simple — which is the argument for writing `.gitignore` first.
+**A large file committed by accident.** If it is not pushed and it was the last commit, `git reset HEAD~1` (the file stays on disk) and add it to `.gitignore`. If it is pushed, removing it means rewriting history, which is not simple; a `.gitignore` written before the first commit avoids the situation.
 
 A repository is also the unit that ships: a [Dockerfile](../docker-en/) lives in it, and what the image builds from is whatever the repo contains at that commit.
 

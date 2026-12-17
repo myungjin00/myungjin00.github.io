@@ -3,14 +3,14 @@ title: "Docker, and when you actually need it"
 date: 2026-09-18
 description: "Dockerfile, image and container are three different things · why layer order decides your build time · sharing the GPU and the filesystem on purpose · what conda already gives you and what it does not · when a container is worth it"
 category: tutorial
-updated: 2026-10
+updated: 2026-12
 lang: en
 group: docker
 topic: Linux
 tags: [docker, reproducibility, GPU]
 ---
 
-A [conda environment](../conda-environments-en/) pins your Python packages. A container pins everything below them too — the system libraries, the CUDA runtime, the compiler, the exact Ubuntu. <mark class="blue">Whether you need that second thing is the real question, and the answer is often no.</mark>
+A [conda environment](../conda-environments-en/) pins your Python packages. A container pins everything below them too — the system libraries, the CUDA runtime, the compiler, the exact Ubuntu. <mark class="blue">Whether a project needs that second level pinned depends on where, and by whom, the work will be rerun.</mark>
 
 ## Dockerfile, image, container
 
@@ -25,9 +25,9 @@ A [conda environment](../conda-environments-en/) pins your Python packages. A co
 | **image** | the built, frozen filesystem | in a registry (a server images are pushed to) or a `.tar` |
 | **container** | a process running on that filesystem | until you stop it |
 
-<mark>Nothing you write inside a container survives it unless it was written to a mounted volume.</mark> Every "my results disappeared" is this. A **volume** is a directory on the host handed into the container with `-v`, and it is the only place a write outlives the run.
+<mark>Nothing you write inside a container survives it unless it was written to a mounted volume.</mark> This is a common reason results seem to disappear after a run. A **volume** is a directory on the host handed into the container with `-v`, and it is the only place a write outlives the run.
 
-## A Dockerfile worth copying
+## An example Dockerfile
 
 ```dockerfile
 FROM mambaorg/micromamba:1.5
@@ -43,7 +43,7 @@ ENV PYTHONUNBUFFERED=1
 CMD ["python", "src/train.py"]
 ```
 
-The ordering is the entire point. **Put what changes least at the top.** On a rebuild Docker reuses cached layers up to the first one that changed, so editing `src/` keeps the dependency install cached; if `COPY src/` came before the install, every edit to a single file would re-run the whole dependency solve.
+The ordering decides how much of the cache survives a rebuild. **What changes least goes at the top.** Docker reuses cached layers up to the first one that changed, so editing `src/` keeps the dependency install cached; if `COPY src/` came before the install, every edit to a single file would re-run the whole dependency solve.
 
 | Instruction | Does |
 | --- | --- |
@@ -55,7 +55,7 @@ The ordering is the entire point. **Put what changes least at the top.** On a re
 | `ENV` | environment variables, kept in the image |
 | `.dockerignore` | what not to send — put `data/`, `.git/`, checkpoints in it |
 
-That last one is routinely forgotten and routinely costs minutes. Without it, `docker build` ships your entire data directory to the Docker daemon — the background service that does the building — before it starts.
+Without a `.dockerignore`, `docker build` sends the whole build context, data directory included, to the Docker daemon — the background service that does the building — before it starts, which can take minutes when the data is large.
 
 ## What the container shares
 
@@ -74,19 +74,19 @@ docker run --rm -it \
   myproject:0.3 python src/train.py
 ```
 
-Five of those flags each close a hole people hit:
+Five of those flags each address a common problem:
 
 - **`--gpus all`** needs the NVIDIA Container Toolkit on the host. The container carries its own CUDA *runtime*; the **driver** stays on the host and must be new enough for it. This is the same rule as [installing PyTorch](../conda-environments-en/) — the driver is the only thing that has to be current.
 - **`-v host:container`** is the only way data gets in or results get out.
-- **`-u $(id -u)`** stops every file the container writes from being owned by root on a shared machine. Without it you will need an admin to delete your own outputs.
+- **`-u $(id -u)`** stops every file the container writes from being owned by root on a shared machine. Without it, deleting those outputs later can require root.
 - **`--shm-size`** — the default 64 MB shared memory is too small for a PyTorch `DataLoader` with workers, and it fails mid-epoch as a worker killed by a bus error.
 - **`--rm`** deletes the container when it exits. Without it they accumulate, silently, with their writable layers.
 
 The other two are mechanical: `-it` attaches a terminal, so you see output as it happens and can interrupt with Ctrl-C, and `-p 8888:8888` publishes a port, which is how a notebook started inside becomes reachable from outside.
 
-## So do you need it
+## When a container helps
 
-For one person on one server: **usually not.** An `environment.yml` plus a pinned driver already reproduces the work, and it is less to maintain. A container earns its place when one of these is true:
+For one person on one server, **an `environment.yml` plus a pinned driver often reproduces the work**, with less to maintain. A container adds what conda cannot in situations like these:
 
 | Situation | Why conda is not enough |
 | --- | --- |
@@ -98,7 +98,7 @@ For one person on one server: **usually not.** An `environment.yml` plus a pinne
 
 > On an HPC (high-performance computing) cluster you often cannot run Docker at all, because it needs root. **Apptainer** (formerly Singularity) is what clusters use; it reads Docker images directly, so `apptainer build x.sif docker://your/image` is usually the whole migration.
 
-## Things that cost an afternoon
+## Common problems
 
 - **The image is 12 GB.** A CUDA base plus conda is enormous. Use `micromamba clean --all`, combine `RUN` steps so intermediates do not get a layer each, and use a multi-stage build if you compile anything — build in one image, copy only the finished artefact into a clean one.
 - **Files written by the container are owned by root.** Use `-u $(id -u):$(id -g)`, and set it before the first run, not after.
@@ -113,8 +113,8 @@ For one person on one server: **usually not.** An `environment.yml` plus a pinne
 - **Layer order is build time.** Least-changing first, code last, and write a `.dockerignore`
 - The kernel is shared; the GPU, the disk and the ports are each handed in with a flag
 - `--gpus all` needs the host toolkit, and the host **driver** must be new enough for the container's CUDA runtime
-- `-u $(id -u):$(id -g)` and `--shm-size=8g` are the two flags whose absence hurts later
-- For one person on one server, **conda is usually enough** — containers earn their place at the handoff, on CI, and on a cluster, where Apptainer reads the same images
+- `-u $(id -u):$(id -g)` and `--shm-size=8g` are the two flags whose absence causes problems later
+- For one person on one server, **conda often suffices** — containers add value at the handoff, on CI, and on a cluster, where Apptainer reads the same images
 
 ## References
 

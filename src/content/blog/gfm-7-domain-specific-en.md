@@ -1,9 +1,9 @@
 ---
-title: "GFM #7 — Domain-specific models, and why molecules got there first"
+title: "GFM #7 — Domain-specific models: molecules and seven other domains"
 date: 2025-08-11
-description: "Eight domains, one mature case · what counts as a molecular foundation model · pretrained on 120M atomic systems or 100M molecules · where the molecular GFMs still fall short · knowledge graphs, temporal, academic, causal"
+description: "Three design principles for domain-specific GFMs · what counts as a molecular foundation model · pretrained on 120M atomic systems or 100M molecules · scaling findings on molecular graphs · algorithmic, document, heterogeneous, knowledge, temporal, academic and causal graphs · future directions per domain"
 category: review
-updated: 2025-09
+updated: 2026-12
 lang: en
 group: gfm-7-domain-specific
 topic: Graphs
@@ -17,93 +17,97 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 **Series** · [#1 Introduction](../gfm-1-introduction-en/) · [#2 Background](../gfm-2-background-en/) · [#3 Challenges](../gfm-3-challenges-en/) · [#4 Framework](../gfm-4-framework-en/) · [#5 Universal](../gfm-5-universal-en/) · [#6 Task-specific](../gfm-6-task-specific-en/) · #7 Domain-specific · [#8 Theory](../gfm-8-theory-en/) · [#9 Datasets](../gfm-9-datasets-en/) · [#10 Unsolved](../gfm-10-open-questions-en/)
 
-<mark class="blue">The paper's own position is that in molecules the unit of meaning is the subgraph, not the atom — stated as a design principle, with no method in its molecular table built that way.</mark>
+## Three design principles
 
-The other two requirements are task-agnostic representations (multi-task learning, with task interference and negative transfer named as the cost, and task-aware output heads as the mitigation) and interpretability. On interpretability the stated ambition is that a molecular GFM (graph foundation model) might help discover novel functional groups, reaction mechanisms or physicochemical properties. Nothing in the chapter demonstrates this; it is the direction, not a result.
+Chapter 7 covers models that learn shared representations across related tasks within one domain, and opens with three design principles.
+
+**Domain-specific expertise.** <mark class="blue">The chapter states that no universal inductive bias captures the characteristics of every domain, so domain-specific GFMs need customised architectures, pretraining paradigms and adaptation strategies.</mark> Its example: in molecular graphs subgraph-level augmentation is crucial, because aromatic rings and functional groups are preserved at the subgraph level, whereas knowledge graphs often need node- or edge-level augmentation to generate additional triplets.
+
+**Task-agnostic representations.** Tasks within one domain are strongly correlated, so a common representation can serve several of them through multi-task learning, adversarial learning, augmentation or domain regularisation. Task interference and negative transfer are named as the cost, with task-aware output heads and task alignment strategies as the mitigation.
+
+**Interpretability and trustworthiness.** The stated ambition is that a molecular GFM (graph foundation model) might help discover novel functional groups, reaction mechanisms or physicochemical properties, and the chapter names explainable AI techniques, uncertainty quantification and domain-specific validation as what that would require.
 
 ## Molecules: what makes the domain different
 
-The paper lists the properties it says force specialised models.
+The paper lists the properties it says call for specialised models integrating symmetry-aware, self-supervised and physics-informed approaches.
 
 - **Symmetry.** Molecular representations have to be invariant to rotation, translation and atom permutation.
 - **Multiple scales.** Properties come from interactions spanning local functional groups up to global topology.
 - **Quantum effects and conformers.** Flexible 3D geometry is not recoverable from 2D connectivity.
-- **Scale of the space.** The molecular space is astronomically large, so coverage is never an option.
-- **Label cost.** Labels come from experiments. This is the pivotal one: unlabelled molecules are nearly free, labelled ones are not.
+- **Scale of the space.** Models have to scale to an astronomically large molecular space.
+- **Label cost.** Labelled data is limited because labels come from costly experiments.
 
 ## What counts as a molecular foundation model
 
-Table 9 of the paper has 28 entries. They fall into three backbone families, and the families barely share a benchmark.
+Table 9 of the paper has 28 entries, in three backbone families: 9 graph-model rows, 6 language-model rows and 13 hybrid rows. In the table's task-alignment column, most graph-model rows are marked "N/A" and most language-model and hybrid rows "Explicit - QA", meaning tasks cast as question answering.
 
 ### Graph-model approaches
 
 **3D and equivariant.** [MACE](../mace-en/) is listed as an equivariant foundation model for atomistic materials chemistry, preserving rotational and translational symmetry. JMP (Joint Multi-domain Pre-training) uses a GemNet-OC backbone and pretrains on roughly **120 million atomic systems** drawn from four sources — OC20 (100M), OC22 (8M), ANI-1x (2M) and Transition-1x (10M) — with energies and forces as the supervision, then fine-tunes on downstream atomistic tasks. DPA-2 does multi-task pretraining over 10 million atomic structures with symmetry-preserving GNN (graph neural network) layers plus transformer attention.
 
-**2D and multi-task.** Mole-BERT puts masked-atom modelling and contrastive objectives on a GIN (graph isomorphism network). Graphium runs multi-task learning across quantum-mechanical and bioassay datasets. GROVER merges message passing with global self-attention, pretrained with 100 million parameters on 10 million unlabelled molecules, and reports gains on 11 property-prediction benchmarks.
+**2D and multi-task.** Mole-BERT puts masked-atom modelling and contrastive objectives on a GIN (graph isomorphism network). Graphium runs multi-task learning across quantum-mechanical and bioassay datasets. GROVER, which Table 9 lists with a GNN backbone, merges message passing with global self-attention, pretrained with 100 million parameters on 10 million unlabelled molecules, and reports gains on 11 property-prediction benchmarks.
 
-**Efficiency.** MiniMol keeps a compact GNN with multi-task pretraining over quantum and biological assays, on the argument that a deployable foundation-like model matters more than the last point of accuracy.
+**Efficiency.** MiniMol keeps a compact GNN with multi-task pretraining over quantum and biological assays, using fewer parameters while retaining predictive power; the chapter presents it as a trend toward more deployable, foundation-like GNNs.
 
 ### Language-model approaches
 
-Because a molecule linearises — SMILES (simplified molecular-input line-entry system) being the obvious route — the transformer literature arrives directly. GROVER sits on the boundary. DiG, built on a Graphormer-style design, models whole equilibrium conformer distributions rather than a single endpoint. GraphsGPT treats each node and edge as a unit and trains on 100 million molecules. GTFM specialises in ADMET (absorption, distribution, metabolism, excretion and toxicity). Then the pure-text branch: MolecularGPT enriches SMILES prompts with structural neighbour demonstrations, ESMFold runs a protein language model to atomic-resolution structure, GP-GPT maps genomic sequence to phenotype through a Llama-based model, and one entry simply asks whether an LLM (large language model) alone can do zero- and few-shot property prediction. Text2Mol embeds textual queries and chemical representations such as [fingerprints](../descriptors-fingerprints-en/) into a shared space.
+Because a molecule can be linearised, for instance as SMILES (simplified molecular-input line-entry system), transformer architectures can be applied to it directly. The chapter's text discusses GROVER in this section too, as a transformer applied directly to molecular graphs. DiG, built on a Graphormer-style design, models whole equilibrium conformer distributions rather than a single endpoint. GraphsGPT treats each node and edge as a unit and trains on 100 million molecules. GTFM specialises in ADMET (absorption, distribution, metabolism, excretion and toxicity). Then the pure-text branch: MolecularGPT enriches SMILES prompts with structural neighbour demonstrations, ESMFold runs a protein language model to atomic-resolution structure, GP-GPT maps genomic sequence to phenotype through a Llama-based model, and one entry investigates whether an LLM (large language model) alone can do zero- and few-shot property prediction. Text2Mol embeds textual queries and chemical representations such as [fingerprints](../descriptors-fingerprints-en/) into a shared space.
 
 ### Hybrid approaches
 
-This is the largest group in the table. MolCA and UniMoT push GNN embeddings through a Q-Former into a frozen LLM, producing discrete molecule units that sit alongside text. GIT-Mol goes three-way with graph, text and image. GIMLET handles graph plus instruction in one model. InstructMol and MoleculeSTM use molecule–text contrastive pretraining; MoleculeSTM was trained on a corpus of over 280,000 structure–text pairs and evaluated on zero-shot structure–text retrieval and text-guided molecule editing. CLAMP aligns molecular encoders with bioassay descriptions for zero-shot discovery. ReLM generates candidate products with a GNN and ranks them with an LLM. MolGPS merges an MPNN (message-passing neural network) with transformer modules for scale. GALLON distils a GNN and an LLM into a single MLP (multilayer perceptron) for property prediction. Hybrid-LLM-GNN does crystals. This is the same territory as [multimodal representation](../multimodal-en/) work generally.
+This is the largest group in the table. MolCA and UniMoT push GNN embeddings through a Q-Former into a frozen LLM, producing discrete molecule units that sit alongside text. GIT-Mol goes three-way with graph, text and image. GIMLET handles graph plus instruction in one model. InstructMol and MoleculeSTM use molecule–text contrastive pretraining; MoleculeSTM was trained on a corpus of over 280,000 structure–text pairs and evaluated on zero-shot structure–text retrieval and text-guided molecule editing. CLAMP aligns molecular encoders with bioassay descriptions for zero-shot discovery. ReLM generates candidate products with a GNN and ranks them with an LLM. MolGPS merges an MPNN (message-passing neural network) with transformer modules for scale. GALLON distils a GNN and an LLM into a single MLP (multilayer perceptron) for property prediction. Hybrid-LLM-GNN does crystals. These models overlap with [multimodal representation](../multimodal-en/) work more generally.
 
-## Why molecules are the most mature domain-specific case
+## Scaling findings on molecular graphs
 
-The chapter and the rest of the paper give five reasons for it.
+The scaling evidence for molecules is reported in section 8.1.1 of the paper. It places current graph scaling studies mainly in "well-structured" domains such as molecular and atomic systems, which it describes as having "naturally predefined structures where individual components carry intrinsic semantics, akin to the structured nature of language with its grammatical rules."
 
-1. **The vocabulary problem never arises.** The obstacle that blocks universal GFMs is that two graphs from different domains share no vocabulary. <mark>Molecules share one by construction: the atom types and bond types are the same from molecule to molecule, forever.</mark> A molecular GFM gets for free what the knowledge-graph work had to engineer.
-2. **Unlabelled data is abundant and uniform.** Ten million, a hundred million molecules are available without curation, and they are all the same kind of object. Chapter 10.2 of the paper makes the contrast explicit: graphs in general cannot be scraped the way text and images can, because they need human curation.
-3. **The scarce thing is labels, which is exactly the regime pretraining helps.**
-4. **Supervised multi-task pretraining works here, with numbers.** JMP reports an average 59% improvement over training from scratch and matches or sets state of the art on 34 of 40 downstream tasks.
-5. **It is the only domain where scaling has been measured.** Section 8.1.1 confines graph scaling evidence to molecular and atomic systems plus temporal graphs. The paper's own explanation is that these graphs have "naturally predefined structures where individual components carry intrinsic semantics, akin to the structured nature of language with its grammatical rules" — so the condition under which graph scaling has been shown is that the graphs behave like language.
+JMP is the first example the survey gives; the JMP paper reports an average 59% improvement over training from scratch and matches or sets state of the art on 34 of 40 downstream tasks. The survey then summarises a data-centric scaling analysis of molecular representation learning in four findings:
 
-## Where molecular GFMs still fall short
-
-The shortfalls below are mostly reported by way of work the chapter itself cites.
-
-**Pretraining gains are regime-dependent.** The data-centric scaling analysis it cites finds that pretraining helps substantially in low-data regimes and shows diminishing returns in high-data ones, where negative transfer can appear. A pretrained backbone is therefore not free upside, which is what the [transfer learning](../transfer-learning-en/) literature reports as well.
-
-**The modality ranking cuts against the SMILES branch.** In the same analysis, graph-based and fingerprint-based encodings are the most data-efficient, while SMILES-based representations improve least as the dataset grows. Half the molecular table is SMILES-shaped.
-
-**The measured scaling partly comes from the easy split.** Random splits yield the highest data efficiency; scaffold-based and imbalanced splits introduce distribution shift and lower it. The clean power laws are therefore reported where generalisation is least tested.
-
-**Capacity does not follow data size.** The same work finds no straightforward relationship between dataset size and optimal model capacity — in some cases smaller datasets needed larger models.
-
-**The two halves do not share a benchmark.** The atomic-potential half (JMP, MACE, DPA-2) is measured on energies and forces for atomic systems. The property-prediction half (GROVER, Mole-BERT, MiniMol, GALLON) evaluates on MoleculeNet-style classification and ADMET. They cite each other as neighbours and are not comparable as baselines.
-
-**The LLM-based entries are not evaluated as regression.** In the task-alignment column of the molecular table the graph-model rows are mostly "N/A" and the LLM rows are mostly "Explicit - QA", meaning question answering. Those models are scored as text generation. A zero-shot retrieval or captioning result and an ROC-AUC (area under the receiver operating characteristic curve) on a toxicity set are not the same claim, and the table puts them in one column.
-
-**Interpretability is an aspiration.** Discovering new functional groups is stated as a design principle. No row in the table does it.
+- **Modality.** Graph-based and fingerprint-based encodings are the most data-efficient; SMILES-based representations improve least as the dataset grows.
+- **Pretraining.** Pretraining helps substantially in low-data regimes and shows diminishing returns in high-data ones, where negative transfer can appear.
+- **Data split.** Random splits yield the highest data efficiency; scaffold-based and imbalanced splits introduce distribution shift and lower it.
+- **Capacity.** There is no straightforward relationship between dataset size and optimal model capacity — in some cases smaller datasets needed larger models.
 
 ## The other seven domains, briefly
 
-| Domain | What is pretrained | Status as reported |
+| Domain | What is pretrained | As reported in the chapter |
 | --- | --- | --- |
-| Algorithmic graphs | LLMs on reasoning traces; one GNN solver (Triplet-GMPNN) | mostly prompting and benchmarking; GraphArena tracks hallucination |
-| Document networks | text encoder + structure (PATTON, ConGraT, GLEM, TAPE, METAG) | works, but it is text-attributed-graph learning more than a foundation model |
-| Heterogeneous graphs | SELAR, PT-HGNN, HetGPT; hybrid Heterformer, THLM, HiGPT | per-schema; nothing crosses schemas zero-shot |
-| Knowledge graphs | ULTRA, UltraQuery, KG-ICL, higher-order MOTIF | the strongest non-molecular case; genuine zero-shot inductive transfer |
-| Temporal graphs | MiNT over 84 networks | pretrain on 64, test on 20 unseen, zero-shot beats per-dataset training |
+| Algorithmic graphs | mostly LLMs; one GNN solver (Triplet-GMPNN) | task-oriented solvers, instruction tuning, structure-aware encoding; GraphArena tracks correctness and hallucination |
+| Document networks | text encoder + structure (PATTON, ConGraT, GLEM, TAPE, METAG) | prompt-based, multi-objective and hybrid graph–text co-modelling |
+| Heterogeneous graphs | SELAR, PT-HGNN, HetGPT; language-model GaLM, HiGPT; hybrid Heterformer, THLM | self-supervised and prompting methods, then language-model and hybrid methods |
+| Knowledge graphs | ULTRA, UltraQuery, KG-ICL, higher-order MOTIF | vocabulary-independent relation representations; zero-shot generalisation to unseen graphs |
+| Temporal graphs | MiNT over 84 networks | pretrain on 64, test on 20 unseen; zero-shot beats per-dataset training |
 | Academic networks | LitFM: citation retriever + instruction tuning | one model; targets citation hallucination |
-| Causal graphs | Causal-LLM zero-shot pairwise queries | fails on indirect chains; CLEAR shows sensitivity to phrasing and to node degree |
+| Causal graphs | Causal-LLM zero-shot pairwise queries | struggles on indirect chains; CLEAR shows sensitivity to phrasing and to node degree |
 
-**Algorithmic graphs** are where the LLM-as-graph-reasoner literature lives: GraphWiz produces step-by-step traces, GCoder synthesises executable programs with compiler feedback as reward, PIE stages understand–design–execute, and a theoretical result shows logarithmic-depth transformers capture long-range graph dependencies better than fixed-depth transformers or GNNs on certain problems. **Temporal graphs** give the second scaling result in the paper: MiNT's performance improves consistently with the number of training networks, which is the cleanest "more data helps" curve here outside chemistry. **Causal graphs** carry the most qualified claims: the benchmark shows performance dropping on high-degree nodes and long paths, and results shifting with phrasing and context order.
+**Algorithmic graphs** are where the LLM-as-graph-reasoner literature lives: GraphWiz produces step-by-step traces, GCoder synthesises executable programs with compiler feedback as reward, PIE stages understand–design–execute, and a theoretical result shows logarithmic-depth transformers capture long-range graph dependencies better than fixed-depth transformers or GNNs on certain problems. **Temporal graphs**: MiNT outperforms temporal GNNs trained on individual datasets, and chapter 8 cites it as scaling evidence outside molecules, reporting that performance improves consistently with the number of training networks. **Causal graphs**: the CLEAR benchmark shows performance dropping on high-degree nodes and long paths, and results shifting with phrasing and context order.
 
-## What I would question
+## Limitations noted by the authors
 
-The design principle quoted at the top — that molecular semantics live at the subgraph level, because aromatic rings and functional groups are preserved there and atom-level operations break them — is the argument for a [junction-tree](../jtvae-en/) view written down by people with no stake in it, and not one of the 28 entries in the molecular table is built that way. I would also not spend much on the scaling curves until they are rerun on a [scaffold split](../data-splitting-en/).
+Each domain section closes with future directions. For molecular graphs (section 7.2.4):
+
+- equivariant GNN architectures that explicitly encode rotation and translation symmetries
+- large-scale self-supervised pretraining on unlabelled molecules to improve generalisation and robustness, particularly on novel molecular scaffolds
+- physics-informed networks that integrate quantum-chemical principles and physical laws
+- multimodal retrieval-augmented strategies for interpretability and reliability in drug discovery and materials design
+
+For the other domains, the stated limitations and directions are:
+
+- **Algorithmic graphs** — retrieval-augmented reasoning over subgraphs, decomposition into subproblems, tool use, and more realistic benchmarks across scientific, social and biological domains
+- **Document networks** — hierarchical prompting over section- and document-level context, contrastive augmentation over node text, edge descriptions and metadata, and multilingual pretraining
+- **Heterogeneous graphs** — multimodal integration, interpretability through aligned embeddings, models that adapt to evolving structure, computational scalability and standardised evaluation
+- **Knowledge graphs** — relations beyond binary ones, such as temporal or n-ary relations, multimodal knowledge, and interpretability, controllability and scalability for sensitive domains
+- **Temporal graphs** — LLM performance declines as graph size and temporal density grow; proposed directions are hierarchical temporal abstraction, adaptive serialisation and hybrid GNN–LLM architectures
+- **Academic networks** — temporal citation patterns, multimodal signals such as figures, tables and equations, and instruction tuning over task compositions
+- **Causal graphs** — Causal-LLM struggles with indirect causal chains; proposed directions are causal prompting with domain priors, uncertainty-aware embeddings from noisy sources, and multimodal causal inference
 
 ## Summary
 
-- Eight domains; **molecules and knowledge graphs are the only two with real zero-shot or cross-dataset transfer results**
-- Molecular GFMs pretrain on either ~120M atomic systems with energy/force labels or ~10–100M unlabelled 2D molecules; these are different literatures with different benchmarks
-- Molecules are mature because chemistry supplies a shared vocabulary for free, not because the methods are better than elsewhere
-- The scaling and transfer numbers come with caveats the paper reports and then sets aside: regime dependence, modality dependence, and random splits
-- The paper states that molecular semantics live at the subgraph level, and no entry in its molecular table is built on a subgraph-level view
+- Three design principles: domain-specific expertise, task-agnostic representations, interpretability and trustworthiness; for molecules the chapter states that semantic units such as rings and functional groups are preserved at the subgraph level
+- Pretraining corpora in the molecular section range from ~120M atomic systems with energy/force labels (JMP) and 10M atomic structures (DPA-2) to 10M (GROVER) and 100M (GraphsGPT) unlabelled molecules
+- Hybrid GNN–LLM models are the largest group in the molecular table, and most of them cast tasks as question answering
+- The survey's summary of molecular scaling findings: results depend on modality, data regime, data split and model capacity
+- Reported zero-shot or cross-dataset transfer results in the chapter include molecules (CLAMP), knowledge graphs (ULTRA, UltraQuery) and temporal graphs (MiNT)
 
 ## References
 
@@ -111,4 +115,4 @@ The design principle quoted at the top — that molecular semantics live at the 
 - Shoghi et al., [From Molecules to Materials: Pre-training Large Generalizable Models for Atomic Property Prediction](https://arxiv.org/abs/2310.16802), *ICLR* (2024) — JMP; ~120M systems, 59% average improvement over scratch, 34/40 tasks
 - Liu et al., [Multi-modal Molecule Structure-text Model for Text-based Retrieval and Editing](https://arxiv.org/abs/2212.10789), *Nat. Mach. Intell.* (2023) — MoleculeSTM; 280k structure–text pairs, zero-shot retrieval and editing
 - Rong et al., [Self-Supervised Graph Transformer on Large-Scale Molecular Data](https://arxiv.org/abs/2007.02835), *NeurIPS* (2020) — GROVER; 100M parameters on 10M unlabelled molecules
-- Chen et al., [Uncovering Neural Scaling Laws in Molecular Representation Learning](https://arxiv.org/abs/2309.15123), *NeurIPS* (2023) — the modality, split and capacity caveats cited above
+- Chen et al., [Uncovering Neural Scaling Laws in Molecular Representation Learning](https://arxiv.org/abs/2309.15123), *NeurIPS* (2023) — the modality, regime, split and capacity findings summarised above

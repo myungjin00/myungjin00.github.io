@@ -3,7 +3,7 @@ title: "GEO 번호 하나에서 count 행렬까지"
 date: 2026-06-12
 description: "GSE·GSM·GPL·SRR이 각각 무엇을 가리키나 · SRA에서 FASTQ 꺼내기 · FASTQ 한 레코드에 든 것과 FastQC가 말하는 것 · 트리밍·정렬 또는 유사정렬·카운팅 · annotation 버전이 왜 method의 일부인가 · 그리고 제출자의 count를 그냥 쓸 때"
 category: tutorial
-updated: 2026-07
+updated: 2026-12
 lang: ko
 group: geo-fastq
 topic: Bioinformatics
@@ -46,7 +46,7 @@ gzip SRR12345678_*.fastq      # fasterq-dump는 압축 없이 쓰고, 파일이 
 
 `--split-files`는 paired-end run의 두 짝을 `_1`·`_2`에 나눠 쓴다 (fasterq-dump의 기본값인 `--split-3`도 같고, 짝이 없는 read는 세 번째 파일로 보낸다). 두 짝을 한 파일로 합쳐 버리고 — `--split-spot`, 또는 split 옵션 없이 돌린 예전 `fastq-dump` — paired를 single로 다루는 것이 흔하고 조용한 오류다.
 
-연구 전체라면 직접 스크립트 짜는 것보다 파이프라인이 낫다.
+연구 전체라면 직접 짠 스크립트 대신 검증된 파이프라인을 쓸 수도 있다.
 
 ```bash
 nextflow run nf-core/fetchngs --input ids.csv --outdir fastq/   # ids.csv: 한 줄에 accession 하나
@@ -77,7 +77,7 @@ fastqc *.fastq.gz -o qc/ -t 8
 multiqc qc/ -o qc/
 ```
 
-파일마다 FastQC를 돌리고 **MultiQC로 하나의 보고서로 합친다.** 샘플이 40개면 개별 보고서는 읽을 수 없고, 어느 샘플이 나머지와 다른가만이 의미 있는 질문이다.
+파일마다 FastQC를 돌리고 **MultiQC로 하나의 보고서로 합친다.** 샘플이 40개면 개별 보고서끼리 비교하기 어렵고, 주된 질문은 어느 샘플이 나머지와 다른가다.
 
 | 모듈 | 무슨 뜻인가 |
 | --- | --- |
@@ -87,7 +87,7 @@ multiqc qc/ -o qc/
 | duplication | RNA-seq에서는 높은 게 정상 — 많이 발현된 유전자는 실제로 중복된다 |
 | overrepresented sequences | 대개 rRNA나 adapter. 걱정하기 전에 찾아본다 |
 
-<mark>FastQC는 유전체 시퀀싱용으로 만들어졌고, 빨간 X 중 일부는 RNA-seq에서 정상이다.</mark> duplication과 read 앞부분의 염기 조성 편향이 괜히 사람을 놀라게 하는 대표적인 항목인데, 후자는 random priming 편향이라 원래 그렇다.
+<mark>FastQC는 유전체 시퀀싱용으로 만들어졌고, 빨간 X 중 일부는 RNA-seq에서 정상이다.</mark> duplication과 read 앞부분의 염기 조성 편향이 문제가 없는데도 자주 경고가 뜨는 대표적인 항목인데, 후자는 random priming 편향이라 원래 그렇다.
 
 ## 트리밍, 그다음 정량
 
@@ -117,7 +117,7 @@ fastp -i r_1.fq.gz -I r_2.fq.gz -o t_1.fq.gz -O t_2.fq.gz --detect_adapter_for_p
 salmon quant -i idx -l A -1 t_1.fq.gz -2 t_2.fq.gz -o out/
 ```
 
-대부분의 차등 발현 작업에서는 salmon이 올바른 기본값이다. 10배가량 싸고, 유전자 수준 count가 정렬 경로와 거의 일치한다.
+대부분의 차등 발현 작업에서는 salmon을 흔히 기본값으로 쓴다. 훨씬 싸게 돌고, 유전자 수준 count가 정렬 경로와 거의 일치한다.
 
 ## 조용히 분석을 망치는 것들
 
@@ -129,11 +129,11 @@ salmon quant -i idx -l A -1 t_1.fq.gz -2 t_2.fq.gz -o out/
 
 ## 이 전부를 건너뛰어도 될 때
 
-많은 GSE가 처리된 count 행렬을 보조 파일로 함께 올린다. 그걸 쓰는 건 정당하고 대개 옳다. 다만 무엇을 받아들이는지는 알아야 한다.
+많은 GSE가 처리된 count 행렬을 보조 파일로 함께 올린다. 그걸 쓰는 건 정당하고, 대신 다음을 함께 받아들이게 된다.
 
 - **남의 파이프라인**이 만든 것이다. 그쪽 정렬기, 그쪽 annotation 버전.
-- 내가 만든 count와 합치면 파이프라인 효과인 배치 효과가 생긴다.
-- **여러 연구를 합치는 중이라면**, 하나의 파이프라인으로 FASTQ부터 전부 다시 정량하는 것이 비교 가능한 행렬을 얻는 유일한 방법인 경우가 많다.
+- 직접 만든 count와 합치면 파이프라인 효과인 배치 효과가 생긴다.
+- **여러 연구를 합치는 중이라면**, 하나의 파이프라인으로 FASTQ부터 전부 다시 정량하는 것이 비교 가능한 행렬을 얻는 표준적인 방법이다.
 
 연구 하나, 질문 하나라면 보조 count를 쓴다. 여러 연구를 합친다면 FASTQ부터 시작한다.
 
@@ -146,11 +146,11 @@ salmon quant -i idx -l A -1 t_1.fq.gz -2 t_2.fq.gz -o out/
 - 요즘 정렬기에서는 트리밍이 선택인 경우가 많다
 - 유전자 count는 **salmon**, 정렬이 필요하면 **STAR**. 그리고 DESeq2 전에 `tximport`
 - **annotation 버전·strandedness·paired 처리**, 이 셋이 조용히 분석을 망친다
-- 제출자 count는 연구 하나에는 괜찮고, 여러 연구를 합칠 때는 틀린 선택이다
+- 제출자 count는 연구 하나에는 맞고, 여러 연구를 합칠 때는 잘 맞지 않는다
 
 ## 참고
 
 - [GEO 문서](https://www.ncbi.nlm.nih.gov/geo/info/overview.html) · [SRA toolkit](https://github.com/ncbi/sra-tools)
-- [nf-core/rnaseq](https://nf-co.re/rnaseq), [nf-core/fetchngs](https://nf-co.re/fetchngs) — 직접 스크립트 짜는 대신 쓸 만한 파이프라인
+- [nf-core/rnaseq](https://nf-co.re/rnaseq), [nf-core/fetchngs](https://nf-co.re/fetchngs) — 커뮤니티가 관리하는 파이프라인
 - Patro et al., [Salmon provides fast and bias-aware quantification of transcript expression](https://doi.org/10.1038/nmeth.4197), *Nat. Methods* (2017)
 - Soneson, Love & Robinson, [Differential analyses for RNA-seq: transcript-level estimates improve gene-level inferences](https://doi.org/10.12688/f1000research.7563.2), *F1000Research* (2016) — `tximport`가 존재하는 이유

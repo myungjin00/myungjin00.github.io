@@ -1,9 +1,9 @@
 ---
 title: "Activity cliffs"
 date: 2025-08-22
-description: "Pairs of near-identical molecules with very different activity · why the similarity principle fails exactly where it matters · how SALI and MoleculeACE define a cliff · why descriptor models often beat deep ones here · how to report cliff performance honestly"
+description: "Pairs of near-identical molecules with very different activity · where the similarity principle breaks down · how SALI and MoleculeACE define a cliff · how descriptor models compare with deep ones on cliffs · how cliff performance is reported"
 category: concept
-updated: 2025-09
+updated: 2026-12
 lang: en
 group: activity-cliff
 topic: Cheminformatics
@@ -66,26 +66,26 @@ The threshold rule is what benchmarks use, because it produces a clean subset yo
 
 ## Why they break models
 
-A model trained on a dataset learns, implicitly, a smooth function over chemical space. Feed it two neighbours and it returns two similar numbers — that is the inductive bias, and 90% of the time it is correct.
+A model trained on a dataset learns, implicitly, a smooth function over chemical space. Feed it two neighbours and it returns two similar numbers — that is the inductive bias, and for most pairs it holds.
 
-At a cliff the correct answer is two very different numbers for two nearly identical inputs. A smooth model splits the difference: it overestimates the weak compound and underestimates the potent one. <mark class="blue">Both predictions are wrong, and the error is largest exactly on the compounds medicinal chemists care about, because a cliff is where the structure–activity relationship (SAR) carries real information.</mark>
+At a cliff the correct answer is two very different numbers for two nearly identical inputs. A smooth model splits the difference: it overestimates the weak compound and underestimates the potent one. <mark class="blue">Both predictions are off, and the error is largest on cliff compounds, which are where the structure–activity relationship (SAR) is most informative for compound optimisation.</mark>
 
-This is the uncomfortable result from MoleculeACE: on 30 ChEMBL bioactivity sets, <mark>descriptor- and fingerprint-based models with classical regressors (support vector machine; SVM, gradient boosting) matched or beat message-passing neural networks on the cliff subsets</mark>, even where the neural models won on the full test set. More capacity did not buy sensitivity to small structural changes.
+MoleculeACE measured this on 30 ChEMBL bioactivity sets: <mark>descriptor- and fingerprint-based models with classical regressors (support vector machine; SVM, gradient boosting) matched or beat message-passing neural networks on the cliff subsets</mark>, with SVM on ECFP the best performer on average. The authors report that every method struggled on cliffs, and that overall RMSE and cliff RMSE are highly correlated (r = 0.81 on average) yet overall RMSE alone can overestimate performance on cliff compounds.
 
 ## Where cliffs come from
 
-A cliff is not noise. The usual physical causes:
+A genuine cliff is not noise. The usual physical causes:
 
 - **A hydrogen bond gained or lost.** Replacing an N–H with N–CH₃ removes a donor that was making a key contact.
 - **A steric clash.** One extra methyl does not fit the pocket.
 - **A change in ionisation.** A substituent shifts the pKa, so the compound is charged at physiological pH when it was not.
 - **A conformational lock.** A ring or a fluorine fixes the torsion that the binding pose requires.
 
-All four are about the complex, not the ligand alone — which is why a 2D representation has no way of seeing them. The information is simply not in the input.
+All four are about the complex, not the ligand alone, so a 2D representation captures them only indirectly: the interaction itself is not part of the input.
 
 ## What to do about it
 
-Nothing fully solves this. The honest options:
+No single approach resolves this. Common options:
 
 | Approach | Idea | Limit |
 | --- | --- | --- |
@@ -93,24 +93,24 @@ Nothing fully solves this. The honest options:
 | Scaffold split | force the test set to be structurally novel | moves the problem, does not remove it |
 | Pairwise / Siamese models | predict the *difference* for a pair, not the value | number of pairs grows as $n^2$ |
 | 3D or structure-based features | give the model the interaction it needs | needs a structure; expensive |
-| More local models | reduce smoothing (k-nearest neighbours, lower regularisation) | worse everywhere else |
+| More local models | reduce smoothing (k-nearest neighbours, lower regularisation) | can hurt accuracy elsewhere |
 
-The one thing that always helps is the first row. <mark>A single aggregate RMSE hides cliff performance entirely</mark>, and a model can improve its overall score by getting *more* conservative — that is, worse — on exactly these pairs.
+The first row applies to any model. <mark>A single aggregate RMSE does not show cliff performance</mark>, and a model can improve its overall score by getting *more* conservative — that is, worse — on exactly these pairs.
 
-## Caveats worth keeping
+## Caveats
 
 - **Some cliffs are artefacts.** Activity values pooled across assays, labs, or readouts carry noise of roughly 0.5 log units. A 1-log "cliff" built from two different assays may be measurement error.
 - **Activity is not binding.** A potency difference can come from solubility or permeability rather than from the target.
-- **How many cliff compounds there are varies enormously.** Counting the benchmark’s own files it runs from 8.8% (CHEMBL4203) to 54.0% (CHEMBL4792), with CHEMBL214 at 36.8% and CHEMBL233 at 41.2%. On a small target the test-set cliff subset can be as few as 13 molecules, so report the count alongside the number.
+- **How many cliff compounds there are varies enormously.** Counting the benchmark’s own files it runs from 8.8% (CHEMBL4203) to 54.0% (CHEMBL4792), with CHEMBL214 at 36.8% and CHEMBL233 at 41.2%. On a small target the test-set cliff subset can be as few as 13 molecules, so the count is reported alongside the score.
 
 ## Summary
 
 - An activity cliff is a structurally near-identical pair with a large activity gap — the similarity principle failing locally
 - SALI scores pairs continuously; MoleculeACE's threshold rule (≥10-fold difference + high similarity) is what benchmarks use
 - Smooth models split the difference and get **both** compounds wrong, on exactly the pairs that carry SAR information
-- Descriptor + SVM baselines are competitive with deep models on cliff subsets — capacity is not the missing ingredient
+- Descriptor + SVM baselines are competitive with deep models on cliff subsets
 - The causes are interaction-level (H-bond, sterics, pKa, conformation) and largely invisible to 2D input
-- Always report cliff and non-cliff error separately, with the compound count
+- Reporting cliff and non-cliff error separately, with the compound count, makes cliff performance visible
 
 ## References
 

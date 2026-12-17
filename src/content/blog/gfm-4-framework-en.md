@@ -1,9 +1,9 @@
 ---
 title: "GFM #4 — The unified framework: backbone, pretraining, adaptation"
 date: 2025-07-07
-description: "The paper's actual contribution is a three-slot decomposition · GNN, graph transformer and LLM backbones · supervised, generative and contrastive pretraining and what the pretext task buys · and six ways to adapt, from full fine-tuning to graph prompting"
+description: "Every GFM read as a three-slot decomposition · GNN, graph transformer and LLM backbones · supervised, generative and contrastive pretraining and what the pretext task buys · and six ways to adapt, from full fine-tuning to graph prompting"
 category: review
-updated: 2025-08
+updated: 2026-12
 lang: en
 topic: Graphs
 venue: arXiv
@@ -19,7 +19,7 @@ tags: [review, graph foundation models, pretraining, transfer learning, backbone
 
 Chapter 4 defines the frame the rest of the paper is organised by: **pretrain-then-adapt**, with every published model read as a choice in three slots.
 
-## The decomposition is the contribution
+## Pretrain, then adapt
 
 A GFM (graph foundation model) is pretrained on a diverse collection of graph datasets and then adapted to downstream tasks instead of trained end to end. The two phases, written out:
 
@@ -38,13 +38,13 @@ The chapter's claim is that every GFM in the literature is a choice in **three s
 | **Pretraining** | what the model learns without task labels | supervised, generative, contrastive |
 | **Adaptation** | how pretrained weights become a predictor | fine-tuning, distillation, test-time adaptation, prompting, in-context learning, prototypes |
 
-<mark class="blue">This is the paper's real contribution: not any one of its sections, but the fact that a new paper with a new acronym can be read as three choices and compared to everything else on the same axes.</mark> It also makes the empty cells visible, which a taxonomy organised by publication venue never does.
+<mark class="blue">The chapter presents this as a unified modular framework: decomposing GFMs into the three components supports a systematic understanding of design choices and composability across methods.</mark>
 
 ## Backbone
 
 <figure>
 <img src="/assets/fig/gfm-backbone.png" alt="Three backbone paradigms: graph model, language model, and graph-language co-training" width="2400" height="454" loading="lazy">
-<figcaption><b>Three ways to build the encoder.</b> A graph model, a language model reading a serialised graph, or the two trained together. The third column is where most recent work sits.
+<figcaption><b>Three ways to build the encoder.</b> A graph model, a language model reading a serialised graph, or the two trained together.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; paper figure, Fig. 4</span></figcaption>
 </figure>
 
@@ -62,12 +62,12 @@ The base is [message passing](../gnn-en/): node embeddings are updated by aggreg
 
 Two sub-families:
 
-- **Without auxiliary modules** — pure GNN inductive bias, nothing bolted on. MiniMol, an efficient GNN with shared initialisation, and JMP, with degree-normalised hierarchical updates. Strong in relational domains, weak when the task needs unstructured knowledge.
-- **With auxiliary language models** — an LLM is attached to fix what the GNN cannot do. Two strategies, and the distinction matters: *LLM-enhanced node features*, where the LLM generates text for each node before encoding (TAPE generates a task-specific description per node with a generative model, then a language model turns it into a vector that the GNN consumes — the LLM is preprocessing, and the GNN still does all the structural learning); and *LLM as encoder of node descriptions*, where every node and edge is written into one uniform template and encoded into a shared embedding space (OFA). The second is what buys zero-shot across domains, because a node from an unseen domain still produces a sentence.
+- **Without auxiliary modules** — pure GNN inductive bias, nothing bolted on. MiniMol, an efficient GNN with shared initialisation, and JMP, with degree-normalised hierarchical updates. Strong in domains with rich relational signals; the chapter notes they may struggle where multimodal reasoning or external contextual knowledge is needed.
+- **With auxiliary language models** — an LLM is attached to fix what the GNN cannot do. Two strategies, and the distinction matters: *LLM-enhanced node features*, where the LLM generates text for each node before encoding (TAPE generates a task-specific description per node with a generative model, then a language model turns it into a vector that the GNN consumes — the LLM is preprocessing, and the GNN still does all the structural learning); and *LLM as encoder of node descriptions*, where every node and edge is written into one uniform template and encoded into a shared embedding space (OFA). The chapter credits the second with enabling zero-shot generalisation across domains.
 
 ### Language model as predictor
 
-Pretrained LLMs — BERT with masked prediction, GPT-3 with next-token prediction — bring in-context learning, chain-of-thought reasoning and zero-shot generalisation. Applied to graphs, the graph is turned into a text sequence: LangGFM uses natural-language templates, BeyondText asks the model to recover graph structure through prompts, GLM tunes prompts with reinforcement learning. The limitation is the obvious one — there is no inductive bias for complex topology, so the model has to re-derive adjacency from text every time.
+Pretrained LLMs — BERT with masked prediction, GPT-3 with next-token prediction — bring in-context learning, chain-of-thought reasoning and zero-shot generalisation. Applied to graphs, the graph is turned into a text sequence: LangGFM uses natural-language templates, BeyondText asks the model to recover graph structure through prompts, GLM tunes prompts with reinforcement learning. The limitation the chapter names is the lack of inductive bias for complex topology, since the structure reaches the model only through text.
 
 With auxiliary modules, GNN-encoded structure is aligned to the language model's input space: GraphGPT uses instruction tuning plus contrastive alignment, GraphTranslator adds structure-aware regularisation, LLaGA retrieves task-relevant subgraphs.
 
@@ -87,7 +87,7 @@ Here the GNN and the LLM are **co-equal** learners rather than one serving the o
 
 <figure>
 <img src="/assets/fig/gfm-pretrain.png" alt="Supervised, generative and contrastive pretraining strategies" width="2400" height="1092" loading="lazy">
-<figcaption><b>Where the training signal comes from.</b> Supervised pretraining uses labels; generative pretraining reconstructs the data; contrastive pretraining learns by telling things apart. Only the last two scale, because only they need no labels.
+<figcaption><b>Where the training signal comes from.</b> Supervised pretraining uses labels; generative pretraining reconstructs the data; contrastive pretraining learns by telling things apart. The chapter notes that reliance on labels limits the scalability of supervised pretraining.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; paper figure, Fig. 5</span></figcaption>
 </figure>
 
@@ -101,23 +101,23 @@ Pretraining is what lets the model acquire transferable knowledge from large-sca
 
 **Supervised pretraining** uses labelled graphs to learn task-relevant representations, which aligns pretraining with downstream objectives and converges faster. The cost is labels at scale, so it is usually mixed with self-supervision. OFA unifies diverse prediction tasks through *nodes-of-interest*; PRODIGY generates subgraph tasks by structural and semantic decomposition.
 
-**Generative pretraining** models the data distribution itself, with no labels. Auto-regressive methods factor the joint probability into sequential conditionals and generate nodes and edges step by step with history — GraphRNN, MolecularRNN for molecules, a transformer-based auto-regressive GraphGPT, and edge-by-edge variants. Auto-encoding methods instead mask part of the input and reconstruct it from visible context, BERT-style: mask node or edge features, or mask structure, encode with a GNN, and let specialised heads predict what was hidden.
+**Generative pretraining** models the data distribution itself, with no labels. Auto-regressive methods factor the joint probability into sequential conditionals and generate nodes and edges step by step with history — GraphRNN, MolecularRNN for molecules, a transformer-based auto-regressive GraphGPT (a different model from the instruction-tuned GraphGPT above), and edge-by-edge variants. Auto-encoding methods instead mask part of the input and reconstruct it from visible context, BERT-style: mask node or edge features, or mask structure, encode with a GNN, and let specialised heads predict what was hidden.
 
 **Contrastive pretraining** learns by discrimination, in two flavours. *Instance-instance* treats two views of the same node as a positive pair and other nodes as negatives, optimising InfoNCE; its weakness is the positive-pair assumption, which breaks under weak homophily — neighbouring nodes not tending to be alike — or noisy graphs, because "two views of the same node" stops being a safe notion of sameness. *Instance-context* aligns a local node embedding with a global graph summary instead, which is Deep Graph Infomax (DGI) — mutual-information discrimination between a real node-graph pair and a corrupted one, typically built by shuffling node features. This is where [self-supervised learning](../learning-paradigms-en/) on graphs does its work.
 
-## What the pretext task actually buys
+## Comparing the pretraining strategies
 
 The discussion subsection declares no winner:
 
 - Supervised — task-aligned and fast, but needs large, high-quality labels. Best when the label-rich pretraining task resembles the downstream one.
-- Generative — scalable and label-free, but weak task specificity. <mark>Reconstruction quality is not downstream performance.</mark>
+- Generative — scalable and label-free, but weak task specificity. <mark>Reconstruction-based objectives do not always correlate with downstream performance.</mark>
 - Contrastive — strong discriminative representations, but sensitive to the choice of augmentation and computationally heavy.
 
 ## Adaptation
 
 <figure>
 <img src="/assets/fig/gfm-adaptation.png" alt="Six adaptation strategies for a pretrained graph foundation model" width="2400" height="944" loading="lazy">
-<figcaption><b>Six ways to use what was pretrained.</b> They differ mainly in how much of the model you are still allowed to change &mdash; every parameter in fine-tuning, a whole new student in distillation, none at all in in-context learning.
+<figcaption><b>Six ways to use what was pretrained.</b> One way they differ is how much of the model is still updated &mdash; every parameter in fine-tuning, a whole new student in distillation, none at all in in-context learning.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; paper figure, Fig. 6</span></figcaption>
 </figure>
 
@@ -146,22 +146,26 @@ A few of these need unpacking.
 
 **Graph prompting** steers a frozen model with learnable prompt vectors. Data-level prompting changes the input graph itself — appending a prompt structure to what the model reads; representation-level prompting acts on the internal representation instead, gating or shifting the vector the model has already computed. All in One and IA-GPL sit here.
 
-**In-context learning (ICL)** puts demonstration examples in the input, as with GPT-3, and needs no parameter update. It is mostly applied to text-attributed graphs, where nodes and edges carry descriptions, and the hard part is specific to graphs: data points are non-i.i.d. (non-independent and identically distributed) and structurally dependent, so you cannot pick demonstrations by sampling. AskGNN uses a GNN as a retriever for relevant demonstrations; retrieval-augmented generation pulls examples from external memory; selection by combined semantic and structural similarity is the general answer.
+**In-context learning (ICL)** puts demonstration examples in the input, as with GPT-3, and needs no parameter update. It is mostly applied to text-attributed graphs, where nodes and edges carry descriptions, and the hard part is specific to graphs: data points are non-i.i.d. (non-independent and identically distributed) and structurally dependent, so demonstrations cannot simply be sampled as if they were independent. AskGNN uses a GNN-based retriever that selects demonstrations by structural and semantic similarity; retrieval-augmented generation pulls relevant samples from an external memory or the training set.
 
 **Prototype learning** replaces the classifier with class centroids and classifies by distance to the nearest prototype. Prototypes either come from node representations — the average of the labelled nodes' embeddings, which is parameter-free — or from extra **learnable class nodes** added to the graph as a bipartite structure, so message passing computes the prototype. PRODIGY uses the second.
 
-## What I would question
+## Limitations noted by the authors
 
-The middle row of the pretext-task comparison is the one I would underline, for the same reason as in my [transfer learning](../transfer-learning-en/) note: a pretext task can be solved well and still leave an encoder carrying nothing the downstream task needs, and for contrastive objectives the sensitivity only moves into the augmentation — which on molecules means perturbing a graph can change the property being predicted.
+Each of the chapter's three discussion subsections ends with the costs of the options it compares. Beyond the tables above:
+
+- **Backbones** — graph backbones need auxiliary encoders or ad-hoc fusion to bring in textual or multimodal information; language backbones rely on sequential representations that can obscure topology and give suboptimal results where precise relational reasoning is needed; hybrids add memory and compute overhead and need careful pretraining or alignment to avoid modality collapse or overfitting
+- **Pretraining** — the cost of large, high-quality labels limits the scalability and generality of supervised pretraining; contrastive methods are sensitive to augmentations, sampling strategies and the availability of informative negatives, and the loss is expensive on large or densely connected graphs
+- **Adaptation** — adaptive and parameter-efficient fine-tuning may underperform when the task distribution departs from the pretraining regime; test-time adaptation assumes test data arrives sequentially or in batches; prompts may not generalise across tasks or domains without re-optimisation; prototype learning assumes well-formed class clusters, which may not hold in noisy or heterophilic graphs
 
 ## Summary
 
-- Every GFM decomposes into **backbone × pretraining × adaptation**, and that decomposition is the paper's contribution
+- Every GFM decomposes into **backbone × pretraining × adaptation**, the chapter's unified framework
 - Backbones are graph, language or hybrid; graph gives structural fidelity, language gives zero-shot and multimodal reach, hybrid gives both and costs more
-- Attaching an LLM to a GNN comes in two forms: generate text features before encoding, or encode uniform node descriptions into a shared space — only the second buys cross-domain zero-shot
+- Attaching an LLM to a GNN comes in two forms: generate text features before encoding, or encode uniform node descriptions into a shared space — the second is credited with cross-domain zero-shot generalisation
 - Co-training treats the two as equals: contrastive alignment in a shared space, or EM-style alternation with pseudo-labels (GLEM)
 - Pretraining is supervised, generative or contrastive; contrastive splits into instance-instance (InfoNCE) and instance-context (DGI)
-- No pretext task dominates: supervised needs labels, generative reconstruction does not track downstream performance, contrastive depends on the augmentation
+- No pretext task dominates: supervised needs labels, generative reconstruction does not always track downstream performance, contrastive depends on the augmentation
 - Adaptation runs from full fine-tuning through PEFT, distillation, test-time adaptation, graph prompting, in-context learning and prototypes — in-context learning mostly assumes text-attributed graphs
 
 ## References

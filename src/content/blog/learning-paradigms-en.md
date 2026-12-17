@@ -3,7 +3,7 @@ title: "Supervised, unsupervised and self-supervised learning"
 date: 2024-11-15
 description: "Three paradigms split by where the label comes from · supervised, unsupervised, self-supervised · masking and contrastive learning · why augmentation is risky on molecules"
 category: concept
-updated: 2024-12
+updated: 2026-12
 lang: en
 group: paradigms
 topic: Machine learning
@@ -70,7 +70,7 @@ No answers at all. The goal is to find structure in the data itself.
 
 Single-cell RNA-seq (scRNA-seq) analysis is a good example. You cluster tens of thousands of cells, look at the result on a UMAP, and only then label each cluster with a cell type. The clustering itself had no answers to learn from.
 
-> Evaluation is the fundamental weakness here. With nothing to predict, "did it work" has no clean definition.
+> Evaluation is the main difficulty here. With nothing to predict, "did it work" has no clean definition.
 
 ## Self-supervised
 
@@ -96,12 +96,7 @@ $$
 
 The design question is how to produce "two views of the same thing". The usual answer is **augmentation** — deleting an atom, dropping a subgraph. For molecules that is risky: <mark>change one atom and it is a different molecule.</mark>
 
-<figure>
-<img src="/assets/fig/dual-view-paracetamol.svg" alt="The atom graph and the junction tree of paracetamol, side by side" loading="lazy" />
-<figcaption><b>One molecule, two graphs.</b> On the left every atom is a node. On the right a node is a whole ring, a single bond, or an atom where three or more of them meet, so the six-membered ring collapses from six nodes to one and the graph loses its cycles entirely. Computed with RDKit and the decomposition of Jin et al. (2018).</figcaption>
-</figure>
-
-> There is a way around it. Represent a molecule both as an **atom graph** and as a **junction tree**, and the two are already two views of the same thing — a positive pair for free, with no augmentation. That is the approach I took in [SJoINT](../../projects/sjoint/).
+> Another option avoids augmentation: use two different **representations** of the same molecule, such as a SMILES string and a graph, or a 2D graph and a 3D conformer. Because both representations describe the same molecule, nothing is perturbed, and the pair can serve as a positive pair.
 
 ## Supervised, unsupervised and self-supervised compared
 
@@ -113,7 +108,7 @@ The design question is how to produce "two views of the same thing". The usual a
 
 In practice the pipeline runs **self-supervised → supervised**: learn representations from hundreds of thousands of unlabelled molecules, then finish on a few thousand labelled ones. That link is the subject of [the next part](../transfer-learning-en/).
 
-> **The general view.** BERT is the clearest example: hiding 15% of a sentence and predicting it teaches a model language without a single human annotation. Masking an atom and predicting it is the same idea moved to molecules; SimCLR is the contrastive counterpart for images.
+> **The general view.** BERT is a well-known example: hiding 15% of a sentence and predicting it teaches a model language without a single human annotation. Masking an atom and predicting it is the same idea moved to molecules; SimCLR is the contrastive counterpart for images.
 
 ## Summary
 
@@ -121,10 +116,10 @@ In practice the pipeline runs **self-supervised → supervised**: learn represen
 - Supervised: a person labels it — accurate but expensive
 - Unsupervised: no labels — structure is visible, evaluation is not
 - Self-supervised: the data labels itself — which unlocks unlabelled data
-- For molecules, self-supervised pre-training followed by supervised fine-tuning is the standard
+- For molecules, self-supervised pre-training followed by supervised fine-tuning is a common pipeline
 
 ## References
 
 - Devlin et al., [BERT](https://arxiv.org/abs/1810.04805) (2018) — the canonical masking objective
-- Chen et al., [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — the standard contrastive setup
-- Hu et al., [Strategies for Pre-training Graph Neural Networks](https://arxiv.org/abs/1905.12265) (ICLR 2020) — the first systematic treatment for molecular graphs
+- Chen et al., [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — a widely used contrastive setup
+- Hu et al., [Strategies for Pre-training Graph Neural Networks](https://arxiv.org/abs/1905.12265) (ICLR 2020) — an early systematic study for molecular graphs

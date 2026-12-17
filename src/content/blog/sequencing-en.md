@@ -3,7 +3,7 @@ title: "Sequencing: what the machine actually gives you"
 date: 2026-11-13
 description: "A sequencer does not read a molecule end to end · it reads short fragments, many times over · what a read, depth and coverage are · why reads come in pairs · and what is in a FASTQ file"
 category: concept
-updated: 2026-11
+updated: 2026-12
 lang: en
 group: sequencing
 topic: Bioinformatics
@@ -11,7 +11,7 @@ subtopic: Sequencing
 tags: [sequencing, NGS, FASTQ, reads, coverage]
 ---
 
-Every RNA-seq analysis I do starts from a count matrix, and the [note on getting there](../geo-fastq-en/) starts from a FASTQ file. This is the step before that: what the machine does, and why the data arrives in the shape it does.
+An RNA-seq analysis usually starts from a count matrix, and the [note on getting there](../geo-fastq-en/) starts from a FASTQ file. This is the step before that: what the machine does, and why the data arrives in the shape it does.
 
 ## A sequencer reads fragments, not molecules
 
@@ -46,7 +46,7 @@ A fragment can be read from both ends. That gives two reads — a **pair** — w
 - **Single-end**: one read per fragment. Cheaper, enough for counting genes.
 - **Paired-end**: both ends. The pair pins down position better, which matters for splicing, structural variants and repetitive regions.
 
-Most of the bulk RNA-seq I work with is paired-end, and the pairing shows up as two FASTQ files per sample, `_1` and `_2`, with the same read names in the same order.
+Much current bulk RNA-seq is paired-end, and the pairing shows up as two FASTQ files per sample, `_1` and `_2`, with the same read names in the same order.
 
 ## Long reads, briefly
 

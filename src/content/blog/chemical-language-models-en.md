@@ -1,9 +1,9 @@
 ---
 title: "Molecules as sentences: what a SMILES language model learns"
 date: 2025-05-16
-description: "SMILES is a string with a grammar, so every method built for text transfers · tokenisation is the first real decision · what masked-token pretraining actually teaches · the lineage from 18.7 million strings to 1.1 billion · what the string loses that a graph keeps · and why numbers from two papers rarely compare"
+description: "SMILES is a string with a grammar, so every method built for text transfers · tokenisation is the first real decision · what masked-token pretraining actually teaches · the lineage from 18.7 million strings to 1.1 billion · what the string loses that a graph keeps · and why numbers from two papers are hard to compare"
 category: concept
-updated: 2026-11
+updated: 2026-12
 lang: en
 group: chemical-language-models
 topic: Cheminformatics
@@ -11,7 +11,7 @@ subtopic: Representation
 tags: [SMILES, language models, pretraining, molecular property prediction]
 ---
 
-A molecule can be written down as a string, and once it is a string every method built for text applies to it unchanged. That is the whole idea. The interesting part is what the notation quietly costs, and how little the published comparisons settle.
+A molecule can be written down as a string, and once it is a string every method built for text applies to it unchanged. This note covers that idea, what the notation costs, and what the published comparisons can and cannot show.
 
 Prose written *about* a drug — indications, mechanisms, side effects, abstracts — is a different input with a different failure mode, and it has [its own note](../biomedical-text-encoders-en/).
 
@@ -19,15 +19,15 @@ Prose written *about* a drug — indications, mechanisms, side effects, abstract
 
 A SMILES (simplified molecular-input line-entry system) string has a **grammar** — brackets nest, rings open and close in pairs, branches balance — and a **finite vocabulary** of element symbols, bond marks and syntax characters. A valid string parses; an invalid one does not.
 
-So if a molecule is a sentence, tokenise it, mask part of it, predict the missing part, fine-tune on a small labelled set. The transformer implementations, the training loops and the pretrained-model hubs all work as they are, and nobody has to write a graph library.
+So if a molecule is a sentence, tokenise it, mask part of it, predict the missing part, fine-tune on a small labelled set. The transformer implementations, the training loops and the pretrained-model hubs all work as they are, and no graph library is needed.
 
-This is also why these models exist at all. Labelled molecules are scarce and unlabelled structures are not, so the field wanted [pretraining](../transfer-learning-en/), and text is where pretraining was already solved.
+This is also why these models exist at all. Labelled molecules are scarce and unlabelled structures are not, so the field wanted [pretraining](../transfer-learning-en/), and text is where pretraining was already established.
 
 ## Tokenisation is the first real decision
 
 Not obvious, and it changes what the model can represent.
 
-**Character level** is the naive choice and it is wrong. It splits `Cl` into `C` and `l`, inventing a carbon that is not there and a character that means nothing.
+**Character level** is the simplest choice, but it splits `Cl` into `C` and `l`, inventing a carbon that is not there and a character that means nothing.
 
 **Atom-level regular expressions** keep two-character element symbols (`Cl`, `Br`) and bracketed atoms (`[N+]`, `[O-]`, `[C@@H]`) together as single units.
 
@@ -51,23 +51,23 @@ re.findall(pattern, smi)
 
 24 characters become 17 units, and the chlorine survives.
 
-Worth saying plainly: **a SMILES token is not a word.** A `c` has no meaning on its own — it is an aromatic carbon only because of what surrounds it. Parentheses carry no content, they delimit a branch. And a ring-closure digit is a **pointer**: the `1` appears twice and its job is to say that those two atoms are bonded. <mark>Nothing in the vocabulary says so, and the model has to learn it from co-occurrence.</mark>
+**A SMILES token is not a word.** A `c` has no meaning on its own — it is an aromatic carbon only because of what surrounds it. Parentheses carry no content, they delimit a branch. And a ring-closure digit is a **pointer**: the `1` appears twice and its job is to say that those two atoms are bonded. <mark>Nothing in the vocabulary says so, and the model has to learn it from co-occurrence.</mark>
 
-One practical warning, because it is invisible when it happens: the tokeniser a checkpoint serves is not always the one it was trained with. Loading `DeepChem/ChemBERTa-77M-MLM` through `AutoTokenizer` silently drops `l`, `r`, `+`, `H`, `[`, `]` and `@`, so chlorine arrives as carbon and stereochemistry disappears — measured, with the fix, in the [HuggingFace note](../huggingface-practice-en/).
+A practical caveat, since the failure is silent: the tokeniser a checkpoint serves is not always the one it was trained with. Loading `DeepChem/ChemBERTa-77M-MLM` through `AutoTokenizer` silently drops `l`, `r`, `+`, `H`, `[`, `]` and `@`, so chlorine arrives as carbon and stereochemistry disappears — measured, with the fix, in the [HuggingFace note](../huggingface-practice-en/).
 
 ## What the pretraining objective teaches
 
 | objective | direction | what you get out |
 | --- | --- | --- |
-| masked-token prediction (BERT-style) | bidirectional | a **representation** — the encoder sees both sides of the gap, which is what you want for a property |
+| masked-token prediction (BERT-style) | bidirectional | a **representation** — the encoder sees both sides of the gap, which suits property prediction |
 | autoregressive next-token (GPT-style) | left to right | a **generator** — it can sample new strings, and its representation is one-sided |
 | contrastive | needs **two views** | an embedding space shaped by what counts as the same molecule |
 
-The third is where molecules are awkward. A contrastive objective needs a positive pair, and in images you make one by augmenting twice — but [almost no transformation of a molecule preserves the label](../augmentation-en/), so the pair becomes the assumption you are least sure of.
+The third is where molecules are awkward. A contrastive objective needs a positive pair, and in images you make one by augmenting twice — but [almost no transformation of a molecule preserves the label](../augmentation-en/), so the choice of positive pair becomes the least certain assumption.
 
-MLM (masked language modelling) is the default, and it is worth being precise about what it learns. Masking 15% of the units and predicting them back rewards two things: **the syntax of the string**, and **which fragments occur together**. To fill the gap in `c1ccc?cc1` the model needs to know that aromatic rings are written six-membered and that the ring must close. To fill `[N+](=O)[O-]` it needs to know how a nitro group is spelled.
+MLM (masked language modelling) is the default objective, and what it learns can be stated precisely. Masking 15% of the units and predicting them back rewards two things: **the syntax of the string**, and **which fragments occur together**. To fill the gap in `c1ccc?cc1` the model needs to know that aromatic rings are written six-membered and that the ring must close. To fill `[N+](=O)[O-]` it needs to know how a nitro group is spelled.
 
-<mark class="blue">So masked-token prediction on SMILES teaches the grammar of the notation and the co-occurrence statistics of fragments. Chemistry is what you hope falls out of that, and it is not the same thing.</mark>
+<mark class="blue">So masked-token prediction on SMILES teaches the grammar of the notation and the co-occurrence statistics of fragments. Chemical knowledge, if acquired, has to emerge from those statistics; the objective does not target it directly.</mark>
 
 ## The lineage
 
@@ -85,9 +85,9 @@ MLM (masked language modelling) is the default, and it is worth being precise ab
 
 Two things about that table.
 
-**The names are corpus sizes, not model sizes.** `ChemBERTa-77M-MLM` is a 3.4M-parameter model pretrained on 77 million molecules; `MoLFormer-c3-1.1B` is a 46.8M-parameter model trained on 1.1 billion. Both are routinely cited as though the number were the parameter count.
+**The names are corpus sizes, not model sizes.** `ChemBERTa-77M-MLM` is a 3.4M-parameter model pretrained on 77 million molecules; `MoLFormer-c3-1.1B` is a 46.8M-parameter model trained on 1.1 billion. Both are often cited as though the number were the parameter count.
 
-**Most of the progression is corpus size, and the one paper that looked inside found something awkward.** MolBERT ablated its three pretext tasks and reports that predicting 200 computed physicochemical descriptors made the largest single contribution, that masked-token prediction added little, and that the task of judging whether two strings denote the same molecule actually hurt. ChemBERTa-2 reached the same conclusion from the other side: its multi-task regression on computed properties beat masking on every task at the two larger scales. If a model learns more from descriptors it could have calculated than from the strings themselves, the language framing is doing less than it appears to.
+**Most of the progression is corpus size, and the two papers that compared pretext tasks point the same way.** MolBERT ablated its three pretext tasks and reports that predicting 200 computed physicochemical descriptors made the largest single contribution, that masked-token prediction added little, and that the task of judging whether two strings denote the same molecule actually hurt. ChemBERTa-2 reached the same conclusion from the other side: its multi-task regression on computed properties beat masking on every task at the two larger scales. Both results indicate that, at these scales, computed descriptors give a stronger training signal than masked strings alone.
 
 ## What the string loses
 
@@ -99,30 +99,30 @@ Two things about that table.
 
 A 2026 study puts a number on what that costs at prediction time. Rewriting the same molecule in another notation shifted a chemistry language model's solubility predictions by **1.69 log S on average, across 88% of ESOL** — while descriptor models were unaffected, which locates the failure in the string rather than in the task.
 
-Set against [descriptors and fingerprints](../descriptors-fingerprints-en/), the trade is clear: a fingerprint is fixed but states substructure presence directly, while a string is learnable but states almost nothing directly.
+Set against [descriptors and fingerprints](../descriptors-fingerprints-en/), the trade-off is this: a fingerprint is fixed but states substructure presence directly, while a string is learnable but states almost nothing directly.
 
-The one genuine upside of the many-strings property is augmentation. **SMILES enumeration** — generating several valid strings for one molecule — is [the only label-safe transformation of the four](../augmentation-en/) that note considers, and it is safe precisely because the molecule never changed, only the serialisation.
+One practical use of the many-strings property is augmentation. **SMILES enumeration** — generating several valid strings for one molecule — is [the only label-safe transformation of the four](../augmentation-en/) that note considers, and it is safe precisely because the molecule never changed, only the serialisation.
 
 ## Does it beat the graph?
 
-Not cleanly, and the honest answer is that the published tables cannot settle it.
+The published tables do not settle it.
 
-MoLFormer reports beating every baseline on three of the six classification datasets it shares with the graph papers. ChemBERTa's own framing is **competitive with** a directed message-passing network rather than better than it. Those are the claims; the problem is underneath them.
+MoLFormer reports beating every baseline on three of the six classification datasets it shares with the graph papers. ChemBERTa's own framing is **competitive with** a directed message-passing network rather than better than it. Comparing these claims across papers runs into the problems below.
 
 ## Why the published numbers do not line up
 
 Four concrete cases, each documented in the papers themselves.
 
-- **One paper, two split types.** MoLFormer's supplementary text states that its classification table uses scaffold splits and its regression table uses random splits. Its ESOL and FreeSolv RMSEs of 0.28 and 0.23 are therefore random-split numbers, and they get quoted beside scaffold-split RMSEs of 0.8–1.0 and 1.5–2.2 from other papers. Most of that gap is the split.
+- **One paper, two split types.** MoLFormer's supplementary text states that its classification table uses scaffold splits and its regression table uses random splits. Its ESOL and FreeSolv RMSEs of 0.28 and 0.23 are therefore random-split numbers, and they get quoted beside scaffold-split RMSEs of 0.8–1.0 and 1.5–2.2 from other papers. Much of that gap reflects the split.
 - **The same checkpoint, twenty-four points apart.** GROVER published BBBP ROC-AUC around 0.94. GEM and Uni-Mol re-ran the released checkpoints under a chirality-aware scaffold split and got about 0.70. GEM does not diagnose the gap. It reports that public implementations differ on whether scaffold calculation considers chirality, standardises on the chirality-aware one, and separately reruns GROVER’s random-scaffold protocol. A table placing 0.94 beside 0.70 is comparing two benchmarks.
 - **Leaderboard position is not reproducibility.** An end-user audit of the top three models on all 22 TDC (Therapeutics Data Commons) ADMET leaderboards, using only each model's public artifacts, found **only three models** that got through every stage and reproduced their reported numbers, and traced leakage in several of the rest.
 - **The dataset name is not the dataset.** ChemBERTa-2 substituted a single task for two multi-task sets — clinical toxicity for ClinTox, the p53 stress-response pathway for Tox21 — so its "ClinTox" and "Tox21" are not the usual averages. The paper says plainly that it could not benchmark against GROVER because the procedures differ.
 
-<mark>Two numbers reported for BBBP in two different papers are usually not measurements of the same thing.</mark> The mechanism behind the first three is the same one that makes [the choice of split](../data-splitting-en/) decisive and [published MPP (molecular property prediction) numbers hard to transfer](../mpp-en/).
+<mark>Two numbers reported for BBBP in two different papers are often not measurements of the same thing.</mark> The mechanism behind the first three is the same one that makes [the choice of split](../data-splitting-en/) decisive and [published MPP (molecular property prediction) numbers hard to transfer](../mpp-en/).
 
 ## What the independent evaluations find
 
-Studies that fix one protocol and run everything inside it reach a consistent and deflationary answer.
+Studies that fix one protocol and run everything inside it reach broadly consistent answers.
 
 | study | design | finding |
 | --- | --- | --- |
@@ -131,34 +131,34 @@ Studies that fix one protocol and run everything inside it reach a consistent an
 | Deng et al., *Nat. Commun.* **14** (2023) | about 62,800 models; fingerprints vs a SMILES language model vs a graph model | representation learning showed limited benefit over a fingerprint with a random forest on most datasets |
 | Sultan et al., *J. Chem. Inf. Model.* **64** (2024) | five-year review of SMILES transformers | cross-model comparison in this literature is unreliable because splitting is inconsistent and statistics are weak |
 
-So the defensible position is narrow. **No neutral study I have found crowns either the string or the graph**; both land in the same region, and on a few hundred to a few thousand molecules both struggle to beat [a fingerprint with a random forest](../descriptors-fingerprints-en/). Where the language view is predictably strongest is where its premise holds: a large unlabelled corpus and very few labels.
+**None of these independent studies finds a consistent winner between the string and the graph**; both land in the same region, and on a few hundred to a few thousand molecules both are hard-pressed to beat [a fingerprint with a random forest](../descriptors-fingerprints-en/). The setting the language view is designed for is a large unlabelled corpus with very few labels.
 
-What the field did with that non-answer is the useful part. Rather than one view replacing the other, recent work runs **both together** — a language view and a graph view in one model, fused during pretraining or at prediction time. [MoleSG](../molesg-en/) is one version of that argument, and the general case is a question about [multimodal representation](../multimodal-en/).
+Rather than one view replacing the other, recent work runs **both together** — a language view and a graph view in one model, fused during pretraining or at prediction time. [MoleSG](../molesg-en/) is one version of that argument, and the general case is a question about [multimodal representation](../multimodal-en/).
 
 ## SMILES or SELFIES
 
-SELFIES was introduced to make every string decode to a valid molecule, which matters when a model is *generating*. For *predicting*, the evidence does not favour it: a controlled comparison across three architectures, two notations and ten bioactivity datasets found SMILES ahead of SELFIES on classification, and the notation mattering less than the architecture. Use SELFIES where validity is the constraint, not as a general upgrade.
+SELFIES was introduced to make every string decode to a valid molecule, which matters when a model is *generating*. For *predicting*, the evidence so far does not favour it: a controlled comparison across three architectures, two notations and ten bioactivity datasets found SMILES ahead of SELFIES on classification, and the notation mattering less than the architecture. SELFIES is therefore mainly chosen where validity is the constraint.
 
 ## Pairing two views
 
-Pairing a SMILES view with a graph or a [junction tree](../fragmentation-en/) of substructures is an instance of exactly the direction above: not one view winning, but two run together.
+Pairing a SMILES view with a graph view is an instance of exactly the direction above: not one view winning, but two run together.
 
-The open question is the one that applies to every such pair. **The two views have to disagree somewhere, or the pairing is an expensive duplicate.** A SMILES encoder that has learned string statistics and ring-closure bookkeeping may be re-deriving, less precisely, the connectivity the graph already states exactly. If so, the second view buys parameters and training time and nothing else.
+The open question applies to every such pair. **A pairing adds information only if the two views differ somewhere.** A SMILES encoder that has learned string statistics and ring-closure bookkeeping may be re-deriving, less precisely, the connectivity the graph already states exactly. In that case the second view adds parameters and training time without new information.
 
-A benchmark number does not answer that, since a fused model can win for reasons unrelated to fusion. What would answer it is narrower: find the molecules where the two views' predictions diverge, and check whether the divergence is structured or noise.
+A benchmark number does not answer that, since a fused model can win for reasons unrelated to fusion. A more direct test is narrower: find the molecules where the two views' predictions diverge, and check whether the divergence is structured or noise.
 
 ## Summary
 
-- SMILES has a grammar and a finite vocabulary, so the whole text toolchain transfers for free — that is why these models exist
+- SMILES has a grammar and a finite vocabulary, so the whole text toolchain transfers directly — the motivation for these models
 - **Tokenisation matters**: character level breaks `Cl`, an atom-level regex does not, BPE learns fragments and some meaningless units; and the tokeniser a checkpoint ships may not be the one it was trained with
-- Masked-token prediction gives a representation, autoregressive gives a generator, contrastive needs a second view; MLM teaches **syntax and co-occurrence**, not chemistry
+- Masked-token prediction gives a representation, autoregressive gives a generator, contrastive needs a second view; MLM teaches **syntax and co-occurrence** rather than chemistry directly
 - The lineage runs from 18.7 million strings to 1.1 billion, and the model names are **corpus sizes, not parameter counts**
 - MolBERT's ablation and ChemBERTa-2's multi-task result both point the same way: computed descriptors as a pretext task beat masking the strings
 - The string loses permutation invariance, makes bonded atoms distant, and reduces stereochemistry to punctuation — all of which a graph states directly
 - Rewriting one molecule in another notation moves a language model's solubility prediction by **1.69 log S on average**, where descriptor models do not move at all
 - **Cross-paper numbers do not compare** in four ways: split type differs inside a single paper, the same checkpoint reads 0.94 or 0.70 depending on the scaffold convention, a dataset name can stand for one task instead of twelve or of two, and a leaderboard position need not be reproducible at all
 - Independent evaluations put string and graph in the same region, with a fingerprint baseline still competitive on small sets
-- SELFIES earns its place in generation; for property prediction the controlled comparison favours SMILES
+- SELFIES is mainly useful for generation; for property prediction the controlled comparison favours SMILES
 
 ## References
 

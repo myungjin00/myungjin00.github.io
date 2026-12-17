@@ -1,9 +1,9 @@
 ---
-title: "GFM #9 — Dataset resources: what the catalogue contains and what it leaves out"
+title: "GFM #9 — Dataset resources: the benchmark catalogue"
 date: 2025-08-11
-description: "Forty-five datasets across eight domains, sorted by task · the six benchmark collections they come from · no 3D or quantum sets, no regression, no rows for half of chapter 6's tasks · and a node count that means two different things · the chapter lists data and fixes no protocol"
+description: "Forty-five datasets across eight domains, sorted by task · the six benchmark collections they come from · what the table covers, from task types to two node-count conventions · the benchmark limitations the survey states in section 10.3"
 category: review
-updated: 2025-09
+updated: 2026-12
 lang: en
 topic: Graphs
 venue: arXiv
@@ -17,7 +17,7 @@ tags: [review, graph foundation models, benchmarks, datasets, evaluation]
 
 **Series** · [#1 Introduction](../gfm-1-introduction-en/) · [#2 Background](../gfm-2-background-en/) · [#3 Challenges](../gfm-3-challenges-en/) · [#4 Framework](../gfm-4-framework-en/) · [#5 Universal](../gfm-5-universal-en/) · [#6 Task-specific](../gfm-6-task-specific-en/) · [#7 Domain-specific](../gfm-7-domain-specific-en/) · [#8 Theory](../gfm-8-theory-en/) · #9 Datasets · [#10 Unsolved](../gfm-10-open-questions-en/)
 
-**What chapter 9 contains and what it omits** both bear on [chapter 10's](../gfm-10-open-questions-en/) complaint about evaluation: 45 datasets with a task column and a source column, and no column for a split, a metric or an adaptation budget.
+Chapter 9 is a catalogue: one table of about 45 benchmark datasets, a paragraph for each of three tasks and eight domains, and the benchmark collections the datasets come from.
 
 ## What is in the table
 
@@ -34,19 +34,19 @@ Table 14 lists roughly forty-five datasets across eight domains, with columns fo
 | Brain graph | 1 | link | no | ogbl-vessel (3.5M nodes) |
 | Images | 1 | graph | no | Fingerprint |
 
-Two structural facts stand out in that distribution. Molecules are the largest block, and knowledge bases are the largest of the link-only domains (with temporal and brain graphs). Both match where chapter 7 found transfer results.
+Molecules are the largest block, and knowledge bases are the largest of the link-only domains (with temporal and brain graphs).
 
-## Three tasks, and only three
+## Three tasks
 
 The chapter's task section covers **node classification**, **link prediction** and **graph classification**, with one paragraph each.
 
 Node classification needs effective encoding of both node features and neighbourhood structure. Link prediction has to model node similarity from structural proximity and feature compatibility together, often through embeddings that capture higher-order connectivity, and is the task behind recommendation and knowledge-base completion. Graph classification needs graph-level representations that preserve local substructure and global topology at once, usually through hierarchical pooling, and the chapter notes that how well it works depends on identifying the discriminative subgraphs inside a larger structure.
 
-<mark>Three tasks, all classification or link prediction, is the entire task vocabulary of the dataset chapter — while chapter 6 reviewed methods for six tasks and chapter 7 for eight domains.</mark>
+These three are the tasks the chapter describes; question answering, anomaly detection and recommendation, which [chapter 6](../gfm-6-task-specific-en/) reviews as tasks, have no task paragraph here.
 
 ## The eight domains, as the chapter characterises them
 
-Each domain paragraph names the structural property that makes the domain hard rather than only saying what the nodes are.
+Each domain paragraph names a structural property of the domain, in addition to what the nodes and edges represent.
 
 | Domain | The structural property the chapter names |
 | --- | --- |
@@ -59,8 +59,6 @@ Each domain paragraph names the structural property that makes the domain hard r
 | Brain graphs | multi-scale organisation, from neuronal circuits to regions linked by white-matter tracts |
 | Images | spatial relationships, turning grid-structured data into irregular graphs |
 
-The molecular line is the one that connects back to [chapter 8](../gfm-8-theory-en/): bonding constraints are exactly why molecular graphs count as "well-structured", which is the condition under which graph scaling has actually been measured.
-
 ## The source collections
 
 Six collections supply almost everything in the table.
@@ -72,43 +70,34 @@ Six collections supply almost everything in the table.
 - **Graph pattern recognition** — structure-only benchmarks such as ENZYMES and MUTAG, for topology comprehension without text
 - **Special-purpose sets** — brain connectivity (ogbl-vessel), recommendation (MovieLens), social networks (Reddit, Flickr)
 
-Five of the six are built around text attributes or explicitly about their absence, which matches the literature reviewed in chapters 5 and 6 rather than the literature in chapter 7.
+## Coverage notes
 
-## What the catalogue leaves out
+A few properties of the table are worth knowing before using it.
 
-The gaps are not random.
+**No 3D or quantum datasets.** The atomic corpora JMP pretrains on — OC20, OC22, ANI-1x and Transition-1x — have no row, and neither does any other dataset carrying 3D coordinates.
 
-**No 3D or quantum datasets.** The atomic corpora chapter 8's scaling evidence rests on — OC20, OC22, ANI-1x and Transition-1x, the four sources JMP pretrains on — have no row here, and neither does anything else carrying 3D coordinates. The one domain where scaling was measured is the one whose data is missing from the data chapter.
+**Classification and link prediction only.** Every task in the table is node classification, link prediction or graph classification. The molecular rows are classification sets; regression endpoints used in [molecular property prediction](../mpp-en/), such as solubility, lipophilicity and free energy, are not included, and neither are ClinTox and SIDER.
 
-**No regression.** Every task in the table is node classification, link prediction or graph classification. The molecular rows are all classification sets, so the regression endpoints that much of [molecular property prediction](../mpp-en/) actually consists of — solubility, lipophilicity, free energy — are absent, along with ClinTox and SIDER.
+**Tasks from chapter 6 without rows.** Question answering and anomaly detection have no rows, recommendation appears only as MovieLens under social networks, and graph generation, which chapter 6 covers within its graph-level section, has none. The GraphQA benchmark named in chapter 6 is not listed. Among chapter 7's domains, algorithmic and causal graphs have no rows.
 
-**Half of chapter 6's tasks have no data.** Graph generation, question answering and anomaly detection get no rows at all, and recommendation appears only as MovieLens, filed under social networks. The GraphQA benchmark that chapter 6 names is not listed.
+**Two node-count conventions.** Rows from TAGLAS report aggregate totals across a whole collection of graphs — ToxCast at 161,002 nodes and 330,180 edges over 8,575 graphs — while rows from the pattern-recognition benchmark report per-graph averages, marked with a tilde: ZINC at about 20 nodes and 22 edges over 12,000 graphs. ToxCast appears twice, once in each convention.
 
-**Four of chapter 7's domains have no rows.** Heterogeneous graphs, document networks, algorithmic graphs and causal graphs are reviewed as domains and have no entries.
+**ENZYMES is listed under Molecule**, although it is a protein dataset.
 
-**The node count means two different things.** Rows from TAGLAS report aggregate totals across a whole collection of graphs — ToxCast at 161,002 nodes and 330,180 edges over 8,575 graphs — while rows from the pattern-recognition benchmark report per-graph averages, marked with a tilde: ZINC at about 20 nodes and 22 edges over 12,000 graphs. ToxCast in fact appears twice, once each way. A reader comparing column values down the table is comparing two different quantities.
+The table records task and source for each dataset; it does not specify splits, metrics or the number of labelled examples available at adaptation time.
 
-**ENZYMES is filed under Molecule**, which is a protein dataset in a chemistry row.
+## Limitations noted by the authors
 
-## No protocol
-
-The table has a column for the task and a column for the source. It has no column for the split, none for the metric, and none for how many labelled examples a model is allowed at adaptation time.
-
-That is the finding. <mark class="blue">A dataset catalogue without a protocol cannot make two papers comparable, and chapter 9 does not claim to.</mark> Chapter 10 then criticises the graph community's benchmarking culture for inconsistency and reproducibility problems — a criticism the preceding chapter would have answered had it frozen anything.
-
-## What I would question
-
-For molecular property prediction the practical consequence is narrow but real: no row here can be adopted as given, so the protocol has to be fixed locally and reported, which is what the [evaluation protocol](../evaluation-protocol-en/) note is about.
+Chapter 9 itself states no limitations of the catalogue. The survey discusses benchmarks in section 10.3. <mark class="blue">It states that existing graph benchmarks often lack transformative real-world applications, are constructed in ways that do not meaningfully reflect practical use cases, and that the benchmarking culture in the graph community has been criticised for inconsistency and reproducibility issues.</mark> It adds that traditional evaluation on small-scale benchmarks is often insufficient for models this broad, and calls for large-scale benchmarks spanning diverse graph structures, multiple tasks and varying levels of supervision, with metrics for generalisation, robustness and trustworthiness beyond accuracy.
 
 ## Summary
 
 - About 45 datasets across 8 domains; molecules are the largest block and knowledge bases the largest link-only domain
-- Three tasks only — node classification, link prediction, graph classification — against chapter 6's six tasks and chapter 7's eight domains
-- Six source collections, five of which are organised around the presence or absence of text attributes
-- The 3D and quantum datasets that carry chapter 8's scaling result are not in the catalogue
-- No regression targets anywhere, so the molecular rows cover only classification
+- Three tasks are described — node classification, link prediction, graph classification
+- Six source collections supply almost all rows, from text-attributed benchmarks to structure-only pattern-recognition sets
+- The table has no 3D or quantum datasets and no regression targets, and some chapter-6 tasks have no rows
 - The node and edge columns mix aggregate totals with per-graph averages, and ToxCast appears once in each convention
-- No split, no metric, no adaptation budget: the chapter fixes no protocol, which is the premise of the evaluation argument in [part #10](../gfm-10-open-questions-en/)
+- Section 10.3 names the limitations of current graph benchmarks and the evaluation the authors consider necessary, discussed in [part #10](../gfm-10-open-questions-en/)
 
 ## References
 
