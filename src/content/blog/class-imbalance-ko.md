@@ -90,10 +90,10 @@ thr = t[ok][np.argmax(p[:-1][ok])]
 s = m.predict_proba(Xte)[:, 1]
 for name, cut in (("default", 0.5), ("tuned", thr)):
     yh = s >= cut
-    print(name, round(cut, 3), round(precision_score(yte, yh), 3), round(recall_score(yte, yh), 3))
+    print(name, round(cut, 3), "precision", round(precision_score(yte, yh), 3), "recall", round(recall_score(yte, yh), 3))
 
-# default 0.5   precision 0.911  recall 0.295
-# tuned   0.162 precision 0.425  recall 0.532
+# default 0.5 precision 0.911 recall 0.295
+# tuned 0.162 precision 0.425 recall 0.532
 ```
 
 같은 모델, 같은 점수, 그 점수를 읽는 방식만 둘이다. 기본 threshold가 조용히 recall 0.295를 골랐다. 양성의 3분의 1도 못 찾는다는 뜻이고, 스크리닝에서는 아무도 보고하지 않은 실패다. 절단점을 0.162로 옮기면 recall이 거의 두 배가 되고 그 값을 precision으로 치른다. 둘 중 어느 줄이 그냥 더 좋은 것은 아니다. 요점은 0.5가 애초에 결과가 아니었다는 것, 그리고 이 선택을 의도적으로 해야 한다는 것이다.

@@ -111,7 +111,7 @@ counts |>
 4 T cell      664     0.404
 ```
 
-A `tibble` is a data.frame that prints better and does less guessing. Where base R would silently convert, a tibble errors.
+A `tibble` is a data.frame that prints better and does less guessing. Where base R would silently convert or partially match, a tibble warns or errors.
 
 ## Factors
 
@@ -189,7 +189,7 @@ final dispersion estimates
 fitting model and testing
 ```
 
-Those six lines of progress output are the whole method: normalise for depth, estimate per-gene dispersion, shrink it towards the global trend, then test. If a step prints a warning, read it — "few genes with a dispersion estimate" usually means too few replicates.
+Those six lines of progress output are the whole method: normalise for depth, estimate per-gene dispersion, shrink it towards the global trend, then test. If a step prints a warning or falls back to a different dispersion fit, read it — it usually means too few replicates or very low counts.
 
 ```r
 res <- results(dds, contrast = c("condition", "treated", "control"))
@@ -213,6 +213,7 @@ Fold changes for low-count genes come out exaggerated, so shrink them before ran
 res <- lfcShrink(dds, coef = "condition_treated_vs_control", type = "apeglm")
 as.data.frame(res) |>
   tibble::rownames_to_column("gene") |>
+  select(-lfcSE) |>
   filter(padj < 0.05, abs(log2FoldChange) > 1) |>
   arrange(padj) |>
   head(3)
@@ -267,7 +268,7 @@ Print `sessionInfo()` at the end of every analysis script and keep the output. I
 
 ## References
 
-- Wickham & Grolemund, [R for Data Science](https://r4ds.hadley.nz/) — the standard introduction
+- Wickham, Çetinkaya-Rundel & Grolemund, [R for Data Science](https://r4ds.hadley.nz/) — the standard introduction
 - [Bioconductor](https://bioconductor.org/) · [DESeq2 vignette](https://bioconductor.org/packages/DESeq2/)
 - [dplyr](https://dplyr.tidyverse.org/) · [ggplot2](https://ggplot2.tidyverse.org/) · [renv](https://rstudio.github.io/renv/)
 - Love, Huber & Anders, [Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2](https://doi.org/10.1186/s13059-014-0550-8), *Genome Biol.* (2014)

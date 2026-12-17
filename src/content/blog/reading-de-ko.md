@@ -26,7 +26,7 @@ tags: [differential expression, volcano plot, heatmap, visualisation]
 ## volcano
 
 <figure>
-<img src="/assets/fig/volcano.svg" alt="Volcano plot of a simulated young-versus-old comparison, with one pathway marked in a second colour" loading="lazy" />
+<img src="/assets/fig/volcano.svg" alt="모사한 young 대 old 비교의 volcano plot. pathway 하나를 다른 색으로 칠했다" loading="lazy" />
 <figcaption><b>같은 비교를 두 번.</b> 유전자 4,000개, 군마다 샘플 6개를 모사한 것이라 정답을 알고 있다. 두 기준을 다 넘는 건 128개다. <b>왼쪽</b>은 전체 유전자. <b>오른쪽</b>은 pathway 하나를 칠한 것으로, 지질 대사 유전자 60개의 log$_2$ fold change 중앙값이 <b>0.79</b>인데 임계값을 넘는 건 <b>15개</b>뿐이다. <mark class="blue">집합이 함께 움직여도 유전자별 검정은 대부분 놓친다.</mark> 이 글을 쓰면서 모사 데이터로 계산했다.</figcaption>
 </figure>
 
@@ -52,7 +52,7 @@ pathway를 칠하면 volcano가 다른 도구가 된다. *어떤 유전자가 �
 ## heatmap
 
 <figure>
-<img src="/assets/fig/heatmap-zscore.svg" alt="The same 40 genes drawn as raw log expression and as row z-scores" loading="lazy" />
+<img src="/assets/fig/heatmap-zscore.svg" alt="같은 유전자 40개를 raw log 발현과 행 z-score로 각각 그린 heatmap" loading="lazy" />
 <figcaption><b>스케일링이 하는 일.</b> 가장 유의한 유전자 40개, 같은 행, 같은 순서. <b>왼쪽</b>은 raw log$_2$ 발현이다. 행끼리 전체 발현량이 최대 <b>6.7</b> log$_2$ 차이라, 그 편차가 young–old 차이를 덮는다. <b>오른쪽</b>은 행마다 중심을 맞추고 스케일한 것으로, 블록 구조가 드러난다. 위쪽은 old에서 내려간 것, 아래쪽은 올라간 것. 이 글을 쓰면서 모사 데이터로 계산했다.</figcaption>
 </figure>
 

@@ -241,7 +241,7 @@ print(f"restore epoch {best_epoch} (val {best}), not epoch {epoch} (val {val_los
 # restore epoch 5 (val 0.37), not epoch 10 (val 0.46)
 ```
 
-주석 처리된 `torch.save`가 핵심이다. **마지막 checkpoint가 아니라 가장 좋았던 checkpoint를 되살린다.** 구조상 멈추는 시점은 최적 모델이 나온 뒤 `patience` 에폭 지난 뒤이므로, 루프가 끝난 순간 메모리에 있는 weight는 그동안 본 중 가장 나쁜 것이다. 위 예에서 마지막 모델은 0.46, 실제로 써야 할 모델은 0.37이다.
+주석 처리된 `torch.save`가 핵심이다. **마지막 checkpoint가 아니라 가장 좋았던 checkpoint를 되살린다.** 구조상 멈추는 시점은 최적 모델이 나온 뒤 `patience` 에폭 지난 뒤이므로, 루프가 끝난 순간 메모리에 있는 weight는 최적 모델보다 `patience` 에폭 뒤의 것이고, 그 사이 어느 에폭도 최적을 넘지 못했다. 위 예에서 마지막 모델은 0.46, 실제로 써야 할 모델은 0.37이다.
 
 두 가지 더. `patience`는 스케줄과 상호작용한다. cosine 스케줄에서 일찍 멈추면 learning rate가 감쇠하기 전에 멈춘 것이므로, 스케줄 길이는 실제로 쓸 에폭 예산에 맞춰야 한다. 그리고 epoch을 고르는 세트는 validation set이고 test set이 아니다. [test set이 epoch을 고르는 순간 그것은 더 이상 test set이 아니다](../evaluation-protocol-ko/).
 

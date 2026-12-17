@@ -41,7 +41,7 @@ universal GFM (graph foundation model)은 도메인을 넘고 — 분자, 소셜
 
 ### model 수준: 통합의 두 방식
 
-- **explicit unification**은 task와 입력을 *공통 예측 형식* 으로 다시 쓴다. 하나의 기제가 모든 task를 받는다.
+- **explicit unification**은 task와 입력을 *공통 예측 형식*으로 다시 쓴다. 하나의 기제가 모든 task를 받는다.
 - **implicit unification**은 task 정의를 그대로 두고 아키텍처 설계와 inductive 불변성에 일반화를 맡긴다. 논문이 드는 예는 HoloGNN이다. holographic node representation에 expansion·reduction 연산을 걸어, 순열 대칭이 서로 다른 task들을 task를 고쳐 쓰지 않고 한 아키텍처로 덮는다.
 
 explicit unification은 세 단위로 나온다.
@@ -49,18 +49,18 @@ explicit unification은 세 단위로 나온다.
 | 단위 | 통합 형식 | 대표 | 단점 |
 | --- | --- | --- | --- |
 | **link 수준** | 그래프에 클래스 node를 더해 모든 task를 link prediction으로 | GPPT (KDD 2022) | 단순하고 범용적이지만 세밀한 구조를 놓친다 |
-| **subgraph 수준** | 예측 대상마다 ego-graph (node 하나와 그 이웃)나 prompt 붙은 subgraph를 분류 | OFA | subgraph가 비교 가능하려면 공통 feature space가 필요하다 |
-| **tree 수준** | virtual node를 task별 aggregator로, task-tree를 공통 단위로 | GIT | tree를 어떻게 짜느냐가 그 자체로 설계 선택이다 |
+| **subgraph 수준** | 예측 대상마다 ego-graph (node 하나와 그 이웃)나 prompt 붙은 subgraph를 분류 | OFA | subgraph 추출에 시간과 메모리가 많이 들고, message passing이 핵심 부분 구조를 놓칠 수 있다 |
+| **tree 수준** | virtual node를 task별 aggregator로, task-tree를 공통 단위로 | GFT, GIT | tree를 어떻게 짜느냐가 그 자체로 설계 선택이다 |
 
 OFA가 가장 또렷한 예다. 모든 task가 "prompt가 붙은 subgraph 하나를 분류하는 문제"가 되고, 클래스별 support set에서 graph prompting으로 prototype 벡터를 만들고, 새 node는 가장 가까운 prototype에 배정된다. task head가 사라지고 task가 입력 쪽으로 옮겨 간다.
 
 ### pretrain 수준: 도메인 정렬
 
-논문이 출발점으로 드는 예는 GFT다. node·link·graph task에 공통되는 단위로 task-tree를 구성하고, 그 위에서 pretraining하고, tree 패턴의 공유 codebook으로 도메인을 정렬한다. GIT(*Graph Generality Identifier on Task-Trees*)는 이어서 task-tree가 왜 전이되는지를 이론으로 정리한다. 통합을 예측 head가 아니라 pretraining 단위 수준에 두는 수가 핵심이다.
+논문이 출발점으로 드는 예는 GFT다. node·link·graph task에 공통되는 단위로 computation tree를 구성하고, 그 위에서 pretraining하고, tree 패턴의 공유 codebook으로 도메인을 정렬한다. GIT(*Graph Generality Identifier on Task-Trees*)는 이어서 task-tree가 왜 전이되는지를 이론으로 정리한다. 통합을 예측 head가 아니라 pretraining 단위 수준에 두는 수가 핵심이다.
 
 ### adaptation 수준: downstream 적응
 
-조정하는 양이 많은 순으로 네 가지다. 전체 파인튜닝 또는 linear probing, pretext 목적과 downstream 목적의 간극을 보조 task로 메우는 transfer learning, backbone은 그대로 두고 prompt 벡터만 조정하는 graph prompt learning, 그리고 아무것도 조정하지 않고 가장 가까운 클래스 prototype으로 예측하는 prototype learning.
+모델 쪽 전략은 조정하는 양이 많은 순으로 네 가지다. 전체 파인튜닝 또는 linear probing, pretext 목적과 downstream 목적의 간극을 보조 task로 메우는 transfer learning, backbone은 그대로 두고 prompt 벡터만 조정하는 graph prompt learning, 그리고 아무것도 조정하지 않고 가장 가까운 클래스 prototype으로 예측하는 prototype learning이다. 다섯 번째인 structural augmentation (UniAug, 1,000개가 넘는 데이터셋의 구조로 pretraining한 discrete diffusion 모델)은 모델 대신 downstream 그래프를 바꾼다.
 
 ## 언어 모델 기반 universal GFM
 
@@ -97,7 +97,7 @@ LangGFM이 이 입장을 끝까지 밀어붙인 쪽이다. 그래프 전용 모�
 
 ## 내가 물을 것
 
-universal은 논문에서 가장 넓은 주장이면서 설계 원칙과 보고된 결과 사이의 간격도 가장 넓다. 분류 체계가 인정하는 것보다 텍스트 채널이 더 많은 일을 하고 있기 때문이라고 본다. GraphCLIP의 착상 — 같은 대상에 대한 그래프와 또 하나의 서술을 contrastive로 정렬하는 것 — 은 내가 쓰는 dual-view pretraining과 구조가 같은데, 내 쪽은 그래프와 요약문이 아니라 양쪽이 다 그래프라서 여기서 zero-shot 결과를 싣고 있는 그 채널이 내 경우엔 새 정보를 싣지 않는다.
+universal은 논문에서 가장 넓은 주장이면서 설계 원칙과 보고된 결과 사이의 간격도 가장 넓다. 분류 체계가 인정하는 것보다 텍스트 채널이 더 많은 일을 하고 있기 때문이라고 본다.
 
 ## 정리
 
@@ -115,4 +115,4 @@ universal은 논문에서 가장 넓은 주장이면서 설계 원칙과 보고�
 - Liu et al., [One for All: Towards Training One Graph Model for All Classification Tasks](https://arxiv.org/abs/2310.00149), *ICLR* (2024) — prompt 붙은 subgraph와 클래스 prototype을 쓰는 subgraph 수준 explicit 통합
 - Wang et al., [Towards Graph Foundation Models: Learning Generalities Across Graphs via Task-Trees](https://arxiv.org/abs/2412.16441), *ICML* (2025) — GIT, 도메인 정렬의 단위로서의 task-tree
 - Lin et al., [LangGFM: A Large Language Model Alone Can be a Powerful Graph Foundation Model](https://arxiv.org/abs/2410.14961), *arXiv* (2024) — 언어 모델만 쓰는 입장과 데이터셋 26개로 구성한 GFMBench
-- Kong et al., [GOFA: A Generative One-For-All Model for Joint Graph Language Modeling](https://arxiv.org/abs/2407.09709), *arXiv* (2024) — 동결된 언어 모델 안에 끼워 넣은 GNN layer
+- Kong et al., [GOFA: A Generative One-For-All Model for Joint Graph Language Modeling](https://arxiv.org/abs/2407.09709), *ICLR* (2025) — 동결된 언어 모델 안에 끼워 넣은 GNN layer

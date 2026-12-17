@@ -45,7 +45,7 @@ Linux has **no separate rename command.** `mv` does both: moving something withi
 > rm -ri old_runs/             # 2. -i asks about each one
 > ```
 >
-> `rm -rf` asks nothing and ignores errors. It is most dangerous **with variables**: in `rm -rf $DIR/`, an empty `DIR` makes it `rm -rf /`.
+> `rm -rf` asks nothing and ignores errors. It is most dangerous **with variables**: in `rm -rf $DIR/*`, an empty `DIR` makes it `rm -rf /*`.
 
 ## Wildcards
 

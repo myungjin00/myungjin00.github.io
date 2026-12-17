@@ -1,7 +1,7 @@
 ---
 title: "GFM #7 — Domain-specific models, and why molecules got there first"
 date: 2025-08-11
-description: "Eight domains, one mature case · what counts as a molecular foundation model · pretrained on 120M atomic systems or 100M SMILES · where the molecular GFMs still fall short · knowledge graphs, temporal, academic, causal"
+description: "Eight domains, one mature case · what counts as a molecular foundation model · pretrained on 120M atomic systems or 100M molecules · where the molecular GFMs still fall short · knowledge graphs, temporal, academic, causal"
 category: review
 updated: 2025-09
 lang: en
@@ -14,6 +14,8 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 > Wang, Zehong, et al. "Graph Foundation Models: A Comprehensive Survey." *arXiv*, 21 May 2025, [arxiv.org/abs/2505.15116](https://arxiv.org/abs/2505.15116). Preprint.
 > [paper list](https://github.com/Zehong-Wang/Awesome-Foundation-Models-on-Graphs)
+
+**Series** · [#1 Introduction](../gfm-1-introduction-en/) · [#2 Background](../gfm-2-background-en/) · [#3 Challenges](../gfm-3-challenges-en/) · [#4 Framework](../gfm-4-framework-en/) · [#5 Universal](../gfm-5-universal-en/) · [#6 Task-specific](../gfm-6-task-specific-en/) · #7 Domain-specific · [#8 Theory](../gfm-8-theory-en/) · [#9 Datasets](../gfm-9-datasets-en/) · [#10 Unsolved](../gfm-10-open-questions-en/)
 
 <mark class="blue">The paper's own position is that in molecules the unit of meaning is the subgraph, not the atom — stated as a design principle, with no method in its molecular table built that way.</mark>
 

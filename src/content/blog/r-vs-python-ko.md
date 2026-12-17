@@ -113,7 +113,7 @@ Seurat 객체도 같은 내용을 담지만 이름이 다르다.
 단계는 사실상 같다. <mark>결과가 완전히 일치하지는 않는데, 기본값과 구현 세부가 다르기 때문이다. 그래서 두 도구의 결과를 한 논문에서 섞어 쓰면 안 된다.</mark>
 
 <figure>
-<img src="/assets/fig/seurat-anndata.svg" alt="A slot-by-slot mapping between a Seurat object and an AnnData object" loading="lazy" />
+<img src="/assets/fig/seurat-anndata.svg" alt="Seurat 객체와 AnnData 객체의 자리별 대응" loading="lazy" />
 <figcaption><b>같은 실험, 두 개의 객체.</b> 자리마다 같은 것을 다른 이름으로 담고 있다. 함정은 방향이다. Seurat은 유전자 &times; 세포로, AnnData는 세포 &times; 유전자로 저장한다.</figcaption>
 </figure>
 

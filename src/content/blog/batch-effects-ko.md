@@ -11,7 +11,7 @@ subtopic: Transcriptomics
 tags: [batch effects, data integration, scRNA-seq, Harmony]
 ---
 
-내 작업은 대부분 GEO(Gene Expression Omnibus)에서 공개된 bulk·scRNA-seq(single-cell RNA sequencing) 시리즈를 받아다 노화 관련 [MASLD(metabolic dysfunction-associated steatotic liver disease)](../masld-staging-ko/) 데이터베이스 하나로 쌓는 일이다. 그 데이터셋들은 애초에 서로 합칠 생각으로 모인 게 아니다. 그래서 질문은 batch effect가 있느냐가 아니다. 있다. 문제는 보정이 데이터에 무슨 일을 하는지, 그리고 그 결과물을 뒤의 어느 단계가 써도 되는지다.
+흔한 작업 하나는 GEO(Gene Expression Omnibus)에서 공개된 bulk·scRNA-seq(single-cell RNA sequencing) 시리즈를 받아다 하나의 데이터베이스로 쌓는 일이다. 예를 들어 [MASLD(metabolic dysfunction-associated steatotic liver disease)](../masld-staging-ko/) 연구가 그렇다. 그 데이터셋들은 애초에 서로 합칠 생각으로 모인 게 아니다. 그래서 질문은 batch effect가 있느냐가 아니다. 있다. 문제는 보정이 데이터에 무슨 일을 하는지, 그리고 그 결과물을 뒤의 어느 단계가 써도 되는지다.
 
 ## batch effect란 무엇인가
 
@@ -95,7 +95,7 @@ integration 벤치마크가 점수를 하나가 아니라 둘로 내놓는 이�
 - **필요해지기 전에 batch metadata를 적어 둔다.** 샘플마다 연구, run, kit 화학, 해리 프로토콜, 실험한 사람, 날짜를 한 열씩. 나중에 복원하려면 GEO 레코드를 다시 읽어야 하고, 애초에 기록이 없는 항목도 있다.
 - **보지 않고 보정하지 않는다.** batch effect를 본 적이 없으면 보정이 도움이 됐는지, 무엇을 얼마나 같이 가져갔는지 판단할 수 없다.
 - **보정 안 한 객체를 남겨 둔다.** 보정된 값은 이웃 그래프와 그림용이다. 모든 비교와 유전자 수준의 모든 숫자는 원래 count에서 나오니, 둘 다 손에 있어야 한다.
-- **batch를 design matrix에 넣는다.** `~ batch + condition` 이고, 보정된 행렬을 검정하는 게 아니다.
+- **batch를 design matrix에 넣는다.** 보정된 행렬을 검정하는 대신 `~ batch + condition`으로 쓴다.
 - **알고 있는 marker가 아직 갈리는지 확인한다.** 간이라면 [간세포와 면역세포](../liver-cells-ko/)가 점검용이다. integration 뒤에 이 둘이 더는 갈리지 않으면 섞임 점수가 뭐라고 하든 보정이 너무 셌다.
 - **되는 것 중 가장 약한 방법을 쓴다.** 균형 잡힌 bulk 설계에서 batch가 그냥 covariate라면, 행렬을 보정하는 것보다 모형에 항 하나 넣는 게 낫다. 데이터셋들이 공유 latent space를 정말로 필요로 할 때 깊은 모형을 꺼낸다.
 

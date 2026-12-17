@@ -43,7 +43,7 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 
 능력에 대한 주장은 세 갈래다. 크고 다양한 데이터로 pretraining하면 의미·구문·구조 지식이 쌓이고 그것이 파인튜닝·prompting·instruction tuning으로 옮겨진다. in-context learning은 gradient 갱신 없이 입력 prompt만으로 새 과제를 받게 해 준다. 그리고 모델과 데이터가 커지면 작은 모델에서는 프로그래밍되지도 관찰되지도 않던 능력, 즉 **emergent behavior**가 나타난다. 예로 드는 것은 논리적 추론, chain-of-thought 생성, 도구 사용이다.
 
-이 장은 거기 따라오는 것도 열거한다. 데이터와 사회적 편향, 해석 가능성, 안전성, 환경 비용이다. 남은 90쪽에서 넷 중 어느 것도 따로 다루지 않고, 해석 가능성과 윤리만 마지막 장들에서 요구 사항으로 다시 나온다.
+이 장은 거기 따라오는 것도 열거한다. 데이터와 사회적 편향, 해석 가능성, 안전성, 환경 비용이다. 남은 90쪽에서 넷 중 어느 것도 따로 다루지 않고, 해석 가능성이 LLM 기반 모델의 장점으로, 그리고 윤리와 함께 향후 방향 대목의 요구 사항으로 다시 나올 뿐이다.
 
 ## GFM (graph foundation model)이 갖춰야 한다는 다섯 가지 성질
 

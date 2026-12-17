@@ -31,7 +31,7 @@ where $K_{ij}$ is the count for gene $i$ in sample $j$ and $\alpha_i$ is that ge
 
 <figure>
 <img src="/assets/fig/de-dispersion.svg" alt="Mean against variance for Poisson and negative binomial counts, and dispersion before and after shrinkage" loading="lazy" />
-<figcaption><b>Why a negative binomial, and why shrinkage.</b> Simulated counts, three replicates; 4,000 genes in <b>(A)</b> and 900 in <b>(B)</b>. <b>(A)</b> Counts carrying nothing but counting noise (blue) scatter around the dashed variance = mean line; replicate-to-replicate variation (orange) lifts them far above it, and that gap is the overdispersion. <b>(B)</b> With n = 3 the per-gene dispersion estimate is almost unusable (grey). Pulling it onto the fitted mean&ndash;dispersion trend cuts its spread by about a third.</figcaption>
+<figcaption><b>Why a negative binomial, and why shrinkage.</b> Simulated counts, three replicates; 4,000 genes in <b>(A)</b> and 900 in <b>(B)</b>. <b>(A)</b> Counts carrying nothing but counting noise (blue) scatter around the dashed variance = mean line; replicate-to-replicate variation (orange) lifts them far above it, and that gap is the overdispersion. <b>(B)</b> With n = 3 the per-gene dispersion estimate is almost unusable (grey). Pulling it onto the fitted mean&ndash;dispersion trend cuts its spread by close to 40%.</figcaption>
 </figure>
 
 ## DESeq2
@@ -40,7 +40,7 @@ The standard for bulk. Two ideas account for most of why it works.
 
 **Dispersion shrinkage.** With three replicates, a per-gene variance estimate is wildly unstable. DESeq2 first fits the overall mean–variance relationship across all genes, then pulls each gene's estimate toward that curve, so no single gene's noise runs away with the result.
 
-**Log2 fold change shrinkage.** The fold change is the ratio of a gene's expression between the two conditions, reported as a log2. Low-expression genes produce exaggerated ones, because you are dividing by something near zero. Shrinking those too stops the top of the list filling up with barely expressed genes.
+**Log2 fold change shrinkage.** The fold change is the ratio of a gene's expression between the two conditions, reported as a log2. Low-expression genes produce exaggerated ones, because you are dividing by something near zero. Shrinking those too stops the top of the list filling up with barely expressed genes. Since DESeq2 1.16 this is a separate `lfcShrink()` call; `results()` alone returns unshrunken fold changes.
 
 ```r
 library(DESeq2)

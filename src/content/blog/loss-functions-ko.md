@@ -70,7 +70,7 @@ $$
 L = \max\big(0,\; d(a,p) - d(a,n) + m \big)
 $$
 
-negative가 positive보다 적어도 **margin** $m$ 만큼 더 멀어지면 loss는 0이 되고, 그 전까지는 양수다. 장치의 전부가 margin이다. $m = 0$이면 모든 입력을 같은 점으로 보내는 encoder가 loss를 완벽하게 최소화한다. $d(a,p) = d(a,n) = 0$이니 차이가 0이고, 아무것도 배우지 않는다. 이게 **trivial collapse**이고, 과제를 안 해도 만족되는 loss는 이렇게 생겼다. 순서가 아니라 *간격*을 요구하는 것이 상수 함수로는 못 내놓는 조건이다.
+negative가 positive보다 적어도 **margin** $m$만큼 더 멀어지면 loss는 0이 되고, 그 전까지는 양수다. 장치의 전부가 margin이다. $m = 0$이면 모든 입력을 같은 점으로 보내는 encoder가 loss를 완벽하게 최소화한다. $d(a,p) = d(a,n) = 0$이니 차이가 0이고, 아무것도 배우지 않는다. 이게 **trivial collapse**이고, 과제를 안 해도 만족되는 loss는 이렇게 생겼다. 순서가 아니라 *간격*을 요구하는 것이 상수 함수로는 못 내놓는 조건이다.
 
 실제로 치르는 비용은 대부분의 triplet이 이미 조건을 만족해서 gradient를 주지 않는다는 것이다. 그래서 triplet 학습에는 batch에서 어려운 triplet을 캐내는 mining이 필요하다. 회귀 모델에 triplet 항을 얹는 것도 같은 이유이고, activity cliff를 인지하는 모델들이 [cliff](../activity-cliff-ko/) triplet으로 하는 일이 그것이다.
 

@@ -28,8 +28,8 @@ tags: [MASLD, liver, staging, fibrosis]
 <mark>"비알코올성"은 질환을 아닌 것으로 정의했다.</mark> 배제로 내리는 진단은 연구하기 번거롭고, 질병 코드를 붙이기는 더 어렵다. 술을 조금 마시는 환자는 이 범주에서 빠지면서 알코올 쪽에도 속하지 않았다. MASLD는 질환을 **인 것**으로 정의하고 — 간의 지방 + 대사 이상 — MetALD가 그 사이 사람들에게 이름을 준다.
 
 <figure>
-<img src="/assets/fig/sld-classification.jpg" alt="The SLD classification tree, diagnostic criteria for MASLD and ALD, and the five cardiometabolic risk factors" width="701" height="905">
-<figcaption><b>전체 체계를 한 장에.</b> <b>(A)</b> 지방간 질환이 MASLD·MetALD·알코올 관련 질환·특정 원인으로 갈리고, MetALD는 선이 아니라 음주량 축 위의 구간으로 놓인다. <b>(B)</b> 진단 기준, 그리고 심대사 위험인자 다섯 가지 — 하나만 있으면 된다.
+<img src="/assets/fig/sld-classification.jpg" alt="SLD 분류 체계, MASLD와 ALD의 진단 기준, 그리고 심대사 위험인자 다섯 가지" width="701" height="905">
+<figcaption><b>전체 체계를 한 장에.</b> <b>(A)</b> 지방간 질환이 MASLD·MetALD·알코올 관련 질환·특정 원인·원인 불명 (cryptogenic)으로 갈리고, MetALD는 선이 아니라 음주량 축 위의 구간으로 놓인다. <b>(B)</b> 진단 기준, 그리고 심대사 위험인자 다섯 가지 — 하나만 있으면 된다.
 <br><span class="credit">Ghodrati et al., <a href="https://doi.org/10.1093/gastro/goag006"><i>Gastroenterol. Rep.</i> <b>14</b> (2026)</a> &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 
@@ -44,7 +44,7 @@ tags: [MASLD, liver, staging, fibrosis]
 **MetALD는 칸이 아니라 연속적인 구간이다.** 음주량 축의 어디에 있느냐에 따라 같은 라벨이 MASLD 우세형과 ALD (alcohol-associated liver disease) 우세형을 모두 덮는다. 그걸로 층화할 생각이면 중요한 사실이다.
 
 <figure>
-<img src="/assets/fig/masld-drivers-cmi.jpg" alt="Drivers of steatotic liver disease and the reversibility of each step along the spectrum" width="1996" height="895" loading="lazy">
+<img src="/assets/fig/masld-drivers-cmi.jpg" alt="지방간 질환을 밀고 가는 요인들과, 스펙트럼의 각 단계가 되돌릴 수 있는지 여부" width="1996" height="895" loading="lazy">
 <figcaption><b>무엇이 밀고 가는가, 그리고 어디서부터 못 돌아오는가.</b> 유전 (<i>PNPLA3</i>·<i>TM6SF2</i>·<i>MBOAT7</i>), 위의 심대사 인자들, 식사, 음주가 모두 같은 스펙트럼으로 들어온다. 화살표의 퍼센트는 각 단계로 넘어가는 환자의 비율인데 값이 작다 — 지방간 대부분은 진행하지 않는다. 남겨 둘 부분은 가역성 표시다. 앞쪽 두 전이는 되돌아갈 수 있고 간경변은 대체로 그렇지 않다.
 <br><span class="credit">He et al., <a href="https://doi.org/10.1038/s41423-025-01307-5"><i>Cell. Mol. Immunol.</i> <b>22</b> (2025)</a> &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
@@ -62,7 +62,7 @@ tags: [MASLD, liver, staging, fibrosis]
 | S2 | 33% 초과 ~ 66% |
 | S3 | 66% 초과 |
 
-**섬유화 단계 (fibrosis stage), F0~F4** — 흉터가 얼마나 있고, 그에 못지않게 중요한 어디에 있는가. 콜라겐이 흉터를 이루는 성분이다.
+**섬유화 단계 (fibrosis stage), F0~F4** — 흉터가 얼마나 있고, 그에 못지않게 중요하게는 어디에 있는가. 콜라겐이 흉터를 이루는 성분이다.
 
 | 단계 | 콜라겐의 위치 |
 | --- | --- |
@@ -83,7 +83,7 @@ tags: [MASLD, liver, staging, fibrosis]
 그 사이의 기전이 MASH다. 지방만 있을 때는 그냥 쌓여 있는 상태고, **지방 + 염증 + 죽어가는 간세포**가 흉터를 계속 밀어붙인다. 이름이 둘을 나누는 이유가 그것이다. MASLD는 지방, MASH는 지방이 해를 끼치고 있는 상태.
 
 <figure>
-<img src="/assets/fig/masld-progression-npjgl.png" alt="The progression from healthy liver through MASLD and MASH to cirrhosis and hepatocellular carcinoma, with transition rates" width="2000" height="920" loading="lazy">
+<img src="/assets/fig/masld-progression-npjgl.png" alt="건강한 간에서 MASLD와 MASH를 거쳐 간경변과 간세포암으로 가는 진행과 전이 비율" width="2000" height="920" loading="lazy">
 <figcaption><b>같은 스펙트럼을 새 이름으로.</b> 건강한 간과 MASLD를 가르는 5% 기준이 위 표의 S0/S1 경계와 같은 숫자다. MASH는 조직학적으로 무엇인지 그대로 적혀 있다 — 지방증 <i>그리고</i> 염증 <i>그리고</i> 간세포 팽화 (ballooning). 간경변을 건너뛰는 화살표도 있다. 간세포암은 MASH에서 바로 생길 수 있다.
 <br><span class="credit">Tantu et al., <a href="https://doi.org/10.1038/s44355-025-00030-2"><i>npj Gut and Liver</i> <b>2</b> (2025)</a> &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>

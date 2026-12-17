@@ -80,7 +80,7 @@ git clone <url>                # 다른 사람의 저장소를 가져오기
 ```bash
 git status                     # 지금 무슨 일이 벌어지고 있나 — 제일 자주 씀
 git add file.py                # 이 파일을 staging에
-git add .                      # 전부 — git status를 먼저 볼 것. 데이터 파일이 같이 들어간다
+git add .                      # 전부 — git status를 먼저 볼 것. 안 그러면 데이터 파일이 같이 들어간다
 git commit -m "메시지"          # 기록 만들기
 git log --oneline              # 기록 보기
 git diff                       # 아직 add 안 한 변경
@@ -179,7 +179,7 @@ Git에는 없고 GitHub가 얹은 것들이다.
 
 **commit 메시지.** 현재형 명령문으로 짧게 쓰는 것이 관례다. `Fix data loader` 쪽이 `fixed the data loader bug`보다 낫다. 한 줄 제목 다음 빈 줄, 그 아래 이유를 적으면 충분하다.
 
-**실수로 큰 파일을 commit했을 때.** 아직 push하지 않았다면 `git reset` 후 `.gitignore`에 추가하면 된다. 이미 push했다면 기록을 다시 쓰는 작업이 필요하고 간단하지 않으므로, 애초에 `.gitignore`를 먼저 쓰는 것이 낫다.
+**실수로 큰 파일을 commit했을 때.** 아직 push하지 않았고 직전 commit이라면 `git reset HEAD~1`(파일은 디스크에 남는다) 후 `.gitignore`에 추가하면 된다. 이미 push했다면 기록을 다시 쓰는 작업이 필요하고 간단하지 않으므로, 애초에 `.gitignore`를 먼저 쓰는 것이 낫다.
 
 저장소는 배포 단위이기도 하다. [Dockerfile](../docker-ko/)이 그 안에 들어 있고, image가 무엇으로 빌드되는지는 그 commit 시점의 저장소 내용이 정한다.
 

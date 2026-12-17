@@ -111,7 +111,7 @@ counts |>
 4 T cell      664     0.404
 ```
 
-`tibble`은 출력이 깔끔하고 추측을 덜 하는 data.frame이다. base R이 조용히 변환해 버릴 자리에서 tibble은 오류를 낸다.
+`tibble`은 출력이 깔끔하고 추측을 덜 하는 data.frame이다. base R이 조용히 변환하거나 이름을 부분 일치시킬 자리에서 tibble은 경고나 오류를 낸다.
 
 ## factor
 
@@ -189,7 +189,7 @@ final dispersion estimates
 fitting model and testing
 ```
 
-진행 출력 여섯 줄이 방법 전부다. 시퀀싱 깊이 (sequencing depth) 보정 → 유전자별 dispersion 추정 → 전체 경향 쪽으로 축소 → 검정. 경고가 찍히면 읽어야 한다. "few genes with a dispersion estimate"는 보통 반복 수가 너무 적다는 뜻이다.
+진행 출력 여섯 줄이 방법 전부다. 시퀀싱 깊이 (sequencing depth) 보정 → 유전자별 dispersion 추정 → 전체 경향 쪽으로 축소 → 검정. 경고가 찍히거나 다른 dispersion 적합 방식으로 넘어갔다는 메시지가 나오면 읽어야 한다. 보통 반복 수가 너무 적거나 count가 아주 낮다는 뜻이다.
 
 ```r
 res <- results(dds, contrast = c("condition", "treated", "control"))
@@ -213,6 +213,7 @@ count가 적은 유전자는 fold change가 과장되어 나오므로, 효과 �
 res <- lfcShrink(dds, coef = "condition_treated_vs_control", type = "apeglm")
 as.data.frame(res) |>
   tibble::rownames_to_column("gene") |>
+  select(-lfcSE) |>
   filter(padj < 0.05, abs(log2FoldChange) > 1) |>
   arrange(padj) |>
   head(3)
@@ -267,7 +268,7 @@ other attached packages:
 
 ## 참고
 
-- Wickham & Grolemund, [R for Data Science](https://r4ds.hadley.nz/) — 표준 입문서
+- Wickham, Çetinkaya-Rundel & Grolemund, [R for Data Science](https://r4ds.hadley.nz/) — 표준 입문서
 - [Bioconductor](https://bioconductor.org/) · [DESeq2 vignette](https://bioconductor.org/packages/DESeq2/)
 - [dplyr](https://dplyr.tidyverse.org/) · [ggplot2](https://ggplot2.tidyverse.org/) · [renv](https://rstudio.github.io/renv/)
 - Love, Huber & Anders, [Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2](https://doi.org/10.1186/s13059-014-0550-8), *Genome Biol.* (2014)

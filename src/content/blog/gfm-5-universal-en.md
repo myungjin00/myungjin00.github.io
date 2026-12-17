@@ -49,18 +49,18 @@ Explicit unification comes at three granularities:
 | Granularity | The unified format | Representative | Catch |
 | --- | --- | --- | --- |
 | **Link-level** | add class nodes to the graph, turn every task into link prediction | GPPT (KDD 2022) | simple and general, but misses fine-grained structure |
-| **Subgraph-level** | classify an ego-graph (a node together with its neighbourhood) or prompted subgraph per prediction target | OFA | needs a shared feature space for the subgraph to be comparable |
-| **Tree-level** | virtual nodes as task-specific aggregators; task-trees as the shared unit | GIT | the tree construction is itself a design choice |
+| **Subgraph-level** | classify an ego-graph (a node together with its neighbourhood) or prompted subgraph per prediction target | OFA | subgraph extraction is costly in time and memory, and message passing can miss key substructures |
+| **Tree-level** | virtual nodes as task-specific aggregators; task-trees as the shared unit | GFT, GIT | the tree construction is itself a design choice |
 
 OFA is the clearest instance: every task becomes "classify one subgraph that has a prompt attached to it", class prototypes are built from a support set through graph prompting, and a new node is assigned to the nearest prototype. The task head disappears; the task is now in the input.
 
 ### Pretrain-level: domain alignment
 
-GFT is the example the paper starts from: build task-trees as a common unit across node, link and graph tasks, pretrain over them, and align domains through a shared codebook of tree patterns. GIT (*Graph Generality Identifier on Task-Trees*) later formalises why task-trees transfer. The move is to put the unification at the level of the pretraining unit rather than the prediction head.
+GFT is the example the paper starts from: build computation trees as a common unit across node, link and graph tasks, pretrain over them, and align domains through a shared codebook of tree patterns. GIT (*Graph Generality Identifier on Task-Trees*) later formalises why task-trees transfer. The move is to put the unification at the level of the pretraining unit rather than the prediction head.
 
 ### Adaptation-level: downstream adaptation
 
-Four strategies, in order of how much they tune: full fine-tuning or linear probing, transfer learning with auxiliary tasks to close the gap between the pretext objective and the downstream one, graph prompt learning, which tunes prompt tokens and leaves the backbone alone, and prototype learning, which tunes nothing and predicts by nearest class prototype.
+Four model-side strategies, in order of how much they tune: full fine-tuning or linear probing, transfer learning with auxiliary tasks to close the gap between the pretext objective and the downstream one, graph prompt learning, which tunes prompt tokens and leaves the backbone alone, and prototype learning, which tunes nothing and predicts by nearest class prototype. A fifth, structural augmentation (UniAug, a discrete diffusion model pretrained on the structures of over 1,000 datasets), changes the downstream graph instead of the model.
 
 ## Language-model-based universal GFMs
 
@@ -97,7 +97,7 @@ Explicit unification, meanwhile, solves task heterogeneity and leaves feature he
 
 ## What I would question
 
-Universal is the widest claim in the paper and the one with the widest gap between design principle and reported result, mostly because the text channel is doing more of the work than the taxonomy admits. GraphCLIP's recipe — contrastive alignment between a graph and a second description of the same object — has the same shape as the dual-view pretraining I work on, except that both of my views are graphs rather than a graph and a summary, so the channel carrying the zero-shot results here carries nothing new in my case.
+Universal is the widest claim in the paper and the one with the widest gap between design principle and reported result, mostly because the text channel is doing more of the work than the taxonomy admits.
 
 ## Summary
 
@@ -115,4 +115,4 @@ Universal is the widest claim in the paper and the one with the widest gap betwe
 - Liu et al., [One for All: Towards Training One Graph Model for All Classification Tasks](https://arxiv.org/abs/2310.00149), *ICLR* (2024) — subgraph-level explicit unification with prompted subgraphs and class prototypes
 - Wang et al., [Towards Graph Foundation Models: Learning Generalities Across Graphs via Task-Trees](https://arxiv.org/abs/2412.16441), *ICML* (2025) — GIT, task-trees as the unit of domain alignment
 - Lin et al., [LangGFM: A Large Language Model Alone Can be a Powerful Graph Foundation Model](https://arxiv.org/abs/2410.14961), *arXiv* (2024) — the language-model-only position, plus the GFMBench suite of 26 datasets
-- Kong et al., [GOFA: A Generative One-For-All Model for Joint Graph Language Modeling](https://arxiv.org/abs/2407.09709), *arXiv* (2024) — GNN layers interleaved into a frozen language model
+- Kong et al., [GOFA: A Generative One-For-All Model for Joint Graph Language Modeling](https://arxiv.org/abs/2407.09709), *ICLR* (2025) — GNN layers interleaved into a frozen language model

@@ -11,7 +11,7 @@ subtopic: Cell biology
 tags: [senescence, SASP, aging, MASLD]
 ---
 
-My project is aging and liver disease, and the two meet at one cell state.
+Aging and liver disease meet at one cell state.
 
 A cell that takes enough damage has three options: repair, die, or stop dividing permanently. The third is senescence. It sounds like a safe outcome — a damaged cell that cannot become a tumour — and it would be, except that the arrested cell does not go quiet. It starts secreting a cocktail of inflammatory signals called the SASP — the senescence-associated secretory phenotype — and those signals change the behaviour of everything around it. That is why a small number of senescent cells can drive a tissue-level disease.
 
@@ -77,7 +77,7 @@ SenMayo is the one designed for the job — its emphasis on secreted factors rat
 
 Many causal genes are not themselves induced — a tumour suppressor can be required for the arrest without changing its own expression level. So scoring cells against CellAge answers something closer to *could this cell become senescent* than *is it*, and treating it as a third scoring set is the mistake to avoid. It belongs in the interpretation step, not the scoring step.
 
-**SHGS is the one closest to my own data**, because it was not curated from papers: senescence was induced in hepatocytes in vitro and in vivo and the 100 differentially expressed genes that survived were kept. That makes it small, liver-specific, and biased toward the late senescent state — which is also its limitation, since none of that transfers to another tissue.
+**SHGS is the liver-specific one**, because it was not curated from papers: senescence was induced in a hepatoma cell line in vitro and in mouse hepatocytes in vivo, and the 100 differentially expressed genes shared by both were kept. That makes it small, liver-specific, and biased toward the late senescent state — which is also its limitation, since none of that transfers to another tissue.
 
 ## In a fatty liver
 

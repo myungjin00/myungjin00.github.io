@@ -1,7 +1,7 @@
 ---
 title: "GFM #7 — 도메인별 모델, 그리고 분자가 가장 앞선 이유"
 date: 2025-08-11
-description: "여덟 개 도메인, 성숙한 건 하나 · 무엇이 분자 foundation model인가 · 원자 구조 1억 2천만 개 또는 SMILES 1억 개로 사전학습 · 분자 GFM이 아직 못 하는 것 · knowledge graph·시간 graph·학술·인과"
+description: "여덟 개 도메인, 성숙한 건 하나 · 무엇이 분자 foundation model인가 · 원자 구조 1억 2천만 개 또는 분자 1억 개로 사전학습 · 분자 GFM이 아직 못 하는 것 · knowledge graph·시간 graph·학술·인과"
 category: review
 updated: 2025-09
 lang: ko
@@ -14,6 +14,8 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 > Wang, Zehong, et al. "Graph Foundation Models: A Comprehensive Survey." *arXiv*, 21 May 2025, [arxiv.org/abs/2505.15116](https://arxiv.org/abs/2505.15116). Preprint.
 > [자료 목록](https://github.com/Zehong-Wang/Awesome-Foundation-Models-on-Graphs)
+
+**시리즈** · [#1 서론](../gfm-1-introduction-ko/) · [#2 기초](../gfm-2-background-ko/) · [#3 난점](../gfm-3-challenges-ko/) · [#4 프레임워크](../gfm-4-framework-ko/) · [#5 universal](../gfm-5-universal-ko/) · [#6 과제별](../gfm-6-task-specific-ko/) · #7 도메인별 · [#8 이론](../gfm-8-theory-ko/) · [#9 데이터셋](../gfm-9-datasets-ko/) · [#10 남은 문제](../gfm-10-open-questions-ko/)
 
 <mark class="blue">논문 자신의 입장은 분자에서 의미의 단위가 원자가 아니라 subgraph라는 것인데, 정작 그 분자 표에는 그렇게 만들어진 방법이 하나도 없다.</mark>
 

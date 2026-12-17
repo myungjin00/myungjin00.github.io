@@ -30,8 +30,8 @@ $$
 $K_{ij}$는 유전자 $i$, 샘플 $j$의 count, $\alpha_i$가 유전자별 과분산 모수 (dispersion)다.
 
 <figure>
-<img src="/assets/fig/de-dispersion.svg" alt="Mean against variance for Poisson and negative binomial counts, and dispersion before and after shrinkage" loading="lazy" />
-<figcaption><b>왜 음이항이고, 왜 축소인가.</b> 반복 3개로 모사한 count이고, 유전자는 <b>(A)</b>가 4,000개, <b>(B)</b>가 900개다. <b>(A)</b> counting noise만 있는 count(파랑)는 분산 = 평균인 점선 주위에 흩어진다. 반복 간 변동이 더해지면(주황) 점선보다 훨씬 위로 올라가고, 그 간격이 과분산이다. <b>(B)</b> 반복이 3개면 유전자별 dispersion 추정치는 거의 쓸 수 없다(회색). 적합된 평균&ndash;dispersion 곡선 쪽으로 당기면 흩어짐이 3분의 1 가까이 줄어든다.</figcaption>
+<img src="/assets/fig/de-dispersion.svg" alt="푸아송과 음이항 count의 평균 대 분산, 그리고 축소 전후의 dispersion" loading="lazy" />
+<figcaption><b>왜 음이항이고, 왜 축소인가.</b> 반복 3개로 모사한 count이고, 유전자는 <b>(A)</b>가 4,000개, <b>(B)</b>가 900개다. <b>(A)</b> counting noise만 있는 count(파랑)는 분산 = 평균인 점선 주위에 흩어진다. 반복 간 변동이 더해지면(주황) 점선보다 훨씬 위로 올라가고, 그 간격이 과분산이다. <b>(B)</b> 반복이 3개면 유전자별 dispersion 추정치는 거의 쓸 수 없다(회색). 적합된 평균&ndash;dispersion 곡선 쪽으로 당기면 흩어짐이 40% 가까이 줄어든다.</figcaption>
 </figure>
 
 ## DESeq2
@@ -40,7 +40,7 @@ bulk RNA-seq의 사실상 표준이다. 핵심 아이디어 둘이 그 성능의
 
 **dispersion 축소 (shrinkage).** 반복이 3개면 유전자 하나의 dispersion 추정이 매우 불안정하다. DESeq2는 전체 유전자의 "평균-분산 관계"를 먼저 적합한 뒤, 개별 유전자 추정치를 그 곡선 쪽으로 당겨온다. 혼자 튀는 추정을 막는다.
 
-**log2 fold change 축소.** fold change는 두 조건 사이 발현량의 비이고 log2로 적는다. 발현이 낮은 유전자는 이 값이 과장되기 쉽다(0에 가까운 값으로 나누니까). 이쪽도 당겨서, 낮은 발현 유전자가 상위권을 차지하는 일을 막는다.
+**log2 fold change 축소.** fold change는 두 조건 사이 발현량의 비이고 log2로 적는다. 발현이 낮은 유전자는 이 값이 과장되기 쉽다(0에 가까운 값으로 나누니까). 이쪽도 당겨서, 낮은 발현 유전자가 상위권을 차지하는 일을 막는다. DESeq2 1.16부터는 이 축소가 별도의 `lfcShrink()` 호출이고, `results()`만으로는 축소하지 않은 fold change가 나온다.
 
 ```r
 library(DESeq2)
@@ -105,7 +105,7 @@ pb = adata.to_df().groupby([adata.obs.sample_id, adata.obs.cell_type]).sum()
 반복 수가 세포 수에서 샘플 수로 줄어든다. <mark>숫자는 초라해지지만 **그게 실제로 가진 정보량**이다.</mark>
 
 <figure>
-<img src="/assets/fig/pseudobulk-fpr.svg" alt="False positive rate against cells per subject, for cell-level testing and for pseudobulk" loading="lazy" />
+<img src="/assets/fig/pseudobulk-fpr.svg" alt="개체당 세포 수에 따른 거짓 양성률. 세포 단위 검정과 pseudobulk 비교" loading="lazy" />
 <figcaption><b>세포를 표본으로 보면 실제로 치르는 대가.</b> 두 조건 사이에 진짜 차이가 <em>없는</em> 데이터로 모사했으므로 검출된 것은 전부 거짓 양성이다. 집단당 개체 6명, 한 개체 안의 세포는 공통 offset을 공유한다. 세포 단위로 검정하면 개체당 5,000세포에서 거짓 양성이 98%까지 올라가고, pseudobulk는 검정이 약속한 5% 근처에 머문다. 세포를 늘릴수록 세포 단위 검정은 <em>더 나빠진다.</em> 근거는 늘지 않는데 확신만 커지기 때문이다.</figcaption>
 </figure>
 

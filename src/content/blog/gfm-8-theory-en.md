@@ -15,6 +15,8 @@ tags: [review, graph foundation models, scaling, transfer learning, expressivene
 > Wang, Zehong, et al. "Graph Foundation Models: A Comprehensive Survey." *arXiv*, 21 May 2025, [arxiv.org/abs/2505.15116](https://arxiv.org/abs/2505.15116). Preprint.
 > [paper list](https://github.com/Zehong-Wang/Awesome-Foundation-Models-on-Graphs)
 
+**Series** · [#1 Introduction](../gfm-1-introduction-en/) · [#2 Background](../gfm-2-background-en/) · [#3 Challenges](../gfm-3-challenges-en/) · [#4 Framework](../gfm-4-framework-en/) · [#5 Universal](../gfm-5-universal-en/) · [#6 Task-specific](../gfm-6-task-specific-en/) · [#7 Domain-specific](../gfm-7-domain-specific-en/) · #8 Theory · [#9 Datasets](../gfm-9-datasets-en/) · [#10 Unsolved](../gfm-10-open-questions-en/)
+
 In language the transferable unit is the word, and in vision it is something like an edge detector. For graphs, that sentence has no completion. There is no unit that recurs across a citation network and a molecule and means the same thing in both. The chapter works towards that question, and reaches it through scaling and emergence first.
 
 The paper also says why the gap is structural rather than a matter of effort: graphs "encode complex, often manually defined relationships", which makes their transferable knowledge less intuitive than text or images. A word is a shared unit because a community agreed on it, and graph structure carries no such agreement.

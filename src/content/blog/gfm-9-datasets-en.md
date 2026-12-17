@@ -34,7 +34,7 @@ Table 14 lists roughly forty-five datasets across eight domains, with columns fo
 | Brain graph | 1 | link | no | ogbl-vessel (3.5M nodes) |
 | Images | 1 | graph | no | Fingerprint |
 
-Two structural facts stand out in that distribution. Molecules are the largest block, and knowledge bases are the only domain that is link-only. Both match where chapter 7 found transfer results.
+Two structural facts stand out in that distribution. Molecules are the largest block, and knowledge bases are the largest of the link-only domains (with temporal and brain graphs). Both match where chapter 7 found transfer results.
 
 ## Three tasks, and only three
 
@@ -98,11 +98,11 @@ That is the finding. <mark class="blue">A dataset catalogue without a protocol c
 
 ## What I would question
 
-For a dual-view molecular model the practical consequence is narrow but real: there is no row here I could adopt as given, so the protocol has to be fixed locally and reported, which is what my own [evaluation protocol](../evaluation-protocol-en/) note is about.
+For molecular property prediction the practical consequence is narrow but real: no row here can be adopted as given, so the protocol has to be fixed locally and reported, which is what the [evaluation protocol](../evaluation-protocol-en/) note is about.
 
 ## Summary
 
-- About 45 datasets across 8 domains; molecules are the largest block and knowledge bases the only link-only domain
+- About 45 datasets across 8 domains; molecules are the largest block and knowledge bases the largest link-only domain
 - Three tasks only — node classification, link prediction, graph classification — against chapter 6's six tasks and chapter 7's eight domains
 - Six source collections, five of which are organised around the presence or absence of text attributes
 - The 3D and quantum datasets that carry chapter 8's scaling result are not in the catalogue

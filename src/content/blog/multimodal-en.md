@@ -30,7 +30,7 @@ What is *not* multimodal: two tables of unrelated features, or a feature matrix 
 
 Two properties have to hold at once, and they pull in opposite directions.
 
-- **Complementary** — one view carries information the other cannot. A graph states ring topology explicitly; a conformer states distance in space. Neither is recoverable from the other. This is where the performance gain would come from.
+- **Complementary** — one view carries information the other cannot. A graph states ring topology explicitly; a conformer states distance in space, which the graph does not fix, and carries topology only implicitly. This is where the performance gain would come from.
 - **Redundant** — the views overlap. This is what lets you learn an alignment *without labels*: if a histology slide and a transcriptome from the same block share signal, matching them is a supervisable task that needs no outcome label.
 
 Pure complementarity with no overlap gives you nothing to align on. Pure redundancy gives you a second copy and no gain. Useful pairs sit in between, and <mark>the redundancy is the training signal while the complementarity is the payoff.</mark>

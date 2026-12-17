@@ -29,7 +29,7 @@ In 2023 a multi-society consensus replaced the old names.
 
 <figure>
 <img src="/assets/fig/sld-classification.jpg" alt="The SLD classification tree, diagnostic criteria for MASLD and ALD, and the five cardiometabolic risk factors" width="701" height="905">
-<figcaption><b>The whole scheme on one page.</b> <b>(A)</b> Steatotic liver disease splits into MASLD, MetALD, alcohol-associated disease and specific causes, with MetALD sitting on a graded alcohol axis rather than a line. <b>(B)</b> The diagnostic criteria, and the five cardiometabolic risk factors — one of which is enough.
+<figcaption><b>The whole scheme on one page.</b> <b>(A)</b> Steatotic liver disease splits into MASLD, MetALD, alcohol-associated disease, specific causes and cryptogenic SLD, with MetALD sitting on a graded alcohol axis rather than a line. <b>(B)</b> The diagnostic criteria, and the five cardiometabolic risk factors — one of which is enough.
 <br><span class="credit">Ghodrati et al., <a href="https://doi.org/10.1093/gastro/goag006"><i>Gastroenterol. Rep.</i> <b>14</b> (2026)</a> &#183; paper figure, Figure 1</span></figcaption>
 </figure>
 

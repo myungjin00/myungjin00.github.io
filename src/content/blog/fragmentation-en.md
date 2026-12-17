@@ -23,7 +23,7 @@ A molecule is a graph of atoms, and a model can read it that way. But atoms are 
 | Scheme | Returns | Rule | Keeps the whole? |
 | --- | --- | --- | --- |
 | Murcko scaffold | 1 piece, 27 of 28 atoms | strip side chains, keep rings and the linkers between them | no |
-| BRICS (breaking of retrosynthetically interesting chemical substructures) | 6 fragments, 6 bonds cut | cut only at bonds a chemist could re-form | no |
+| BRICS (breaking of retrosynthetically interesting chemical substructures) | 6 distinct fragments (7 pieces), 6 bonds cut | cut only at bonds a chemist could re-form | no |
 | RECAP (retrosynthetic combinatorial analysis procedure) | 4 fragments | the same idea, 11 simpler rules | no |
 | functional groups | amide ×1, sulfonamide ×1, benzene ×3 | the groups that carry the chemistry | no |
 | junction tree | 17 nodes, 16 edges | every ring and every non-ring bond becomes a node | **yes** |
@@ -32,7 +32,7 @@ A molecule is a graph of atoms, and a model can read it that way. But atoms are 
 
 Read the last column again. <mark class="blue">Four of these **cut** the molecule; the junction tree **rewrites** it.</mark>
 
-After BRICS you hold six disconnected fragments, and whatever the whole molecule was doing is gone — a model given the pieces cannot recover how they were arranged. That is the cost [HDN-DDI](../hdn-ddi-en/) is written against, and its answer is to keep the levels in one graph.
+After BRICS you hold seven disconnected pieces, and whatever the whole molecule was doing is gone — a model given the pieces cannot recover how they were arranged. That is the cost [HDN-DDI](../hdn-ddi-en/) is written against, and its answer is to keep the levels in one graph.
 
 A junction tree does something different: each ring and each bond becomes a node, overlapping atoms become the edges, and the result is a **tree covering the same molecule**. Nothing is thrown away, and the cycles are gone — which is the point, because a tree is far easier to generate one node at a time than a graph with rings in it.
 

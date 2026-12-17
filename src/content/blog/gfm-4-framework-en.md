@@ -128,7 +128,7 @@ Six options, with the paper's own comparison across them:
 | Transfer learning | fewer labels needed, fast convergence from a pretrained initialisation | full fine-tuning is costly; overfitting risk on small datasets |
 | Distillation | compresses a large model, cheap at inference | the student can miss the teacher's complex graph patterns |
 | Test-time adaptation | no retraining, handles distribution shift at inference | no supervision; noisy self-supervised signals destabilise it |
-| Graph prompting | no parameter updates, modular and reusable prompts | sensitive to prompt quality, often needs task-specific tuning |
+| Graph prompting | no backbone updates, modular and reusable prompts | sensitive to prompt quality, often needs task-specific tuning |
 | In-context learning | zero-/few-shot with no updates | needs good demonstrations, which are hard to choose on graphs |
 | Prototype learning | interpretable, parameter-efficient, good few-shot | assumes clean clusters; misses complex class boundaries |
 
@@ -152,7 +152,7 @@ A few of these need unpacking.
 
 ## What I would question
 
-The middle row of the pretext-task comparison is the one I would underline, for the same reason as in my [transfer learning](../transfer-learning-en/) note: a pretext task can be solved well and still leave an encoder carrying nothing the downstream task needs, and for contrastive objectives the sensitivity only moves into the augmentation — which on molecules means perturbing a graph can change the property being predicted. Read against the three slots my own dual-view molecular pretraining is conservative in all three, which makes the frame useful mainly for locating the one substitution worth testing.
+The middle row of the pretext-task comparison is the one I would underline, for the same reason as in my [transfer learning](../transfer-learning-en/) note: a pretext task can be solved well and still leave an encoder carrying nothing the downstream task needs, and for contrastive objectives the sensitivity only moves into the augmentation — which on molecules means perturbing a graph can change the property being predicted.
 
 ## Summary
 
@@ -168,6 +168,6 @@ The middle row of the pretext-task comparison is the one I would underline, for 
 
 - Wang et al., [Graph Foundation Models: A Comprehensive Survey](https://arxiv.org/abs/2505.15116), *arXiv* (2025) — the paper reviewed here
 - Veličković et al., [Deep Graph Infomax](https://arxiv.org/abs/1809.10341), *ICLR* (2019) — instance-context contrastive pretraining on graphs
-- Huang et al., [PRODIGY: Enabling In-context Learning Over Graphs](https://arxiv.org/abs/2305.12600), *arXiv* (2023) — prompt graphs for in-context adaptation, and learnable class nodes
+- Huang et al., [PRODIGY: Enabling In-context Learning Over Graphs](https://arxiv.org/abs/2305.12600), *NeurIPS* (2023) — prompt graphs for in-context adaptation, and learnable class nodes
 - Sun et al., [All in One: Multi-task Prompting for Graph Neural Networks](https://arxiv.org/abs/2307.01504), *KDD* (2023) — the graph prompting formulation used throughout section 4.4
 - Zhao et al., [Learning on Large-scale Text-attributed Graphs via Variational Inference](https://arxiv.org/abs/2210.14709), *ICLR* (2023) — GLEM, the EM-style graph-language alternation

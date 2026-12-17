@@ -90,10 +90,10 @@ thr = t[ok][np.argmax(p[:-1][ok])]
 s = m.predict_proba(Xte)[:, 1]
 for name, cut in (("default", 0.5), ("tuned", thr)):
     yh = s >= cut
-    print(name, round(cut, 3), round(precision_score(yte, yh), 3), round(recall_score(yte, yh), 3))
+    print(name, round(cut, 3), "precision", round(precision_score(yte, yh), 3), "recall", round(recall_score(yte, yh), 3))
 
-# default 0.5   precision 0.911  recall 0.295
-# tuned   0.162 precision 0.425  recall 0.532
+# default 0.5 precision 0.911 recall 0.295
+# tuned 0.162 precision 0.425 recall 0.532
 ```
 
 Same model, same scores, two readings of them. The default threshold quietly chose recall 0.295 — it finds fewer than a third of the positives, which for a screen is a failure nobody reported. Moving the cut to 0.162 nearly doubles recall and gives up precision to pay for it. Neither row is better in the abstract; the point is that 0.5 was never a result, and the choice should be made on purpose.

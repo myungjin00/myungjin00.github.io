@@ -241,7 +241,7 @@ print(f"restore epoch {best_epoch} (val {best}), not epoch {epoch} (val {val_los
 # restore epoch 5 (val 0.37), not epoch 10 (val 0.46)
 ```
 
-The commented `torch.save` is the whole point. **You restore the best checkpoint, not the last one.** By construction, stopping happens `patience` epochs after the best model existed, so the weights in memory when the loop exits are the worst ones you have seen since. Here the final model scores 0.46 and the one you should ship scores 0.37.
+The commented `torch.save` is the whole point. **You restore the best checkpoint, not the last one.** By construction, stopping happens `patience` epochs after the best model existed, so the weights in memory when the loop exits are `patience` epochs past the best ones, none of which improved on it. Here the final model scores 0.46 and the one you should ship scores 0.37.
 
 Two details. `patience` interacts with the schedule: stop early under a cosine schedule and you stopped before the learning rate had decayed, so set the schedule's length to the epoch budget you actually expect to use. And the set that decides the epoch is a validation set, never the test set — [the moment the test set picks the epoch it has stopped being a test set](../evaluation-protocol-en/).
 

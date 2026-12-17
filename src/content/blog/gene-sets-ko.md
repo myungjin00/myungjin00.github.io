@@ -35,14 +35,14 @@ tags: [GSEA, GO, KEGG, Reactome, AUCell]
 **GSEA (gene set enrichment analysis).** 임계값을 아예 쓰지 않는다. 모든 유전자를 통계량으로 순위 매기고, 그 순위를 따라 내려가며 집합 구성원이 위쪽이나 아래쪽에 몰려 있는지 묻는다.
 
 <figure>
-<img src="/assets/fig/gsea-running.svg" alt="The GSEA running enrichment score walking down a ranked gene list" loading="lazy" />
+<img src="/assets/fig/gsea-running.svg" alt="순위 매긴 유전자 목록을 따라 내려가는 GSEA의 누적 enrichment score" loading="lazy" />
 <figcaption><b>누적 점수.</b> 순위 목록을 따라 내려가며 집합 구성원을 만나면 가중치만큼 올라가고 아니면 일정량 내려간다. 집합이 흩어져 있으면 무작위 걸음이 되어 0 근처에서 끝나고, 위쪽에 몰려 있으면 먼저 올라간다. <b>enrichment score (ES)</b>는 0에서 가장 멀어진 지점이다. 이 글을 쓰면서 계산했다.</figcaption>
 </figure>
 
 실질적 차이는 임계값이 치르는 비용이다.
 
 <figure>
-<img src="/assets/fig/ora-vs-gsea.svg" alt="The cut that ORA applies, and how few set members survive it" loading="lazy" />
+<img src="/assets/fig/ora-vs-gsea.svg" alt="ORA가 적용하는 임계값과, 그걸 넘는 집합 구성원이 얼마나 적은지" loading="lazy" />
 <figcaption><b>ORA가 버리는 것.</b> 같은 모사 데이터. <b>(A)</b> 임계값이 3,000개 중 205개만 남기고, 점선 사이의 모든 것이 버려진다. <b>(B)</b> 집합에 든 60개 중 <b>세 개</b>만 살아남는다. 이 데이터에서 ORA는 아무것도 찾지 못하고, 같은 순위에 GSEA를 돌리면 ES = 0.45가 나온다.</figcaption>
 </figure>
 

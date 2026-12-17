@@ -15,6 +15,8 @@ tags: [review, graph foundation models, scaling, transfer learning, expressivene
 > Wang, Zehong, et al. "Graph Foundation Models: A Comprehensive Survey." *arXiv*, 21 May 2025, [arxiv.org/abs/2505.15116](https://arxiv.org/abs/2505.15116). Preprint.
 > [논문 목록](https://github.com/Zehong-Wang/Awesome-Foundation-Models-on-Graphs)
 
+**시리즈** · [#1 서론](../gfm-1-introduction-ko/) · [#2 기초](../gfm-2-background-ko/) · [#3 난점](../gfm-3-challenges-ko/) · [#4 프레임워크](../gfm-4-framework-ko/) · [#5 universal](../gfm-5-universal-ko/) · [#6 과제별](../gfm-6-task-specific-ko/) · [#7 도메인별](../gfm-7-domain-specific-ko/) · #8 이론 · [#9 데이터셋](../gfm-9-datasets-ko/) · [#10 남은 문제](../gfm-10-open-questions-ko/)
+
 언어에서 옮겨지는 단위는 단어이고, 비전에서는 경계 검출기 같은 것이다. graph에 대해서는 이 문장이 끝나지 않는다. 인용 네트워크와 분자를 가로질러 반복되면서 둘에서 같은 뜻을 갖는 단위가 없다. 이 장은 그 질문으로 가되, scaling과 emergence를 먼저 지난다.
 
 논문은 이 공백이 노력 부족이 아니라 구조적인 것이라고도 적는다. graph는 "복잡하고 종종 사람이 정의한 관계를 담고" 있어서 옮겨지는 지식이 글이나 그림만큼 직관적이지 않다는 것이다. 단어가 공유 단위인 것은 공동체가 그렇게 합의했기 때문이고, graph 구조에는 그런 합의가 없다.
@@ -47,7 +49,7 @@ emergence는 정의를 통해 들어온다. graph foundation model을 emergent a
 
 **graphon.** graphon은 graph 한 묶음을 표본으로 읽게 해 주는 연속적인 생성 패턴이다. 두 graph가 같은 graphon에서 나왔다면 topology 성질을 공유하고, 그 embedding에 대한 상한이 따라 나온다. pretraining한 graph를 graphon 공간에 보내고 target이 그 안에서 생성될 수 있으면 전이를 보장하는 계열도 있다. 이 장은 단점을 두 번 적는다. 실제 graph에 대해 가정이 너무 강하고, 가정이 성립해도 도메인을 넘는 큰 집합에서 공유 graphon을 찾아내는 것 자체가 미해결이다. graphon 이론은 전이가 이미 쉬운 곳에서 전이를 설명한다.
 
-**substructure.** 삼각형·별·k-clique는 어디에나 반복되고, 그게 매력이다. subgraph 기반 틀은 표집한 subgraph를 GNN으로 encoding한다. 이론적 뒷받침은 안정성 쪽에서 온다. 제대로 된 전이라면 작은 교란에 민감하지 않아야 한다는 것, 그리고 두 graph가 같은 바탕 공간을 이산화할 때 전이가 가능하다는 결과, ego-graph (node 하나와 그 이웃) 분포가 비슷할수록 전이가 잘된다는 관찰이다. 문제는 같은 motif가 도메인에 따라 다른 뜻을 갖는다는 것이고, [10장](../gfm-10-open-questions-ko/)이 그걸 *pattern conflict* 로 부른다.
+**substructure.** 삼각형·별·k-clique는 어디에나 반복되고, 그게 매력이다. subgraph 기반 틀은 표집한 subgraph를 GNN으로 encoding한다. 이론적 뒷받침은 안정성 쪽에서 온다. 제대로 된 전이라면 작은 교란에 민감하지 않아야 한다는 것, 그리고 두 graph가 같은 바탕 공간을 이산화할 때 전이가 가능하다는 결과, ego-graph (node 하나와 그 이웃) 분포가 비슷할수록 전이가 잘된다는 관찰이다. 문제는 같은 motif가 도메인에 따라 다른 뜻을 갖는다는 것이고, [10장](../gfm-10-open-questions-ko/)이 그걸 *pattern conflict*로 부른다.
 
 **subtree.** message passing GNN은 1-WL test에 제한되어 별·맞붙은 고리·k-clique를 구별하지 못한다. subtree가 선택되는 이유는 정확히 message passing이 그것을 온전히 담아내기 때문이고, 안정성·전이성·일반화에 대한 이론적 보장도 따라 나온다. 대가는 구조적이고, 이 장도 그렇게 쓴다. tree 기반 표현은 구성상 어떤 구조적 의존성을 버린다.
 

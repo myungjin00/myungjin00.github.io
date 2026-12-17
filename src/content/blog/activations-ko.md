@@ -170,7 +170,7 @@ $$
 \mathrm{SiLU}(x) = x \cdot \sigma(x)
 $$
 
-두 번 발표됐다. Elfwing 등이 강화학습 논문에서 SiLU로 냈고, 함수 자동 탐색이 **Swish**로 다시 찾아냈다. GELU와 거의 같은 곡선이고 $[-6, 6]$ 전 구간에서 차이가 0.193 이내다. sigmoid가 오차함수보다 가벼워서 연산 비용도 낮고, 요즘 비전 backbone과 LLM (large language model) 스택이 실제로 돌리는 게 이쪽이다.
+두 번 발표됐다. Elfwing 등이 강화학습 논문에서 SiLU로 냈고, 함수 자동 탐색이 **Swish**로 다시 찾아냈다. GELU와 거의 같은 곡선이고 $[-6, 6]$ 전 구간에서 차이가 0.193 이내다. sigmoid가 오차함수보다 가벼워서 연산 비용도 낮고, EfficientNet 계열 비전 backbone과 대부분의 LLM (large language model) 스택이 실제로 돌리는 게 이쪽이다.
 
 gate를 쓰는 변형은 한 걸음 더 간다. GLU (gated linear unit)는 projection을 두 쪽으로 쪼개고 한쪽이 activation을 거쳐 다른 쪽에 곱해지게 한다.
 
@@ -190,7 +190,7 @@ $$
 | **Leaky ReLU** | $\max(0.01x, x)$ | $(-\infty, \infty)$ | 불가능 — 꺾인다 | GAN (generative adversarial network) 판별자, 가끔 | 죽지는 않지만 ReLU를 이기는 일이 드물다 |
 | **ELU** | $x$, 음수면 $\alpha(e^x - 1)$ | $(-\alpha, \infty)$ | $\alpha = 1$이면 가능 | 드물다 | 매끄럽고 0 중심인데 지수 연산 값을 치른다 |
 | **GELU** | $x\,\Phi(x)$ | $\approx(-0.17, \infty)$ | 가능 | transformer — BERT, GPT | 매끄럽고 단조가 아니다. 상속으로 굳은 기본값 |
-| **SiLU** | $x\,\sigma(x)$ | $\approx(-0.278, \infty)$ | 가능 | 요즘 비전 backbone과 LLM | GELU 모양에 더 싸다. Swish라고도 한다 |
+| **SiLU** | $x\,\sigma(x)$ | $\approx(-0.278, \infty)$ | 가능 | EfficientNet 계열 CNN과 LLM | GELU 모양에 더 싸다. Swish라고도 한다 |
 | **softmax** | $e^{z_i} / \sum_j e^{z_j}$ | $(0, 1)$, 합이 1 | 가능 | 다중 분류 출력, 그리고 attention 내부 | 원소별이 아니라 벡터 전체에 작용한다 |
 
 ## softmax는 종류가 다르다

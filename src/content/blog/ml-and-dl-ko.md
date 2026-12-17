@@ -94,7 +94,7 @@ $\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지�
 
 <figure>
 <img src="/assets/fig/overfitting.svg" alt="A straight line, a good fit and a wild curve through the same 22 points, with training and test error against model capacity" loading="lazy" />
-<figcaption><b>같은 22개 점에 세 가지로 맞춰 본 결과, 그리고 오차의 움직임.</b> 회색 점선이 데이터가 실제로 나온 함수다. 1차 모델은 충분히 휘지 못해서 따라가지 못한다. <b>과소적합 (underfitting)</b> 이고, 학습 데이터에서도 틀린다. 20차 모델은 학습 점마다 아주 가까이 지나가면서 그 사이를 터무니없이 출렁인다. <b>과적합 (overfitting)</b> 이다. scikit-learn으로 직접 돌린 결과다.</figcaption>
+<figcaption><b>같은 22개 점에 세 가지로 맞춰 본 결과, 그리고 오차의 움직임.</b> 회색 점선이 데이터가 실제로 나온 함수다. 1차 모델은 충분히 휘지 못해서 따라가지 못한다. <b>과소적합 (underfitting)</b>이고, 학습 데이터에서도 틀린다. 20차 모델은 학습 점마다 아주 가까이 지나가면서 그 사이를 터무니없이 출렁인다. <b>과적합 (overfitting)</b>이다. scikit-learn으로 직접 돌린 결과다.</figcaption>
 </figure>
 
 모델의 표현력이 커질수록,

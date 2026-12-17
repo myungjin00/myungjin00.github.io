@@ -139,13 +139,13 @@ What the field did with that non-answer is the useful part. Rather than one view
 
 SELFIES was introduced to make every string decode to a valid molecule, which matters when a model is *generating*. For *predicting*, the evidence does not favour it: a controlled comparison across three architectures, two notations and ten bioactivity datasets found SMILES ahead of SELFIES on classification, and the notation mattering less than the architecture. Use SELFIES where validity is the constraint, not as a general upgrade.
 
-## What this means for my own work
+## Pairing two views
 
-The encoder I work on pairs a SMILES view with a [junction tree](../fragmentation-en/) of substructures, which is an instance of exactly the direction above: not one view winning, but two run together.
+Pairing a SMILES view with a graph or a [junction tree](../fragmentation-en/) of substructures is an instance of exactly the direction above: not one view winning, but two run together.
 
 The open question is the one that applies to every such pair. **The two views have to disagree somewhere, or the pairing is an expensive duplicate.** A SMILES encoder that has learned string statistics and ring-closure bookkeeping may be re-deriving, less precisely, the connectivity the graph already states exactly. If so, the second view buys parameters and training time and nothing else.
 
-I do not think a benchmark number answers that, since a fused model can win for reasons unrelated to fusion. What would answer it is narrower: find the molecules where the two views' predictions diverge, and check whether the divergence is structured or noise.
+A benchmark number does not answer that, since a fused model can win for reasons unrelated to fusion. What would answer it is narrower: find the molecules where the two views' predictions diverge, and check whether the divergence is structured or noise.
 
 ## Summary
 

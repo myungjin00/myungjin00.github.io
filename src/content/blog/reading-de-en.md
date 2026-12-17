@@ -30,7 +30,7 @@ These move independently. A gene measured in thousands of reads can have a tiny,
 <figcaption><b>The same comparison, twice.</b> Simulated counts for 4,000 genes, six samples per group, so the truth is known — 128 genes clear both cuts. <b>Left</b>, every gene. <b>Right</b>, one pathway marked: 60 lipid-metabolism genes with a median log$_2$ fold change of <b>0.79</b>, of which only <b>15</b> pass the thresholds. <mark class="blue">A set can move together and still mostly fail a per-gene test.</mark> Computed for this note with simulated data.</figcaption>
 </figure>
 
-Effect size on x, confidence on y. The dotted lines are the conventional cuts — adjusted $p$ below 0.05, fold change beyond twofold — and they are conventions, not findings.
+Effect size on x, confidence on y. The broken lines are the conventional cuts — adjusted $p$ below 0.05, fold change beyond twofold — and they are conventions, not findings.
 
 Each corner means something different:
 

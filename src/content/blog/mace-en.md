@@ -25,7 +25,7 @@ Early attempts underperformed hand-built atomic descriptors. The paper's diagnos
 
 <mark class="blue">Almost every **MPNN (message-passing neural network)** potential sends **two-body** messages — a message depends on one neighbour at a time — and a sum of two-body terms is a limited approximator no matter how many you add.</mark>
 
-Physics does not work that way. The energy of an atom depends on the *arrangement* of its neighbours, not on each neighbour separately: three atoms at 120° and three atoms in a line are different states with the same pairwise distances.
+Physics does not work that way. The energy of an atom depends on the *arrangement* of its neighbours, not on each neighbour separately: a centre atom with two neighbours at 120° and the same three atoms in a line are different states, yet every distance from the centre atom is the same.
 
 The usual workaround is depth. Stack enough layers and information from a three-body arrangement eventually arrives, indirectly, after passing through intermediate nodes. That costs layers, and depth in a GNN brings [over-smoothing](../gnn-en/) with it.
 
@@ -75,8 +75,8 @@ MACE builds the message from a **product basis** in the style of the atomic clus
 Everything stays **equivariant**: rotate the molecule and the internal features rotate with it rather than being scrambled or discarded. For a scalar like energy you could get away with invariance, but forces are vectors, and equivariant features carry directional information that invariant ones throw away.
 
 <figure>
-<img src="/assets/fig/mace-layers.png" alt="Reach as a function of layers and message body order" width="1098" height="558">
-<figcaption><b>Reach without depth.</b> With four-body messages, <b>two layers</b> cover the correlation order that a two-body model would need many layers to reach — which is also why the model is fast and parallelises well.
+<img src="/assets/fig/mace-layers.png" alt="Energy and force errors on 3BPA against the number of layers for MACE, NequIP and BOTNet" width="1098" height="558">
+<figcaption><b>Reach without depth.</b> Error on 3BPA against the number of layers. With four-body messages MACE converges at <b>two layers</b>; the two-body models NequIP and BOTNet need up to five to converge and still stay above it — which is also why the model is fast and parallelises well.
 <br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE</a>, NeurIPS 2022 &#183; paper figure, Figure 1</span></figcaption>
 </figure>
 
@@ -140,7 +140,7 @@ It also reframes something in my own work. A [junction tree](../jtvae-en/) node 
 ## Summary
 
 - Most MPNN potentials send two-body messages, and a sum of two-body terms is a limited approximator
-- Physics is many-body: three atoms at 120° and three in a line have the same pairwise distances
+- Physics is many-body: two neighbours at 120° and in a line sit at the same distances from the centre atom
 - MACE forms messages from a product basis (ACE-style), so one message depends on several neighbours jointly
 - Four-body messages mean **two layers suffice** — reach without depth, hence speed
 - Everything stays equivariant, which matters because forces are vectors

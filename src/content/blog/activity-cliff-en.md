@@ -60,7 +60,7 @@ $$
 
 where $A$ is activity on a log scale and $\mathrm{sim}$ is usually [Tanimoto similarity](../descriptors-fingerprints-en/) on ECFP (extended-connectivity fingerprint). The denominator goes to zero as the pair gets more similar, so near-identical pairs with any activity gap score very high.
 
-**MoleculeACE** uses a threshold rule instead, which is easier to audit: a pair is a cliff when activity differs by at least 10-fold (1 log unit) *and* the molecules are similar by any of ECFP Tanimoto ≥ 0.9, scaffold (the ring systems and the linkers between them, left once the side chains are stripped) similarity ≥ 0.9, or SMILES-string (Levenshtein) similarity ≥ 0.9. Every compound involved in at least one such pair is labelled a <u>cliff compound</u>.
+**MoleculeACE** uses a threshold rule instead, which is easier to audit: a pair is a cliff when activity differs by at least 10-fold (1 log unit) *and* the molecules are similar by any of ECFP Tanimoto ≥ 0.9, generic-scaffold similarity (ECFP Tanimoto after every atom is set to carbon and every bond to single) ≥ 0.9, or SMILES-string (Levenshtein) similarity ≥ 0.9. Every compound involved in at least one such pair is labelled a <u>cliff compound</u>.
 
 The threshold rule is what benchmarks use, because it produces a clean subset you can report separately.
 
@@ -101,7 +101,7 @@ The one thing that always helps is the first row. <mark>A single aggregate RMSE 
 
 - **Some cliffs are artefacts.** Activity values pooled across assays, labs, or readouts carry noise of roughly 0.5 log units. A 1-log "cliff" built from two different assays may be measurement error.
 - **Activity is not binding.** A potency difference can come from solubility or permeability rather than from the target.
-- **How many cliff compounds there are varies enormously.** Counting the benchmark’s own files it runs from 8.8% (CHEMBL4203) to 54.0% (CHEMBL4792), with CHEMBL214 at 36.8% and CHEMBL233 at 41.2%. On a small target the subset can be 20 molecules, so report the count alongside the number.
+- **How many cliff compounds there are varies enormously.** Counting the benchmark’s own files it runs from 8.8% (CHEMBL4203) to 54.0% (CHEMBL4792), with CHEMBL214 at 36.8% and CHEMBL233 at 41.2%. On a small target the test-set cliff subset can be as few as 13 molecules, so report the count alongside the number.
 
 ## Summary
 

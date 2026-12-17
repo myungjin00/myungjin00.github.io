@@ -87,7 +87,7 @@ single-cell RNA-seq (scRNA-seq) 분석이 좋은 예다. 세포 수만 개를 �
 또 하나의 큰 갈래는 **대조 학습** (contrastive learning)이다. 같은 것의 두 모습은 가깝게, 다른 것은 멀게 embedding 공간에 배치한다.
 
 $$
-\mathcal{L} = -\log \frac{\exp(\mathrm{sim}(z_i, z_i^+)/\tau)}{\sum_{j}\exp(\mathrm{sim}(z_i, z_j)/\tau)}
+\mathcal{L} = -\log \frac{\exp(\mathrm{sim}(z_i, z_i^+)/\tau)}{\sum_{j \neq i}\exp(\mathrm{sim}(z_i, z_j)/\tau)}
 $$
 
 - $z_i$와 $z_i^+$ — 같은 것의 두 모습을 encoding한 벡터
@@ -98,7 +98,7 @@ $$
 
 <figure>
 <img src="/assets/fig/dual-view-paracetamol.svg" alt="The atom graph and the junction tree of paracetamol, side by side" loading="lazy" />
-<figcaption><b>한 분자, 두 개의 그래프.</b> 왼쪽은 원자 하나가 node다. 오른쪽은 고리 하나, 결합 하나, 또는 둘이 맞닿는 원자 하나가 node라서, 6원 고리가 node 여섯 개에서 하나로 줄고 그래프에서 고리가 아예 사라진다. RDKit과 Jin et al.(2018)의 분해 방식으로 계산했다.</figcaption>
+<figcaption><b>한 분자, 두 개의 그래프.</b> 왼쪽은 원자 하나가 node다. 오른쪽은 고리 하나, 결합 하나, 또는 셋 이상이 맞닿는 원자 하나가 node라서, 6원 고리가 node 여섯 개에서 하나로 줄고 그래프에서 고리가 아예 사라진다. RDKit과 Jin et al.(2018)의 분해 방식으로 계산했다.</figcaption>
 </figure>
 
 > 증강 없이 하는 방법도 있다. 한 분자를 **원자 그래프**와 **junction tree** 두 가지로 표현하면, 둘은 애초에 같은 분자의 두 모습이므로 양성 쌍 (positive pair)이 공짜로 생긴다. 내가 [SJoINT](../../projects/sjoint/)에서 쓴 방식이다.
@@ -113,7 +113,7 @@ $$
 
 실제 pipeline은 보통 **자기지도 → 지도** 순서다. 라벨 없는 분자 수십만 개로 먼저 표현을 배우고, 라벨이 있는 수천 개로 마무리한다. 그 연결 고리가 [다음 편](../transfer-learning-ko/)의 주제다.
 
-> **일반적으로 보면.** BERT가 가장 알기 쉬운 예다. 문장의 15%를 가리고 맞히게 하는 것만으로, 사람이 라벨 하나 붙이지 않고 언어 표현을 배운다. 분자에서 원자를 가리고 맞히게 하는 것은 이 아이디어를 그대로 옮긴 것이다. 이미지 쪽의 SimCLR도 같은 계열이다.
+> **일반적으로 보면.** BERT가 가장 알기 쉬운 예다. 문장의 15%를 가리고 맞히게 하는 것만으로, 사람이 라벨 하나 붙이지 않고 언어 표현을 배운다. 분자에서 원자를 가리고 맞히게 하는 것은 이 아이디어를 그대로 옮긴 것이다. 이미지 쪽의 SimCLR는 같은 자기지도를 대조 방식으로 한다.
 
 ## 정리
 

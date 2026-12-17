@@ -90,7 +90,7 @@ Evaluation is the failure I would put first, because without frozen splits and m
 | Claim in the abstract | What chapters 10 and 11 actually show |
 | --- | --- |
 | Transferability has theoretical foundations | three candidate vocabularies, each with a disqualifying catch; pattern conflict unsolved |
-| Scaling and emergence | the trend "has yet to emerge in existing GFMs", in the paper's own words |
+| Scaling and emergence | the trend has not yet emerged in existing GFMs, by the paper's own account in 10.1 |
 | Evaluation is a challenge | no protocol exists, so cross-paper numbers cannot be compared |
 | Scalability is a challenge | named precisely: backbone, reconstruction granularity, choice of learning unit |
 | GFMs have real applications | existing wins "can often be addressed" by ordinary graph models |

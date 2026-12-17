@@ -40,9 +40,9 @@ Once the data is a graph, the question becomes which graph model to run on it, a
 | MPNN (message passing neural network) | neighbours aggregate, layer by layer | the default graph neural network (GNN) — see [GNNs](../gnn-en/) |
 | GAT (graph attention network) | [attention](../attention-en/) decides which edges carry information | when edges differ in importance |
 | Graph transformer | global attention, no message passing | more expressive; needs the structure encoded some other way |
-| Temporal GNN | node and edge representations per time step | a patient's trajectory — emergency-department visits |
-| Hypergraph | one edge joins *n* nodes at once | a prescription linking a drug, a dose and a diagnosis |
-| Subgraph GNN | learns over a region rather than a node | disease classification from a patient's neighbourhood |
+| Temporal GNN | node and edge representations per time step | a patient's changing state — through an ICU stay |
+| Hypergraph | one edge joins *n* nodes at once | EHR data and drug–disease relations |
+| Subgraph GNN | learns over a region rather than a node | disease classification, a disease being a subgraph of many phenotype nodes |
 
 The hypergraph row is one to read twice. An ordinary edge is a pair, and a great deal of clinical structure is not a pair — a visit involves a patient, a clinician, a diagnosis and a set of orders simultaneously, and splitting it into pairs loses the fact that they co-occurred.
 
@@ -74,8 +74,8 @@ A patient arrives as images, notes and lab values at once, so the modalities hav
 
 | | Where | Trade |
 | --- | --- | --- |
-| Early | combine inputs before the model | domain knowledge can shape the combination; with no per-modality encoder, cross-modal interactions are not fully exploited |
-| Intermediate | per-modality encoders, combined inside the model | interactions are learned; needs every modality present |
+| Early | combine inputs before the model | one model over a shared feature space; with no per-modality encoder, cross-modal interactions are not fully exploited |
+| Intermediate | per-modality encoders, combined inside the model | interactions are learned, with the most room to build in prior knowledge of how modalities depend on each other; needs every modality present |
 | Late | train separately, combine the outputs | robust to a missing modality; the modalities never meet |
 
 <mark>The choice is usually made by what the data allows, not by what would work best.</mark> Late fusion wins by default in clinical settings because patients are missing modalities, not because it is the better model.
@@ -90,17 +90,17 @@ A clinical prediction nobody can justify does not get acted on, so explanation i
 <br><span class="credit">Johnson et al., <a href="https://doi.org/10.1146/annurev-biodatasci-110723-024625"><i>Annu. Rev. Biomed. Data Sci.</i> <b>7</b>, 345&ndash;368 (2024)</a> &#183; paper figure, Figure 4</span></figcaption>
 </figure>
 
-A subgraph that maximises some attribution score answers the mathematical question. Whether a clinician can act on it is a different question with a different success criterion, and the review states the two separately rather than treating explanation as one thing.
+A subgraph that maximises some attribution score answers the mathematical question. Whether a clinician can act on it is a different question with a different success criterion, and the review states the two separately rather than treating explanation as one thing. Its criterion for the second is explicit: an explanation earns a clinician's trust only if it fits the clinical context and the known medical literature.
 
 ## The problems it does not solve
 
 The closing section is a list of open problems, and all five are still open:
 
-- **Multimodal integration** — graphs can hold anything, which is not the same as representing it well.
-- **Irregular collection and missingness** — clinical data is missing non-randomly, and the pattern of missingness carries signal the model usually ignores.
-- **Modality collapse** — a model leaning on the single most predictive modality and ignoring the rest, which looks like success on the metric.
-- **Scale** — biomedical graphs are large and high-dimensional.
-- **Trust** — the review's position is that accuracy alone does not make a model usable, and an explanation earns trust only if it fits the clinical context and the known literature.
+- **Harmonisation and missing modalities** — graphs can hold anything, which is not the same as representing it well; clinical data is missing non-randomly, and the pattern of missingness carries signal the model usually ignores.
+- **Modality collapse** — a model leaning on a subset of the modalities and ignoring the rest, which looks like success on the metric.
+- **Scale** — biomedical graphs are large and high-dimensional, and deep GNNs over-smooth.
+- **Fairness** — biases in the data can be propagated through the network along with the features.
+- **Dataset shift** — medical data is recorded in a non-stationary environment, so a deployed model needs auditing and post-market surveillance.
 
 ## Why I read it
 

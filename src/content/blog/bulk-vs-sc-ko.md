@@ -50,8 +50,8 @@ reads → 정렬/정량 → 유전자×샘플 행렬 → 정규화 → DEG(diffe
 샘플이 보통 수십 개 수준이고, 각 샘플이 조건 (처리군/대조군)에 속한다. 통계가 명확하다.
 
 <figure class="narrow">
-<img src="/assets/fig/scrnaseq-workflow-haque2017.png" alt="Nine-step single-cell RNA-seq workflow from cell isolation to interpretation" loading="lazy"  width="567" height="799" />
-<figcaption>single-cell RNA-seq의 실험–분석 전 과정. 세포 분리 (1)부터 cDNA 라이브러리 (2–7), 품질 관리 (QC, 8), 해석 (9)까지. 1–7은 bulk에 없는 단계이고, 세포 하나에서 시작하는 데서 오는 <em>dropout</em>이 전부 여기서 만들어진다.
+<img src="/assets/fig/scrnaseq-workflow-haque2017.png" alt="세포 분리부터 해석까지 single-cell RNA-seq의 9단계 흐름" loading="lazy"  width="567" height="799" />
+<figcaption>single-cell RNA-seq의 실험–분석 전 과정. 세포 분리 (1)부터 cDNA 라이브러리 (2–7), 품질 관리 (QC, 8), 해석 (9)까지. 1은 bulk에 없는 단계이고, 2–7은 bulk에도 있지만 여기서는 세포 하나의 mRNA에서 시작한다. <em>dropout</em>이 만들어지는 곳이 여기다.
 <br><span class="credit">Haque et al., <a href="https://doi.org/10.1186/s13073-017-0467-4"><em>Genome Med.</em> <b>9</b>, 75 (2017)</a> &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 

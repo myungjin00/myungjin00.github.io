@@ -11,7 +11,7 @@ subtopic: Transcriptomics
 tags: [batch effects, data integration, scRNA-seq, Harmony]
 ---
 
-Most of my work is pulling public bulk and scRNA-seq (single-cell RNA sequencing) series out of GEO (Gene Expression Omnibus) and stacking them into one resource for aging-related [MASLD (metabolic dysfunction-associated steatotic liver disease)](../masld-staging-en/). None of those datasets was collected with the others in mind. So the question is never whether there is a batch effect — there is — but what a correction does to the data, and which later steps are allowed to use its output.
+A common task is pulling public bulk and scRNA-seq (single-cell RNA sequencing) series out of GEO (Gene Expression Omnibus) and stacking them into one resource, for example for [MASLD (metabolic dysfunction-associated steatotic liver disease)](../masld-staging-en/). None of those datasets was collected with the others in mind. So the question is never whether there is a batch effect — there is — but what a correction does to the data, and which later steps are allowed to use its output.
 
 ## What a batch effect is
 

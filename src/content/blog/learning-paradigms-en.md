@@ -87,7 +87,7 @@ The usual recipe is to hide part of the input and predict it from the rest.
 The other large family is **contrastive learning**: place two views of the same thing close together in the embedding space, and different things far apart.
 
 $$
-\mathcal{L} = -\log \frac{\exp(\mathrm{sim}(z_i, z_i^+)/\tau)}{\sum_{j}\exp(\mathrm{sim}(z_i, z_j)/\tau)}
+\mathcal{L} = -\log \frac{\exp(\mathrm{sim}(z_i, z_i^+)/\tau)}{\sum_{j \neq i}\exp(\mathrm{sim}(z_i, z_j)/\tau)}
 $$
 
 - $z_i$ and $z_i^+$ — the two views of the same thing, after encoding
@@ -98,7 +98,7 @@ The design question is how to produce "two views of the same thing". The usual a
 
 <figure>
 <img src="/assets/fig/dual-view-paracetamol.svg" alt="The atom graph and the junction tree of paracetamol, side by side" loading="lazy" />
-<figcaption><b>One molecule, two graphs.</b> On the left every atom is a node. On the right a node is a whole ring, a single bond, or the atom where two of them meet, so the six-membered ring collapses from six nodes to one and the graph loses its cycles entirely. Computed with RDKit and the decomposition of Jin et al. (2018).</figcaption>
+<figcaption><b>One molecule, two graphs.</b> On the left every atom is a node. On the right a node is a whole ring, a single bond, or an atom where three or more of them meet, so the six-membered ring collapses from six nodes to one and the graph loses its cycles entirely. Computed with RDKit and the decomposition of Jin et al. (2018).</figcaption>
 </figure>
 
 > There is a way around it. Represent a molecule both as an **atom graph** and as a **junction tree**, and the two are already two views of the same thing — a positive pair for free, with no augmentation. That is the approach I took in [SJoINT](../../projects/sjoint/).
@@ -113,7 +113,7 @@ The design question is how to produce "two views of the same thing". The usual a
 
 In practice the pipeline runs **self-supervised → supervised**: learn representations from hundreds of thousands of unlabelled molecules, then finish on a few thousand labelled ones. That link is the subject of [the next part](../transfer-learning-en/).
 
-> **The general view.** BERT is the clearest example: hiding 15% of a sentence and predicting it teaches a model language without a single human annotation. Masking an atom and predicting it is the same idea moved to molecules, and SimCLR does it for images.
+> **The general view.** BERT is the clearest example: hiding 15% of a sentence and predicting it teaches a model language without a single human annotation. Masking an atom and predicting it is the same idea moved to molecules; SimCLR is the contrastive counterpart for images.
 
 ## Summary
 

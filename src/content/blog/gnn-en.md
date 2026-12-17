@@ -86,7 +86,7 @@ Every difference lives in $\bigoplus$ — **how the neighbours get combined.**
 | **GraphSAGE** | samples neighbours, then mean or max, concatenated with self | large graphs, unseen nodes |
 | **GAT** | attention-weighted sum | a learned weight per neighbour |
 | **GATv2** | $a$ applied after the nonlinearity | fixes GAT's static attention |
-| **GIN** | sum + MLP (multilayer perceptron) | the most expressive possible |
+| **GIN** | sum + MLP (multilayer perceptron) | as expressive as message passing gets |
 
 ### GCN (graph convolutional network)
 
@@ -132,7 +132,7 @@ $$
 
 Unlike mean or max, **summing preserves how many neighbours there were and how often each appeared.** That gives GIN the same discriminative power as the 1-dimensional Weisfeiler-Lehman (1-WL) test, which is the theoretical ceiling for message passing. GCN and mean-aggregating GraphSAGE are strictly weaker.
 
-This is why GIN is the standard backbone for molecular pre-training: a mean cannot tell two hydrogens from three on a carbon, and a sum can.
+This is why GIN is the standard backbone for molecular pre-training: a mean sees the neighbourhoods {C, H} and {C, C, H, H} as identical, and a sum does not.
 
 ### Choosing one for molecules
 

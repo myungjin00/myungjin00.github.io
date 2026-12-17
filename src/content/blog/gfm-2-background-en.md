@@ -43,7 +43,7 @@ The term was popularised by Stanford's institute for human-centred artificial in
 
 The capability claim has three parts. Pretraining on large, diverse data yields semantic, syntactic and structural knowledge that transfers through fine-tuning, prompting or instruction tuning. In-context learning lets a model take on a new task from the input prompt alone, with no gradient update. And as models scale in size and data, they begin to show **emergent behaviours** — capabilities neither programmed nor visible in smaller models, with logical reasoning, chain-of-thought generation and tool use given as the examples.
 
-The chapter also lists what comes with that: data and societal bias, interpretability, safety, and environmental cost. None of the four is examined in the remaining ninety pages; interpretability and ethics return only as requirements in the closing chapters.
+The chapter also lists what comes with that: data and societal bias, interpretability, safety, and environmental cost. None of the four is examined in the remaining ninety pages; interpretability comes back only as a selling point of LLM-based models and, with ethics, as a requirement in future-direction passages.
 
 ## The five properties a GFM (graph foundation model) is supposed to have
 

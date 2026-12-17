@@ -179,7 +179,7 @@ Edit the file into the shape you want, delete all three marker lines, then `git 
 
 **Commit messages.** The convention is a short imperative sentence: `Fix data loader` rather than `fixed the data loader bug`. One line, a blank line, then the reasoning if it needs one.
 
-**A large file committed by accident.** If it is not pushed, `git reset` and add it to `.gitignore`. If it is pushed, removing it means rewriting history, which is not simple — which is the argument for writing `.gitignore` first.
+**A large file committed by accident.** If it is not pushed and it was the last commit, `git reset HEAD~1` (the file stays on disk) and add it to `.gitignore`. If it is pushed, removing it means rewriting history, which is not simple — which is the argument for writing `.gitignore` first.
 
 A repository is also the unit that ships: a [Dockerfile](../docker-en/) lives in it, and what the image builds from is whatever the repo contains at that commit.
 

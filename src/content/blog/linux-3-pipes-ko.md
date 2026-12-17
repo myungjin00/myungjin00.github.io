@@ -60,7 +60,7 @@ command > /dev/null 2>&1        # 조용히 실행
 ls | wc -l                      # 파일이 몇 개인가
 cat train.log | grep Error      # 로그에서 에러 줄만
 ps aux | grep python            # 돌아가는 파이썬 프로세스
-du -sh * | sort -h | tail -5    # 제일 큰 폴더 다섯 개
+du -sh * | sort -h | tail -5    # 제일 큰 파일·폴더 다섯 개
 ```
 
 pipe는 얼마든지 이을 수 있고, 각 단계는 한 가지만 한다. 문장처럼 읽으면 된다. *크기를 재고 → 정렬하고 → 마지막 다섯 줄만.*

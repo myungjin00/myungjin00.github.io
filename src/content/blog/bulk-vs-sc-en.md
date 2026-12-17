@@ -51,7 +51,7 @@ There are usually tens of samples, each belonging to a condition. The statistics
 
 <figure class="narrow">
 <img src="/assets/fig/scrnaseq-workflow-haque2017.png" alt="Nine-step single-cell RNA-seq workflow from cell isolation to interpretation" loading="lazy"  width="567" height="799" />
-<figcaption>The full single-cell RNA-seq path: cell isolation (1), library construction (2&ndash;7), quality control (8), interpretation (9). Steps 1&ndash;7 have no bulk counterpart, and every bit of <em>dropout</em> is produced there, by starting from the mRNA of a single cell.
+<figcaption>The full single-cell RNA-seq path: cell isolation (1), library construction (2&ndash;7), quality control (8), interpretation (9). Step 1 has no bulk counterpart, and steps 2&ndash;7, which bulk shares, here start from the mRNA of a single cell &mdash; that is where <em>dropout</em> is produced.
 <br><span class="credit">Haque et al., <a href="https://doi.org/10.1186/s13073-017-0467-4"><em>Genome Med.</em> <b>9</b>, 75 (2017)</a> &#183; paper figure, Figure 1</span></figcaption>
 </figure>
 

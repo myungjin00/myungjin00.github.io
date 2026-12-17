@@ -11,7 +11,7 @@ subtopic: Cell biology
 tags: [senescence, SASP, aging, MASLD]
 ---
 
-내 과제가 노화와 간질환인데, 둘이 만나는 지점이 하나의 세포 상태다.
+노화와 간질환이 만나는 지점은 하나의 세포 상태다.
 
 손상을 충분히 받은 세포에는 선택지가 세 가지다. 고치거나, 죽거나, 영구히 분열을 멈추거나. 세 번째가 세포노화 (senescence)다. 안전한 결말처럼 들린다 — 손상된 세포가 종양이 되지 못하니까 — 한 가지만 빼면 실제로 그렇다. 멈춘 세포가 조용히 있지 않는다. 염증 신호 칵테일을 분비하기 시작하는데 이걸 SASP (senescence-associated secretory phenotype, 세포노화 연관 분비 표현형)라 하고, 그 신호가 주변 모든 것의 행동을 바꾼다. 소수의 노화세포가 조직 수준의 질환을 끌고 갈 수 있는 이유가 이것이다.
 
@@ -30,7 +30,7 @@ tags: [senescence, SASP, aging, MASLD]
 ## SASP: 노화세포가 이웃에 하는 일
 
 <figure>
-<img src="/assets/fig/masld-senescence-f2.jpg" alt="Senescent hepatocytes releasing SASP factors and the effects on surrounding cells" width="1504" height="1137">
+<img src="/assets/fig/masld-senescence-f2.jpg" alt="SASP 인자를 내보내는 노화 간세포와 그것이 주변 세포에 미치는 영향" width="1504" height="1137">
 <figcaption><b>왜 소수가 문제가 되는가.</b> 노화세포는 사이토카인·케모카인·단백질분해효소·성장인자를 분비한다. 그것들이 이웃에 작용한다. 면역세포를 부르고, 섬유모세포 같은 세포를 활성화하고, 가까운 건강한 세포를 노화로 밀어 넣는다.
 <br><span class="credit">Pang et al., <a href="https://doi.org/10.1097/HC9.0000000000001055"><i>Hepatol. Commun.</i> <b>10</b>, e01055 (2026)</a> &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
@@ -77,12 +77,12 @@ tags: [senescence, SASP, aging, MASLD]
 
 인과 유전자 중 상당수는 자기 발현이 변하지 않는다. 종양억제 유전자가 정지에 필요하면서도 자기 발현량은 그대로일 수 있다. 그래서 CellAge로 세포에 점수를 매기면 *이 세포가 노화세포인가*보다 *노화세포가 될 수 있는가*에 가까운 답이 나오고, 이걸 세 번째 점수 집합처럼 쓰는 것이 피해야 할 실수다. 점수 매기는 단계가 아니라 해석하는 단계에 쓸 목록이다.
 
-**내 데이터에 가장 가까운 건 SHGS다.** 논문에서 가져온 목록이 아니라, 간세포에 in vitro·in vivo로 세포노화를 유도하고 거기서 살아남은 차등 발현 유전자 100개를 남긴 것이다. 그래서 작고, 간에 특화돼 있고, 세포노화 후기 상태로 치우쳐 있다. 그게 동시에 한계이기도 하다. 다른 조직으로는 그대로 옮겨 가지 않는다.
+**간에 특화된 것은 SHGS다.** 논문에서 가져온 목록이 아니라, in vitro에서는 간암 세포주에, in vivo에서는 생쥐 간세포에 세포노화를 유도하고 양쪽에 공통인 차등 발현 유전자 100개를 남긴 것이다. 그래서 작고, 간에 특화돼 있고, 세포노화 후기 상태로 치우쳐 있다. 그게 동시에 한계이기도 하다. 다른 조직으로는 그대로 옮겨 가지 않는다.
 
 ## 지방간에서는
 
 <figure>
-<img src="/assets/fig/masld-senescence-f1.jpg" alt="Metabolic stress driving hepatocyte senescence in MASLD" width="1600" height="738">
+<img src="/assets/fig/masld-senescence-f1.jpg" alt="MASLD에서 대사 스트레스가 간세포 노화를 일으키는 과정" width="1600" height="738">
 <figcaption><b>들어가는 경로.</b> 유리지방산이 쌓이고, 거기서 오는 스트레스가 간세포를 손상시키고, 손상된 간세포는 분열하는 대신 멈춘다. 지방간이 재생을 잘 못 하는 이유이기도 하다.
 <br><span class="credit">Pang et al., <a href="https://doi.org/10.1097/HC9.0000000000001055"><i>Hepatol. Commun.</i> <b>10</b>, e01055 (2026)</a> &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>

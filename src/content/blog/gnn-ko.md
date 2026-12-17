@@ -86,7 +86,7 @@ $\bigoplus$가 순서에 영향받지 않아야 순열 불변성이 성립한다
 | **GraphSAGE** | 이웃을 샘플링한 뒤 평균·최대, 자기 자신과 이어붙임 | 큰 그래프, 처음 보는 node |
 | **GAT** | attention 가중합 | 이웃마다 다른 비중을 학습 |
 | **GATv2** | $a$를 비선형 뒤에 적용 | GAT의 정적 attention 문제 해결 |
-| **GIN** | 합 + MLP (multilayer perceptron) | 이론상 최대 표현력 |
+| **GIN** | 합 + MLP (multilayer perceptron) | message passing 중 최대 표현력 |
 
 ### GCN (graph convolutional network)
 
@@ -132,7 +132,7 @@ $$
 
 **합**은 평균·최대와 달리 이웃의 개수와 중복을 보존한다. 그래서 GIN은 1차원 Weisfeiler-Lehman (1-WL) 테스트와 같은 표현력 (expressive power)을 갖고, 이는 message passing 방식의 이론적 상한이다. GCN과 GraphSAGE-평균은 이보다 엄밀하게 더 약하다.
 
-분자 사전학습의 표준 백본이 GIN인 이유가 이것이다. 탄소에 수소가 둘 붙었는지 셋 붙었는지를 평균은 같게 보지만 합은 구분한다.
+분자 사전학습의 표준 백본이 GIN인 이유가 이것이다. 이웃이 {C, H}인 경우와 {C, C, H, H}인 경우를 평균은 같게 보지만 합은 구분한다.
 
 ### 분자에서 실제로 고르는 법
 

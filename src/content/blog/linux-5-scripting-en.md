@@ -65,7 +65,7 @@ echo "$out"
 There are two kinds.
 
 - **Environment variables** — set by the system, conventionally uppercase. List them with `printenv`. `HOME`, `PATH` (the directories the shell searches for programs), `CUDA_VISIBLE_DEVICES`.
-- **User variables** — yours, and they live only as long as the script runs unless you `export` them.
+- **User variables** — yours, and they exist only in the current shell; `export` passes them on to the programs it starts.
 
 > <mark>**Always quote variables when reading them.**</mark> `"$path"` survives spaces in the value; `$path` splits apart. This is where accidents with file paths happen.
 

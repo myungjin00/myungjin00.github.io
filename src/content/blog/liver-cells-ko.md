@@ -22,7 +22,7 @@ tags: [liver, MASLD, cell types, single-cell]
 간의 반복 단위는 **소엽** (lobule)이다. 피가 모서리로 들어와 가운데 정맥으로 빠져나가고, 모든 것이 그 흐름을 중심으로 배치돼 있다.
 
 <figure>
-<img src="/assets/fig/liver-atlas-fig10.png" alt="Map of the human liver: the lobule, the portal triad, the central vein, and every cell type with its marker genes" width="1971" height="2399">
+<img src="/assets/fig/liver-atlas-fig10.png" alt="사람 간의 지도: 소엽, portal triad, central vein, 그리고 marker 유전자와 함께 표시한 모든 세포 유형" width="1971" height="2399">
 <figcaption><b>간직할 만한 지도.</b> 위: 간, 소엽 하나, 그리고 그것을 자른 단면. 아래: 그 단면에 모든 세포 유형이 이름과 함께 표시돼 있고, 범례에는 각각을 식별하는 marker 유전자가 들어 있다. 왼쪽이 <b>portal triad</b> (들어오는 피와 담관), 오른쪽이 <b>central vein</b>이고, 그 사이를 sinusoid라는 좁은 통로로 피가 지난다.
 <br><span class="credit">MacParland et al., <a href="https://doi.org/10.1038/s41467-018-06318-7"><i>Nat. Commun.</i> <b>9</b>, 4383 (2018)</a> &#183; 논문 그림, Figure 10</span></figcaption>
 </figure>
@@ -62,7 +62,7 @@ tags: [liver, MASLD, cell types, single-cell]
 ## 데이터로는 이렇게 보인다
 
 <figure>
-<img src="/assets/fig/liver-atlas-fig2.png" alt="Quality filtering, clusters and the annotated t-SNE of 8,444 human liver cells" width="2014" height="2341">
+<img src="/assets/fig/liver-atlas-fig2.png" alt="사람 간세포 8,444개의 품질 필터링, 군집, 이름을 붙인 t-SNE" width="2014" height="2341">
 <figcaption><b>세포에서 이름표까지.</b> <b>(a)</b> 먼저 품질 필터링 — 전사체가 너무 적거나 미토콘드리아 RNA가 너무 많은 세포를 버린다. <b>(c)</b> 군집 20개, 아직 이름이 없다. <b>(d)</b> 군집별 marker 유전자. 이름은 여기서 붙는다. <b>(f)</b> 이름을 붙인 같은 지도. 간세포 군집이 여섯 개로 나뉘는데, 이건 대부분 구역화이지 세포 유형이 여섯 가지라는 뜻이 아니다.
 <br><span class="credit">MacParland et al., <a href="https://doi.org/10.1038/s41467-018-06318-7"><i>Nat. Commun.</i> <b>9</b>, 4383 (2018)</a> &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>

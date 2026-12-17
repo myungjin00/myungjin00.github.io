@@ -63,7 +63,7 @@ GFM (graph foundation model)은 성격이 다른 그래프 데이터셋 모음�
 갈래가 둘이다.
 
 - **보조 모듈 없음** — GNN inductive bias만 쓰고 아무것도 덧붙이지 않는다. 공유 초기화를 쓰는 효율적 GNN인 MiniMol, 차수로 정규화한 계층적 갱신을 쓰는 JMP가 예다. 관계가 중심인 도메인에서 강하고, 구조화되지 않은 지식이 필요한 task에서는 약하다.
-- **보조 언어 모델 있음** — GNN이 못 하는 부분을 LLM으로 메운다. 전략이 둘이고 그 구분이 중요하다. 하나는 *LLM으로 node feature를 보강* 하는 쪽이다. TAPE는 생성 모델로 node마다 task에 맞는 설명문을 만들고, 그 문장을 언어 모델이 벡터로 바꿔 GNN에 넣는다. LLM은 전처리고 구조 학습은 여전히 GNN이 한다. 다른 하나는 *LLM을 node 서술의 encoder로* 쓰는 쪽이다. 모든 node와 edge를 통일된 형식의 문장으로 적고 공통 embedding space로 encoding한다 (OFA). 도메인을 넘는 zero-shot을 사 주는 쪽은 두 번째다. 본 적 없는 도메인의 node도 문장 하나는 만들어 내기 때문이다.
+- **보조 언어 모델 있음** — GNN이 못 하는 부분을 LLM으로 메운다. 전략이 둘이고 그 구분이 중요하다. 하나는 *LLM으로 node feature를 보강*하는 쪽이다. TAPE는 생성 모델로 node마다 task에 맞는 설명문을 만들고, 그 문장을 언어 모델이 벡터로 바꿔 GNN에 넣는다. LLM은 전처리고 구조 학습은 여전히 GNN이 한다. 다른 하나는 *LLM을 node 서술의 encoder로* 쓰는 쪽이다. 모든 node와 edge를 통일된 형식의 문장으로 적고 공통 embedding space로 encoding한다 (OFA). 도메인을 넘는 zero-shot을 사 주는 쪽은 두 번째다. 본 적 없는 도메인의 node도 문장 하나는 만들어 내기 때문이다.
 
 ### 언어 모델이 예측기인 경우
 
@@ -75,7 +75,7 @@ pretraining된 LLM은 — BERT는 가려진 부분을 맞히도록, GPT-3는 뒤
 
 여기서는 GNN과 LLM이 한쪽이 다른 쪽을 보조하는 관계가 아니라 **대등한** 학습자다. 방식이 둘이다.
 
-*alignment* 는 dual encoder와 contrastive 목표로 구조 representation과 비구조 representation을 하나의 embedding space에 넣는다. GraphCLIP, ConGraT가 그렇다. *iterative update* 는 거기서 더 나아가, 공유 의미 기준점 역할을 하는 latent variable을 두고 EM (expectation-maximization) 방식으로 최적화한다. 예가 GLEM이다. 언어 모델이 node 텍스트에서 pseudo-label을 만들고, GNN이 구조를 따라 전파해 embedding을 다듬고, 둘이 번갈아 수렴까지 간다. 서로 부족한 쪽을 채우는 구성이다.
+*alignment*는 dual encoder와 contrastive 목표로 구조 representation과 비구조 representation을 하나의 embedding space에 넣는다. GraphCLIP, ConGraT가 그렇다. *iterative update*는 거기서 더 나아가, 공유 의미 기준점 역할을 하는 latent variable을 두고 EM (expectation-maximization) 방식으로 최적화한다. 예가 GLEM이다. 언어 모델이 node 텍스트에서 pseudo-label을 만들고, GNN이 구조를 따라 전파해 embedding을 다듬고, 둘이 번갈아 수렴까지 간다. 서로 부족한 쪽을 채우는 구성이다.
 
 | backbone 종류 | 강점 | 한계 |
 | --- | --- | --- |
@@ -99,11 +99,11 @@ pretraining은 label이 없거나 약한 대규모 데이터에서 옮겨 쓸 �
 | generative | 가려지거나 망가진 node·구조를 복원 | auto-encoding 또는 auto-regressive |
 | contrastive | view를 넘나들며 positive와 negative 쌍을 구분 | 불변적이고 옮겨지는 embedding |
 
-**supervised pretraining**은 label 있는 그래프로 task에 관련된 representation을 배운다. pretraining이 downstream 목표와 정렬되고 수렴이 빠르다. 대가는 대규모 label이라서 보통 self-supervised와 섞어 쓴다. OFA는 *nodes-of-interest* 로 서로 다른 예측 task를 하나로 묶고, PRODIGY는 구조적·의미적 분해로 subgraph task를 만들어 낸다.
+**supervised pretraining**은 label 있는 그래프로 task에 관련된 representation을 배운다. pretraining이 downstream 목표와 정렬되고 수렴이 빠르다. 대가는 대규모 label이라서 보통 self-supervised와 섞어 쓴다. OFA는 *nodes-of-interest*로 서로 다른 예측 task를 하나로 묶고, PRODIGY는 구조적·의미적 분해로 subgraph task를 만들어 낸다.
 
 **generative pretraining**은 label 없이 데이터 분포 자체를 모델링한다. auto-regressive 계열은 결합 확률을 순차 조건부로 분해해 과거 문맥을 보면서 node와 edge를 한 단계씩 생성한다. GraphRNN, 분자 전용인 MolecularRNN, transformer 기반 auto-regressive 생성인 GraphGPT, edge를 하나씩 붙이는 변형들이 있다. auto-encoding 계열은 입력 일부를 가리고 보이는 문맥에서 복원한다. BERT 방식이다. node나 edge의 feature를 가리거나 구조를 가리고, GNN encoder로 latent를 계산한 뒤 전용 head가 가려진 부분을 맞힌다.
 
-**contrastive pretraining**은 구분을 통해 배우고, 두 종류가 있다. *instance-instance* 는 같은 node의 두 view를 positive로, 다른 node를 negative로 두고 InfoNCE를 최적화한다. 약점은 positive 쌍 가정이다. homophily (이웃한 node끼리 서로 닮는 성질)가 약하거나 그래프에 noise가 많으면 "같은 node의 두 view"가 더 이상 안전한 동일성 개념이 아니다. *instance-context* 는 대신 국소 node embedding을 그래프 전역 요약과 맞춘다. DGI (Deep Graph Infomax)가 그렇다. 진짜 node-그래프 쌍과 망가뜨린 쌍 사이의 상호정보 기반 구분이고, 망가뜨리는 방법은 보통 node feature를 섞는 것이다. 그래프에서 [self-supervised learning](../learning-paradigms-ko/)이 실제로 일하는 자리가 여기다.
+**contrastive pretraining**은 구분을 통해 배우고, 두 종류가 있다. *instance-instance*는 같은 node의 두 view를 positive로, 다른 node를 negative로 두고 InfoNCE를 최적화한다. 약점은 positive 쌍 가정이다. homophily (이웃한 node끼리 서로 닮는 성질)가 약하거나 그래프에 noise가 많으면 "같은 node의 두 view"가 더 이상 안전한 동일성 개념이 아니다. *instance-context*는 대신 국소 node embedding을 그래프 전역 요약과 맞춘다. DGI (Deep Graph Infomax)가 그렇다. 진짜 node-그래프 쌍과 망가뜨린 쌍 사이의 상호정보 기반 구분이고, 망가뜨리는 방법은 보통 node feature를 섞는 것이다. 그래프에서 [self-supervised learning](../learning-paradigms-ko/)이 실제로 일하는 자리가 여기다.
 
 ## pretext task가 사 주는 것
 
@@ -128,7 +128,7 @@ discussion 절은 승자를 선언하지 않는다.
 | transfer learning | label을 덜 쓰고, pretraining된 초기값으로 빨리 수렴 | full 파인튜닝은 비용이 크고 작은 데이터셋에서 overfitting |
 | distillation | 큰 모델을 압축, 추론이 싸다 | student가 teacher의 복잡한 그래프 패턴을 놓칠 수 있다 |
 | test-time adaptation | 재학습 없이 추론 시점의 분포 변화에 대응 | 감독 신호가 없고, self-supervised 신호의 noise로 불안정 |
-| graph prompting | parameter 갱신 없음, prompt가 모듈형이고 재사용 가능 | prompt 품질에 민감하고 task별 tuning이 필요할 수 있다 |
+| graph prompting | backbone 갱신 없음, prompt가 모듈형이고 재사용 가능 | prompt 품질에 민감하고 task별 tuning이 필요할 수 있다 |
 | in-context learning | 갱신 없이 zero-shot·few-shot | 좋은 예시가 필요하고, 그래프에서는 고르기 어렵다 |
 | prototype learning | 해석 가능, parameter 효율적, few-shot에 강하다 | 군집이 깔끔하다고 가정하고, 복잡한 경계를 놓친다 |
 
@@ -136,7 +136,7 @@ discussion 절은 승자를 선언하지 않는다.
 
 **transfer learning**은 무엇을 얼마나 갱신하는지로 등급이 나뉜다. 아무것도 갱신하지 않는 직접 적용 (zero-shot), 모든 parameter를 바꾸는 full 파인튜닝, task 관련성에 따라 일부 layer나 모듈만 고르는 adaptive 파인튜닝, 본체를 동결하고 adapter나 LoRA 같은 작은 모듈만 학습하는 PEFT (parameter-efficient fine-tuning)다.
 
-**TTA** (test-time adaptation)는 추론 중에 label 없는 test 데이터로 적응한다. 학습 데이터나 label에는 접근하지 않는다. self-supervised TTA는 entropy 최소화나 pseudo-label 일관성으로 parameter를 온라인 갱신한다. GTRANS는 모델 대신 *입력 그래프* 를 고친다. node 속성을 더하거나 빼고, edge를 바꾸고, noise를 없앤다. LLM-TTT는 언어 모델로 node 서술에서 pseudo-label을 만든다. transfer learning과의 차이는 구분해 둘 필요가 있다.
+**TTA** (test-time adaptation)는 추론 중에 label 없는 test 데이터로 적응한다. 학습 데이터나 label에는 접근하지 않는다. self-supervised TTA는 entropy 최소화나 pseudo-label 일관성으로 parameter를 온라인 갱신한다. GTRANS는 모델 대신 *입력 그래프*를 고친다. node 속성을 더하거나 빼고, edge를 바꾸고, noise를 없앤다. LLM-TTT는 언어 모델로 node 서술에서 pseudo-label을 만든다. transfer learning과의 차이는 구분해 둘 필요가 있다.
 
 | | transfer learning | test-time adaptation |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ discussion 절은 승자를 선언하지 않는다.
 
 ## 내가 물을 것
 
-pretext task 비교에서 밑줄 칠 곳은 가운데 줄이다. pretext task를 잘 풀어도 downstream이 필요한 것을 하나도 담지 않은 encoder가 남을 수 있고 — 내 [transfer learning](../transfer-learning-ko/) 노트와 같은 이유다 — contrastive에서는 그 민감함이 augmentation으로 옮겨 갈 뿐인데, 분자에서는 그래프를 건드리는 순간 예측하려는 성질 자체가 바뀔 수 있다. 세 칸에 대고 보면 내가 쓰는 dual-view 분자 pretraining은 셋 다 보수적인 선택이어서, 어느 칸 하나만 바꿔 시험해 볼 자리를 짚는 데 쓰인다.
+pretext task 비교에서 밑줄 칠 곳은 가운데 줄이다. pretext task를 잘 풀어도 downstream이 필요한 것을 하나도 담지 않은 encoder가 남을 수 있고 — 내 [transfer learning](../transfer-learning-ko/) 노트와 같은 이유다 — contrastive에서는 그 민감함이 augmentation으로 옮겨 갈 뿐인데, 분자에서는 그래프를 건드리는 순간 예측하려는 성질 자체가 바뀔 수 있다.
 
 ## 정리
 
@@ -168,6 +168,6 @@ pretext task 비교에서 밑줄 칠 곳은 가운데 줄이다. pretext task를
 
 - Wang et al., [Graph Foundation Models: A Comprehensive Survey](https://arxiv.org/abs/2505.15116), *arXiv* (2025) — 여기서 리뷰한 논문
 - Veličković et al., [Deep Graph Infomax](https://arxiv.org/abs/1809.10341), *ICLR* (2019) — 그래프에서의 instance-context contrastive pretraining
-- Huang et al., [PRODIGY: Enabling In-context Learning Over Graphs](https://arxiv.org/abs/2305.12600), *arXiv* (2023) — in-context adaptation을 위한 prompt graph와 학습 가능한 클래스 node
+- Huang et al., [PRODIGY: Enabling In-context Learning Over Graphs](https://arxiv.org/abs/2305.12600), *NeurIPS* (2023) — in-context adaptation을 위한 prompt graph와 학습 가능한 클래스 node
 - Sun et al., [All in One: Multi-task Prompting for Graph Neural Networks](https://arxiv.org/abs/2307.01504), *KDD* (2023) — 4.4절 전반에서 쓰는 graph prompting 정식화
 - Zhao et al., [Learning on Large-scale Text-attributed Graphs via Variational Inference](https://arxiv.org/abs/2210.14709), *ICLR* (2023) — GLEM, EM 방식의 graph-language 교대 학습

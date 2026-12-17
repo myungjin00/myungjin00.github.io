@@ -56,7 +56,7 @@ A **random split** divides molecules at random. But these datasets contain many 
 
 A **scaffold split** groups by Bemis–Murcko scaffold — the ring systems and the linkers between them, left once every side chain is stripped — so the test set contains frameworks the model never saw. That is much closer to the real use: applying the model to new chemistry.
 
-The same model routinely scores **ten points apart** on the two splits. <mark class="blue">A number reported without naming its split cannot be compared to anything.</mark> The kinds of split and how to choose between them are in [evaluating a model](../evaluation-protocol-en/).
+The same model routinely scores **ten points or more apart** on the two splits. <mark class="blue">A number reported without naming its split cannot be compared to anything.</mark> The kinds of split and how to choose between them are in [evaluating a model](../evaluation-protocol-en/).
 
 ### 2. Activity cliffs
 

@@ -170,7 +170,7 @@ $$
 \mathrm{SiLU}(x) = x \cdot \sigma(x)
 $$
 
-It was published twice — as SiLU by Elfwing and colleagues in a reinforcement-learning paper, and rediscovered by an automated function search as **Swish** — and it is nearly the same curve as GELU, within 0.193 everywhere on $[-6, 6]$. It is cheaper, since a sigmoid beats an error function, and it is what most modern vision backbones and LLM (large language model) stacks actually run.
+It was published twice — as SiLU by Elfwing and colleagues in a reinforcement-learning paper, and rediscovered by an automated function search as **Swish** — and it is nearly the same curve as GELU, within 0.193 everywhere on $[-6, 6]$. It is cheaper, since a sigmoid beats an error function, and it is what EfficientNet-style vision backbones and most LLM (large language model) stacks actually run.
 
 The gated variants go one step further. A GLU (gated linear unit) splits a projection into two halves and lets one half multiply the other through an activation:
 
@@ -190,7 +190,7 @@ Each name is its activation plus GLU: **SwiGLU** is the SiLU (Swish) version wri
 | **Leaky ReLU** | $\max(0.01x, x)$ | $(-\infty, \infty)$ | no — a kink | GAN (generative adversarial network) discriminators, occasionally | nothing dies, but it rarely beats ReLU |
 | **ELU** | $x$, else $\alpha(e^x - 1)$ | $(-\alpha, \infty)$ | yes at $\alpha = 1$ | rare | smooth and zero-centred, at the cost of an exponential |
 | **GELU** | $x\,\Phi(x)$ | $\approx(-0.17, \infty)$ | yes | transformers — BERT, GPT | smooth and non-monotonic; the default by inheritance |
-| **SiLU** | $x\,\sigma(x)$ | $\approx(-0.278, \infty)$ | yes | modern vision backbones and LLMs | GELU's shape, cheaper; also called Swish |
+| **SiLU** | $x\,\sigma(x)$ | $\approx(-0.278, \infty)$ | yes | EfficientNet-style CNNs and LLMs | GELU's shape, cheaper; also called Swish |
 | **softmax** | $e^{z_i} / \sum_j e^{z_j}$ | $(0, 1)$, summing to 1 | yes | multi-class output, and inside attention | operates on a vector, not elementwise |
 
 ## Softmax is a different kind of thing

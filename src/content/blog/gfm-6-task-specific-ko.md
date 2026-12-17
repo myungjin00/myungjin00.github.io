@@ -35,7 +35,7 @@ universal GFM (graph foundation model)은 도메인과 과제를 한꺼번에 �
 
 node 수준 연구는 어떤 heterogeneity를 공격하는지에 따라 깔끔하게 갈린다.
 
-**feature 공간.** 기본 방식은 각 데이터셋의 feature를 공유 latent 공간으로 보내는 MLP (multilayer perceptron)인데, feature가 빠져 있거나 feature 집합 자체가 바뀌면 바로 무너진다. GCNmf는 빠진 feature를 Gaussian mixture로 모델링하고 GNN (graph neural network) 첫 층의 기대 활성값을 계산한다. PCFI는 feature가 아는 값을 가진 가장 가까운 node까지의 channel별 최단거리를 써서 결손율이 높은 상황까지 끌고 간다. GRAFENNE는 bipartite 인코딩으로 node와 그 속성을 떼어내 파라미터 수가 feature 차원과 무관하게 만든다. GraphAny는 가장 멀리 간다. graph kernel 사이의 상호작용에서 완전 inductive feature를 계산하므로, 작은 데이터셋 하나로 학습한 모델을 구조도 feature도 label 공간도 새로운 graph에 그대로 돌릴 수 있다. FUG는 대신 contrastive 제약 아래 PCA (principal component analysis)식 기저 변환을 그대로 재현하는 encoder를 학습해서, 다른 공간의 feature를 다시 embedding하지 않고 적응시킨다.
+**feature 공간.** 기본 방식은 각 데이터셋의 feature를 공유 latent 공간으로 보내는 MLP (multilayer perceptron)인데, feature가 빠져 있거나 feature 집합 자체가 바뀌면 바로 무너진다. GCNmf는 빠진 feature를 Gaussian mixture로 모델링하고 GNN (graph neural network) 첫 층의 기대 활성값을 계산한다. PCFI는 feature 값이 알려진 가장 가까운 node까지의 channel별 최단거리를 써서 결손율이 높은 상황까지 끌고 간다. GRAFENNE는 bipartite 인코딩으로 node와 그 속성을 떼어내 파라미터 수가 feature 차원과 무관하게 만든다. GraphAny는 가장 멀리 간다. graph kernel 사이의 상호작용에서 완전 inductive feature를 계산하므로, 작은 데이터셋 하나로 학습한 모델을 구조도 feature도 label 공간도 새로운 graph에 그대로 돌릴 수 있다. FUG는 대신 contrastive 제약 아래 PCA (principal component analysis)식 기저 변환을 그대로 재현하는 encoder를 학습해서, 다른 공간의 feature를 다시 embedding하지 않고 적응시킨다.
 
 **구조.** GPT-GNN은 generative pretraining을 node 속성 생성과 edge 생성으로 분해한다. GPPT는 입력 node를 쌍으로 바꿔 고정된 pretraining GNN에 넣는 prompt 기제를 붙인다. SimMLP는 맥락을 보는 GNN과 이웃을 보지 않는 MLP의 표현을 정렬해 구조 정보를 MLP 안으로 넣는다. 추론 지연이 중요한 상황에 쓸 만하다.
 

@@ -71,7 +71,7 @@ docker run --rm -it \
   -p 8888:8888 \
   -u $(id -u):$(id -g) \
   --shm-size=8g \
-  sjoint:0.3 python src/train.py
+  myproject:0.3 python src/train.py
 ```
 
 그중 다섯 개가 각각 사람들이 밟는 구멍을 하나씩 막는다.
@@ -79,7 +79,7 @@ docker run --rm -it \
 - **`--gpus all`은** host에 NVIDIA Container Toolkit이 있어야 한다. 컨테이너는 자기 CUDA *런타임*을 들고 다니고, **드라이버**는 host에 남아 그 런타임을 감당할 만큼 새로워야 한다. [PyTorch 설치](../conda-environments-ko/)와 같은 규칙이다. 최신이어야 하는 건 드라이버뿐이다.
 - **`-v host:container`가** 데이터가 들어가고 결과가 나오는 유일한 통로다.
 - **`-u $(id -u)`가** 없으면 컨테이너가 쓴 파일이 전부 root 소유가 된다. 공용 장비에서는 내 산출물을 지우는 데 관리자가 필요해진다.
-- **`--shm-size`** — 기본 공유 메모리 64 MB는 worker를 쓰는 PyTorch `DataLoader`에 모자라고, 오류 메시지는 그 얘기를 해 주지 않는다.
+- **`--shm-size`** — 기본 공유 메모리 64 MB는 worker를 쓰는 PyTorch `DataLoader`에 모자라고, 학습 도중 worker가 bus error로 죽는 식으로 실패한다.
 - **`--rm`은** 종료할 때 컨테이너를 지운다. 없으면 쓰기 가능 layer를 달고 조용히 쌓인다.
 
 나머지 둘은 기계적이다. `-it`은 터미널을 붙여 출력을 바로 보고 Ctrl-C로 끊을 수 있게 하고, `-p 8888:8888`은 포트를 열어 안에서 띄운 노트북을 밖에서 접속할 수 있게 한다.
@@ -114,7 +114,7 @@ docker run --rm -it \
 - kernel은 공유되고 GPU·디스크·포트는 플래그로 하나씩 넘겨준다
 - `--gpus all`은 host 툴킷이 필요하고, host **드라이버**가 컨테이너의 CUDA 런타임을 감당해야 한다
 - 없으면 나중에 아픈 플래그 둘: `-u $(id -u):$(id -g)`와 `--shm-size=8g`
-- 한 사람 한 서버라면 **conda로 충분하다.** 컨테이너는 넘겨줄 때, CI에서, 클러스터에서 값어치를 한다. 클러스터에서는 Apptainer가 같은 image를 읽는다
+- 한 사람 한 서버라면 **대개 conda로 충분하다.** 컨테이너는 넘겨줄 때, CI에서, 클러스터에서 값어치를 한다. 클러스터에서는 Apptainer가 같은 image를 읽는다
 
 ## 참고
 

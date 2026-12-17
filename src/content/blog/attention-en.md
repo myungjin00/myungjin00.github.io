@@ -78,7 +78,7 @@ $$
 \mathrm{FFN}(x) = W_2\,\sigma(W_1 x + b_1) + b_2
 $$
 
-It is two linear layers with a nonlinearity between them, applied identically to every position, and the hidden width is usually **four times** the model width. So in a standard block roughly two thirds of the parameters sit in the FFN, not in the attention. A useful way to read the pair: **attention decides what to look at, the FFN decides what to make of it.** Remove the FFN and you have a stack of weighted averages, which composes to one weighted average — no extra expressive power at all.
+It is two linear layers with a nonlinearity between them, applied identically to every position, and the hidden width is usually **four times** the model width. So in a standard block roughly two thirds of the parameters sit in the FFN, not in the attention. A useful way to read the pair: **attention decides what to look at, the FFN decides what to make of it.** Remove the FFN and you have a stack of weighted averages, which composes to one weighted average of the projected inputs — the weights get richer, but no position is ever transformed nonlinearly on its own.
 
 ## Sets, sequences and graphs
 
@@ -97,7 +97,7 @@ The $O(n^2)$ is why attention over everything is affordable for a 40-atom molecu
 
 ## Attention is not an explanation
 
-This is what interpretability claims run into, including the ones I make in my own work.
+This is what interpretability claims run into.
 
 A high attention weight says the model **mixed in** that position. <mark>It does not say that position caused the prediction.</mark> The two can come apart, and demonstrably do:
 

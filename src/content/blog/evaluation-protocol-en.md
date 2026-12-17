@@ -84,7 +84,7 @@ Fixing the seed does not guarantee identical runs on a GPU unless you also set d
 
 **Nested CV** matters whenever you tune. If hyperparameters are chosen using the same folds that produce the final score, the score is optimistic — the tuning already saw that data. The unbiased form is an inner loop for selection and an outer loop for reporting.
 
-The cost: k-fold trains k models, nested CV trains k × m. For large deep models that is often why a single hold-out is used instead, which is a defensible choice as long as it is stated.
+The cost: k-fold trains k models, nested CV with m inner folds trains k × m for every configuration tried. For large deep models that is often why a single hold-out is used instead, which is a defensible choice as long as it is stated.
 
 ## How the split is made
 

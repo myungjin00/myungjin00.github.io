@@ -85,7 +85,7 @@ Even where augmentation is safe, it is not free.
 
 - **You can augment away a real signal.** Colour jitter on a task where colour is the label; atom masking where the atom is the pharmacophore.
 - **It slows training**, sometimes substantially, for data that is not new information.
-- **It interacts with evaluation.** Augmenting the training set and not the test set is correct; forgetting and augmenting both inflates the score.
+- **It interacts with evaluation.** Split first, then augment only the training set; augmenting before the split puts variants of one molecule on both sides and inflates the score.
 - **Heavy augmentation can replace the model's capacity problem with an optimisation one.** If the task is already hard, adding variation can stop it converging rather than help it generalise.
 - **It hides a small dataset rather than fixing one.** Ten thousand augmented versions of 600 molecules is still 600 molecules of information, and a [scaffold split](../evaluation-protocol-en/) will say so.
 

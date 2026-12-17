@@ -66,7 +66,7 @@ The case for a new review is made by naming the existing ones and what each one 
 | Liu et al. | backbone: GNN, LLM (large language model), hybrid | applications and theoretical understanding |
 | Zhao et al. | pretraining objectives | broader system design, theory |
 | Mao et al. | transferability theory | concrete methods, empirical systematisation |
-| Wang et al. | transferability and emergent ability | the architectural and application spectrum |
+| Wang et al. | transferability and emergent ability | the architectural, algorithmic and application spectrum |
 | Zhao et al. | cross-domain graph learning | cross-task generalisation, structural alignment |
 | Wu et al. and the GNN-plus-LLM reviews | one domain, or one subfield | GNN + LLM treated as a subfield, not as part of a GFM framework |
 

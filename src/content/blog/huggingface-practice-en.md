@@ -171,7 +171,7 @@ Each of the three biomedical checkpoints that separates the pair from the bird b
 ## Housekeeping that changes the numbers
 
 - **`.eval()` and `torch.no_grad()`.** Without `eval()` dropout stays on and the same input gives different vectors; without `no_grad()` you keep a graph you never use and run out of memory on long batches.
-- **Truncation is silent.** `max_length=128` with no `truncation=True` raises on long inputs in some versions and silently keeps going in others. Set both, and check how many inputs actually hit the limit.
+- **Truncation is silent.** `max_length=128` with no `truncation=True` still truncates in 4.44.0, announced only by a one-off log warning that is easy to miss. Set both, and check how many inputs actually hit the limit.
 - **Batch, but watch the padding.** Sorting inputs by length before batching cuts padding sharply. With mean pooling over the mask the result is unchanged; without the mask it is not.
 - **Device and dtype.** `mod.to("cuda")` and matching `enc.to("cuda")`. `torch.float16` roughly halves memory and moves cosines in the third decimal, which is fine for retrieval and not fine for a reported number.
 - **Pin the version.** Tokeniser defaults change between releases — the `clean_up_tokenization_spaces` default changed in 4.45. Record the `transformers` version next to any embedding you keep.
@@ -180,7 +180,7 @@ Each of the three biomedical checkpoints that separates the pair from the bird b
 
 - **What it was trained on**, which decides whether your text is in domain at all.
 - **The intended head.** A card that says "fine-tune for your task" is not offering you an embedding model.
-- **Licence and gating.** Some weights need an accepted agreement and a token; `huggingface-cli login` once, and never put the token in a script you share.
+- **Licence and gating.** Some weights need an accepted agreement and a token; `hf auth login` once, and never put the token in a script you share.
 - **Maximum length.** 512 tokens for the BERT family. A long abstract gets cut, and the cut is invisible.
 - **Which tokeniser.** If the card and the files disagree — or the files disagree with each other, as above — trust the round-trip.
 

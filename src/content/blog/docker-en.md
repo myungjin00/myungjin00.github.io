@@ -71,7 +71,7 @@ docker run --rm -it \
   -p 8888:8888 \
   -u $(id -u):$(id -g) \
   --shm-size=8g \
-  sjoint:0.3 python src/train.py
+  myproject:0.3 python src/train.py
 ```
 
 Five of those flags each close a hole people hit:
@@ -79,7 +79,7 @@ Five of those flags each close a hole people hit:
 - **`--gpus all`** needs the NVIDIA Container Toolkit on the host. The container carries its own CUDA *runtime*; the **driver** stays on the host and must be new enough for it. This is the same rule as [installing PyTorch](../conda-environments-en/) — the driver is the only thing that has to be current.
 - **`-v host:container`** is the only way data gets in or results get out.
 - **`-u $(id -u)`** stops every file the container writes from being owned by root on a shared machine. Without it you will need an admin to delete your own outputs.
-- **`--shm-size`** — the default 64 MB shared memory is too small for a PyTorch `DataLoader` with workers, and the failure message does not say so.
+- **`--shm-size`** — the default 64 MB shared memory is too small for a PyTorch `DataLoader` with workers, and it fails mid-epoch as a worker killed by a bus error.
 - **`--rm`** deletes the container when it exits. Without it they accumulate, silently, with their writable layers.
 
 The other two are mechanical: `-it` attaches a terminal, so you see output as it happens and can interrupt with Ctrl-C, and `-p 8888:8888` publishes a port, which is how a notebook started inside becomes reachable from outside.

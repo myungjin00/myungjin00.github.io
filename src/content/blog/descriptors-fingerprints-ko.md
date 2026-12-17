@@ -54,7 +54,7 @@ tags: [cheminformatics, molecular representation]
 | 종류 | 예 |
 | --- | --- |
 | 구성 | 분자량, 중원자 수, 고리 개수 |
-| 물리화학 | logP, TPSA (topological polar surface area), 굴절률 |
+| 물리화학 | logP, TPSA (topological polar surface area), 몰 굴절도 |
 | 위상 | Balaban J, Wiener 지수, 차수 기반 지수 |
 | 약물 유사성 (drug-likeness) | 수소결합 공여체/수용체 수, 회전 가능 결합 수 |
 

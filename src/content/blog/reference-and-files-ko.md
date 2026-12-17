@@ -26,7 +26,7 @@ tags: [reference genome, annotation, GTF, BAM, file formats]
 | 사람 | GRCh38 (hg38); 예전 작업에는 GRCh37/hg19도 흔하다 |
 | 생쥐 | GRCm39; 그 전은 GRCm38/mm10 |
 
-**좌표는 assembly 사이에서 통하지 않는다.** GRCh37의 1번 염색체 1,000,000번은 GRCh38의 같은 염기가 아니다. 섞어 쓰면 멀쩡해 보이면서 틀린 결과가 나온다. assembly를 method에 적는 이유다.
+좌표는 assembly 사이에서 통하지 않는다. GRCh37의 1번 염색체 1,000,000번은 GRCh38의 같은 염기가 아니다. 섞어 쓰면 멀쩡해 보이면서 틀린 결과가 나온다. assembly를 method에 적는 이유다.
 
 ## annotation: 유전자가 어디 있는지 알려주는 파일
 
@@ -34,12 +34,12 @@ tags: [reference genome, annotation, GTF, BAM, file formats]
 
 GTF는 표다. feature 하나당 한 줄이고, 염색체·시작·끝 좌표 (coordinate)·strand·feature 종류(gene, transcript, exon), 그리고 마지막 열에 유전자 ID와 이름이 담긴 속성들이 들어간다.
 
-**세려면 두 파일이 다 필요하다.** 정렬 (alignment) 도구는 참조 유전체로 read가 어디서 왔는지 찾고, 세는 도구는 annotation으로 그 위치가 어느 유전자인지 정한다. <mark class="blue">annotation을 바꾸면 read가 똑같아도 count가 바뀐다. assembly와 마찬가지로 annotation의 **출처와 버전**도 method의 일부다.</mark>
+세려면 두 파일이 다 필요하다. 정렬 (alignment) 도구는 참조 유전체로 read가 어디서 왔는지 찾고, 세는 도구는 annotation으로 그 위치가 어느 유전자인지 정한다. <mark class="blue">annotation을 바꾸면 read가 똑같아도 count가 바뀐다. assembly와 마찬가지로 annotation의 **출처와 버전**도 method의 일부다.</mark>
 
 - **GENCODE와 Ensembl** — 같은 유전자 집합이다. GENCODE는 거기에 속성 (attribute)을 더 얹어서 내보내고 사람·생쥐의 표준 선택이며, Ensembl은 포장 방식이 다르다
 - **RefSeq** — 따로 큐레이션되고, 더 보수적이며 유전자당 전사체 (transcript)가 적다
 
-GENCODE와 Ensembl은 같은 Ensembl 유전자 식별자 (gene identifier, `ENSG…`)를 쓰고 RefSeq은 자기 ID (`NM_…`, Entrez gene ID)를 쓴다. 뒤에 오는 도구가 맞춰보는 게 바로 그 식별자다. **ID 체계를 변환하면 유전자가 조용히 사라진다.** 흔하고, 눈에 안 보이는 방식으로 결과를 잃는 길이다.
+GENCODE와 Ensembl은 같은 Ensembl 유전자 식별자 (gene identifier, `ENSG…`)를 쓰고 RefSeq은 자기 ID (`NM_…`, Entrez gene ID)를 쓴다. 뒤에 오는 도구가 맞춰보는 게 바로 그 식별자다. ID 체계를 변환하면 유전자가 조용히 사라진다. 흔하고, 눈에 안 보이는 방식으로 결과를 잃는 길이다.
 
 ## 파일 형식, 표 하나로
 
@@ -53,7 +53,7 @@ GENCODE와 Ensembl은 같은 Ensembl 유전자 식별자 (gene identifier, `ENSG
 | **BED** | 단순 구간 — peak, 영역, 무엇이든 | 염색체, 시작, 끝 |
 | **VCF** | 변이 — 참조 유전체와 다른 지점 | 변이 위치당 한 줄 |
 
-외워둘 함정이 하나 있다. **BED는 0부터 세고 끝을 제외한다. GTF는 1부터 세고 끝을 포함한다.** 같은 엑손이 BED에서는 `chr1 999 1100`, GTF에서는 `chr1 1000 1100`이다. 도구들은 알아서 변환하지만 손으로 쓴 스크립트는 자주 틀리고, 결과는 **어떤 에러 메시지도 알려주지 않는 1칸 어긋남**이다.
+외워둘 함정이 하나 있다. **BED는 0부터 세고 끝을 제외한다. GTF는 1부터 세고 끝을 포함한다.** 같은 엑손이 BED에서는 `chr1 999 1100`, GTF에서는 `chr1 1000 1100`이다. 도구들은 알아서 변환하지만 손으로 쓴 스크립트는 자주 틀리고, 결과는 어떤 에러 메시지도 알려주지 않는 1칸 어긋남이다.
 
 ## 정렬 (alignment)이 read에 더해주는 것
 
@@ -64,7 +64,7 @@ FASTQ의 read는 주소가 없는 문자열이다. 정렬 후에는 주소가 �
 - **MAPQ** — 이 위치가 맞을 거라는 확신도
 - **flag** — paired 여부, 짝의 위치, 역방향 (reverse strand), 중복 (duplicate)
 
-MAPQ에는 주의가 하나 붙는다. **정렬 도구마다 척도가 다르다.** STAR는 고유하게 매핑된 (unique) read에 255를 쓰는데 — SAM 명세가 "매핑 품질을 알 수 없음"을 뜻하도록 예약해 둔 값이다 — BWA-MEM은 최대가 60이며 0은 여러 곳에 똑같이 잘 붙었다는 뜻이다. 한 파이프라인에서 베껴온 필터가 다른 파이프라인에서 **전부를 버릴 수 있다.**
+MAPQ에는 주의가 하나 붙는다. 정렬 도구마다 척도가 다르다. STAR는 고유하게 매핑된 (unique) read에 255를 쓰는데 — SAM 명세가 "매핑 품질을 알 수 없음"을 뜻하도록 예약해 둔 값이다 — BWA-MEM은 최대가 60이며 0은 여러 곳에 똑같이 잘 붙었다는 뜻이다. 한 파이프라인에서 베껴온 필터가 다른 파이프라인에서 전부를 버릴 수 있다.
 
 ## read가 세어지지 않는 이유
 
@@ -75,7 +75,7 @@ read가 정렬을 통과하고도 matrix에 아무것도 기여하지 못할 수
 - **No feature** — 유전체에는 붙었는데 annotation된 유전자에는 안 붙는다. 인트론, 유전자 사이, 또는 이 annotation에 없는 전사체
 - **Unmapped** — 참조 유전체에 아예 안 붙는다. 오염 (contamination), 어댑터 (adapter), 품질 나쁜 read
 
-이 숫자들은 보고되고, **읽어볼 만하다.** "no feature" 비율이 큰 샘플은 보통 strandedness 설정이 틀린 경우다 — 다른 게 다 멀쩡해도 그것만으로 대부분의 read가 여기로 떨어진다 — 아니면 유전체 DNA 오염 (genomic DNA contamination)이거나 annotation이 틀린 경우고, "unmapped" 비율이 크면 보통 종이 틀렸거나 앞 단계에서 뭔가 잘못된 경우다.
+이 숫자들은 보고되고, 읽어볼 만하다. "no feature" 비율이 큰 샘플은 보통 strandedness 설정이 틀린 경우다 — 다른 게 다 멀쩡해도 그것만으로 대부분의 read가 여기로 떨어진다 — 아니면 유전체 DNA 오염 (genomic DNA contamination)이거나 annotation이 틀린 경우고, "unmapped" 비율이 크면 보통 종이 틀렸거나 앞 단계에서 뭔가 잘못된 경우다.
 
 ## 요약
 

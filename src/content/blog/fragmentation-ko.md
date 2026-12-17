@@ -23,7 +23,7 @@ tags: [BRICS, Murcko scaffold, junction tree, molecular representation]
 | 방식 | 결과 | 규칙 | 전체가 남나 |
 | --- | --- | --- | --- |
 | Murcko scaffold | 1개, 28원자 중 27개 | 곁사슬을 떼고 고리와 그 사이 linker만 | 아니오 |
-| BRICS (breaking of retrosynthetically interesting chemical substructures) | 조각 6개, 결합 6곳 절단 | 화학자가 다시 붙일 수 있는 결합에서만 자름 | 아니오 |
+| BRICS (breaking of retrosynthetically interesting chemical substructures) | 서로 다른 조각 6종 (7개), 결합 6곳 절단 | 화학자가 다시 붙일 수 있는 결합에서만 자름 | 아니오 |
 | RECAP (retrosynthetic combinatorial analysis procedure) | 조각 4개 | 같은 생각, 더 단순한 규칙 11개 | 아니오 |
 | 작용기 (functional group) | amide 1 · sulfonamide 1 · 벤젠 3 | 화학적 성질을 담는 단위 | 아니오 |
 | junction tree | node 17 · edge 16 | 모든 고리와 모든 비고리 결합이 node | **예** |
@@ -32,7 +32,7 @@ tags: [BRICS, Murcko scaffold, junction tree, molecular representation]
 
 표에서 봐야 할 건 마지막 열이다. <mark class="blue">넷은 분자를 **자르고**, junction tree는 **다시 쓴다.**</mark>
 
-BRICS를 돌리고 나면 손에 남는 건 서로 떨어진 조각 여섯 개이고, 분자 전체가 하던 일은 사라진다. 조각만 받은 모델은 그것들이 어떻게 배치돼 있었는지 복원할 수 없다. [HDN-DDI](../hdn-ddi-ko/)가 겨냥한 대가가 이것이고, 그 논문의 답은 층들을 한 그래프에 두는 것이었다.
+BRICS를 돌리고 나면 손에 남는 건 서로 떨어진 조각 일곱 개이고, 분자 전체가 하던 일은 사라진다. 조각만 받은 모델은 그것들이 어떻게 배치돼 있었는지 복원할 수 없다. [HDN-DDI](../hdn-ddi-ko/)가 겨냥한 대가가 이것이고, 그 논문의 답은 층들을 한 그래프에 두는 것이었다.
 
 junction tree는 다른 일을 한다. 고리 하나하나와 결합 하나하나가 node가 되고, 겹치는 원자가 edge가 되어, **같은 분자를 덮는 트리**가 나온다. 버려지는 것이 없고 고리가 사라진다. 그게 요점이다. 고리가 있는 그래프보다 트리가 한 node씩 생성하기 훨씬 쉽기 때문이다.
 

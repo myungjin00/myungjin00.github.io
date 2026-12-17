@@ -44,7 +44,7 @@ fasterq-dump --split-files --threads 8 SRR12345678
 gzip SRR12345678_*.fastq      # fasterq-dump writes them uncompressed, and they are large
 ```
 
-`--split-files` is what gives you `_1` and `_2` for paired-end data. Getting this wrong and treating a paired run as single-end is a common and silent error.
+`--split-files` writes the two mates of a paired-end run to `_1` and `_2` (fasterq-dump's default, `--split-3`, does the same and puts unpaired reads in a third file). Merging the mates into one file — `--split-spot`, or the older `fastq-dump` run without a split option — and then treating a paired run as single-end is a common and silent error.
 
 For a whole study, the pipeline route is better than scripting it yourself:
 

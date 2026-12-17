@@ -60,7 +60,7 @@ command > /dev/null 2>&1        # run silently
 ls | wc -l                      # how many files
 cat train.log | grep Error      # only the error lines
 ps aux | grep python            # which python jobs are running
-du -sh * | sort -h | tail -5    # the five biggest folders
+du -sh * | sort -h | tail -5    # the five biggest files or folders
 ```
 
 Pipes chain as far as you like, and each stage does one thing. Read it as a sentence: *measure sizes → sort them → keep the last five.*

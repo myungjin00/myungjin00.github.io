@@ -16,7 +16,7 @@ tags: [GEO, SRA, RNA-seq, preprocessing]
 ## 그 번호가 가리키는 것
 
 <figure>
-<img src="/assets/fig/geo-structure.svg" alt="GSE series containing GSM samples, a GPL platform, and SRR runs holding the raw reads" loading="lazy" />
+<img src="/assets/fig/geo-structure.svg" alt="GSM 샘플들을 담은 GSE series, GPL platform, 그리고 원시 read를 담은 SRR run" loading="lazy" />
 <figcaption><b>접두어 네 개가 서로 다른 것을 가리킨다.</b> 논문에 적힌 번호는 거의 항상 <b>GSE</b>다. 원시 read는 GEO에 없다. 연결된 SRP/SRR 번호를 통해 SRA (Sequence Read Archive)에 있다.</figcaption>
 </figure>
 
@@ -44,7 +44,7 @@ fasterq-dump --split-files --threads 8 SRR12345678
 gzip SRR12345678_*.fastq      # fasterq-dump는 압축 없이 쓰고, 파일이 크다
 ```
 
-`--split-files`가 paired-end에서 `_1`·`_2`를 만들어 준다. 이걸 빠뜨려서 paired를 single로 다루는 것이 흔하고 조용한 오류다.
+`--split-files`는 paired-end run의 두 짝을 `_1`·`_2`에 나눠 쓴다 (fasterq-dump의 기본값인 `--split-3`도 같고, 짝이 없는 read는 세 번째 파일로 보낸다). 두 짝을 한 파일로 합쳐 버리고 — `--split-spot`, 또는 split 옵션 없이 돌린 예전 `fastq-dump` — paired를 single로 다루는 것이 흔하고 조용한 오류다.
 
 연구 전체라면 직접 스크립트 짜는 것보다 파이프라인이 낫다.
 
@@ -92,7 +92,7 @@ multiqc qc/ -o qc/
 ## 트리밍, 그다음 정량
 
 <figure>
-<img src="/assets/fig/rnaseq-pipeline.svg" alt="FASTQ, QC, trimming, alignment or pseudo-alignment, counts, with the reference annotation feeding in" loading="lazy" />
+<img src="/assets/fig/rnaseq-pipeline.svg" alt="FASTQ, QC, 트리밍, 정렬 또는 유사정렬, count로 이어지는 경로와 그 안으로 들어가는 참조 annotation" loading="lazy" />
 <figcaption><b>전체 경로.</b> count 행렬까지는 엔지니어링이고 그 뒤는 통계다. 참조 유전체와 annotation이 정량 단계로 들어가고, <b>그 annotation의 버전이 method의 일부다.</b></figcaption>
 </figure>
 

@@ -11,7 +11,7 @@ subtopic: Evaluation
 tags: [hyperparameter search, Bayesian optimisation, Gaussian process, grid search]
 ---
 
-When I tune a model for [molecular property prediction](../mpp-en/), the configuration is not something I pick once and forget. On the [MoleculeACE](../activity-cliff-en/) benchmark I run Gaussian process Bayesian optimisation with a budget of about 50 trials per dataset, and that one line hides most of the method.
+When a model for [molecular property prediction](../mpp-en/) is tuned, the configuration is not something picked once and forgotten. A typical setup on a benchmark such as [MoleculeACE](../activity-cliff-en/) is Gaussian process Bayesian optimisation with a budget of about 50 trials per dataset, and that one line hides most of the method.
 
 ## This is not training
 
@@ -82,7 +82,7 @@ Two things to know about GPs. They handle continuous parameters well, which is w
 | --- | --- | --- | --- | --- |
 | **grid** | every combination of fixed lists | small, 2 knobs at most | yes | when you must report an exhaustive sweep, or when a knob has three legitimate values and nothing else varies |
 | **random** | independent draws from each range | any, and interruptible | yes | the default; no setup, and strong when few axes matter |
-| **Bayesian, GP** | surrogate + acquisition function, continuous | 20–200 | poorly | expensive trials, mostly continuous knobs — my ~50-trial case |
+| **Bayesian, GP** | surrogate + acquisition function, continuous | 20–200 | poorly | expensive trials, mostly continuous knobs — e.g. a ~50-trial budget |
 | **Bayesian, TPE** | density of good vs. other trials | 50–1,000 | yes | mixed and conditional search spaces; the sane default in Optuna |
 | **Hyperband / successive halving** | start many trials, kill the weak ones early | large, with cheap partial evaluation | yes | when a bad configuration is visible after a few epochs, so most trials never finish |
 
