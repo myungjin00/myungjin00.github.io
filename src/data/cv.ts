@@ -84,7 +84,7 @@ export const projectGroups: ProjectGroup[] = [
     heading: 'Manuscripts',
     items: [
       {
-        period: '2026',
+        period: '',
         title: 'SJoINT: Substructure-Driven Junction Tree for Interpretable Molecular Property Prediction',
         authors: 'Lee M., Mo J., Kang M., Lim S.*',
         status: 'Under review',
@@ -93,7 +93,7 @@ export const projectGroups: ProjectGroup[] = [
         links: [{ label: 'GitHub', href: 'https://github.com/sslim-aidrug/SJoINT' }],
       },
       {
-        period: '2026',
+        period: '',
         title: 'Cross-view structural consensus for interpretable molecular property prediction',
         authors: 'Mo J., Lee M., Lee S., Lim S.*',
         status: 'Under review',
@@ -102,7 +102,7 @@ export const projectGroups: ProjectGroup[] = [
         links: [{ label: 'GitHub', href: 'https://github.com/sslim-aidrug/MAGNET' }],
       },
       {
-        period: '2026',
+        period: '',
         title: 'Lipid remodeling regulates the senescence-associated secretory phenotype',
         authors: 'Lee G., Byeon S.K., Olaleye O.E., Han Y., Lee M., Vizioli M.G., Ogrodnik M., Pirius N., Sales Gomez L., Victorelli S., Khosla S., Pandey A., Passos J., Lim S., Jurk D.*',
         org: 'Collaboration with Mayo Clinic',
@@ -261,6 +261,7 @@ export const vitae: VitaeSection[] = [
       {
         title: 'Machine Learning & Data Mining for Bioinformatics',
         items: [
+          'Omics Data Analysis (Bulk & Single-cell RNA-seq)',
           'Network Biology',
           'Multi-omics Integration for Target Discovery',
           'Multimodal AI for Biomedical Problems',
