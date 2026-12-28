@@ -9,7 +9,7 @@ const magnet = projectGroups.find(x => x.heading === 'Manuscripts')!.items.find(
   facts={[
     { k: 'status', v: 'manuscript under review' },
     { k: 'code', v: '<a href="https://github.com/sslim-aidrug/MAGNET">sslim-aidrug/MAGNET</a>' },
-    { k: 'my role', v: 'experiments, figures and the manuscript' },
+    { k: 'my role', v: 'selected experiments and manuscript writing' },
   ]}>
   <figure slot="plate" class="plate">
     <canvas id="scene" role="img" aria-label="One molecule is cut three ways — junction tree, Murcko scaffold and BRICS. Fragments covering exactly the same atoms collapse into a single node, and the rest are joined wherever they share atoms, giving one meta-graph."></canvas>
@@ -17,7 +17,7 @@ const magnet = projectGroups.find(x => x.heading === 'Manuscripts')!.items.find(
   </figure>
 
   <h2>The idea</h2>
-  <p>BRICS breaks a molecule at synthetically meaningful bonds, a junction tree splits it into ring systems and functional-group motifs, and a Murcko decomposition keeps the core framework and drops the side chains. Each view sees a different scale, and each is defensible.</p>
+  <p>BRICS breaks a molecule at synthetically meaningful bonds, a junction tree splits it into rings and the bonds between them as overlapping fragments, and a Murcko decomposition separates the core framework from its side chains, keeping both as fragments. Each view sees a different scale, and each is defensible.</p>
   <p>The wager is that a region several decompositions agree on is a real property-relevant substructure, not an artefact of one fragmentation rule.</p>
   <p>MAGNET builds a meta-graph in which fragments from all three decompositions become nodes, joined wherever they share atoms, with the edge weight set by how much of the source fragment the overlap covers. Fragments that cover exactly the same atoms in different views collapse into one node. The correspondence between the views is therefore part of the graph, not something discarded in preprocessing. A graph transformer then reads it with local message passing and global attention together.</p>
   <p>Pretraining runs on ZINC250k and asks three things of the model at once: that two partly hidden copies of the meta-graph come out alike, that it predict standard computed descriptors of the molecule, and that its reading of the graph agree with a fixed language model’s reading of the same molecule written as text.</p>

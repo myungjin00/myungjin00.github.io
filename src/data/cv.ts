@@ -97,7 +97,7 @@ export const projectGroups: ProjectGroup[] = [
         title: 'Cross-view structural consensus for interpretable molecular property prediction',
         authors: 'Mo J., Lee M., Lee S., Lim S.*',
         status: 'Under review',
-        desc: 'Molecular graph learning framework integrating BRICS, junction-tree and Murcko scaffold decompositions through explicit fragment correspondences in a unified meta-graph, with multi-objective self-supervised pretraining (graph contrastive learning, descriptor prediction, graph–SMILES alignment), evaluated on molecular property benchmarks.\n**My role:** contributed to the experiments, the figures and the manuscript.',
+        desc: 'Molecular graph learning framework integrating BRICS, junction-tree and Murcko scaffold decompositions through explicit fragment correspondences in a unified meta-graph, with multi-objective self-supervised pretraining (graph contrastive learning, descriptor prediction, graph–SMILES alignment), evaluated on molecular property benchmarks.\n**My role:** selected experiments and manuscript writing.',
         tags: ['Molecular graphs', 'Multi-view', 'Molecular property prediction', 'Self-supervised'],
         links: [{ label: 'GitHub', href: 'https://github.com/sslim-aidrug/MAGNET' }],
       },
