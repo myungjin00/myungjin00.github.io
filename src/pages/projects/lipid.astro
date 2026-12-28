@@ -10,7 +10,7 @@ const READING = [
 const lipid = projectGroups.find(x => x.heading === 'Manuscripts')!.items.find(p => p.title.startsWith('Lipid'))!
 ---
 <Project slug="lipid"
-  lede="Senescent cells accumulate lipid, and they signal. The question is whether the first has anything to do with the second."
+  lede="Senescent cells remodel their lipids, and they signal. The question is whether the first regulates the second."
   facts={[
     { k: 'status', v: 'manuscript under review' },
     { k: 'collaboration', v: 'Mayo Clinic' },
@@ -23,7 +23,7 @@ const lipid = projectGroups.find(x => x.heading === 'Manuscripts')!.items.find(p
   </figure>
 
   <h2>The project</h2>
-  <p>This is a collaboration with Mayo Clinic on how much lipid a senescent cell carries and how loudly it signals — the senescence-associated secretory phenotype, or SASP. Senescent cells differ from one another in lipid content, so the lipid-high and lipid-low populations can be separated and sequenced. Almost everything that differs between them shifts in one direction, and the genes that shift furthest are the secreted ones.</p>
+  <p>This is a collaboration with Mayo Clinic on how lipid remodeling in senescent cells relates to how they signal — the senescence-associated secretory phenotype, or SASP. Senescent cells differ from one another in lipid content, so the lipid-high and lipid-low populations can be separated and sequenced. Almost everything that differs between them shifts in one direction, and the genes that shift furthest are the secreted ones.</p>
   <figure class="plate inline">
     <img class="tall" src={u('assets/fig/lipid-heatmap.png')} alt="A clustered heatmap of inflammatory and lipid-metabolic genes in lipid-high against lipid-low senescent cells. The two groups separate, with cytokine genes high in the lipid-high cells and lipid-handling genes high in the lipid-low ones." width="774" height="986" loading="lazy">
     <figcaption><span>The same comparison, clustered</span><span>row z-score · the two groups separate on inflammatory and lipid genes</span></figcaption>

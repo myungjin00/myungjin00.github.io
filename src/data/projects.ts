@@ -36,7 +36,7 @@ export const projects: ProjectCard[] = [
   {
     slug: 'lipid',
     title: 'Lipids and the SASP',
-    line: 'How much lipid a senescent cell carries, and how loudly it signals.',
+    line: 'How a senescent cell remodels its lipids, and how that shapes what it secretes.',
     axis: 'cell',
     period: 'Apr 2025 – now',
     role: 'Analysis',

@@ -1,9 +1,10 @@
 export const profile = {
   nameKo: '이명진',
   headline: 'AI for Drug Discovery · Molecular Property Prediction · Graph Learning · XAI',
-  degree: 'M.E. · Post-Master Researcher',
-  location: 'Seoul, South Korea',
+  degree: 'M.E. · Researcher',
+  location: 'South Korea',
   lab: { href: 'https://sangsoolim.notion.site' },
+  org: { href: 'https://www.kribb.re.kr' },
 }
 
 
@@ -18,6 +19,11 @@ export const aboutClosing = {
 export type NewsItem = { date: string; text: string; link?: { label: string; href: string } }
 
 export const news: NewsItem[] = [
+  {
+    date: 'Jan 2027',
+    text: '🧬 Joined the AI Bio Solution Team at the Korea Research Institute of Bioscience and Biotechnology (KRIBB) as a researcher.',
+    link: { label: 'KRIBB', href: 'https://www.kribb.re.kr' },
+  },
   {
     date: 'Nov 2026',
     text: '💬 Presented SJoINT as a poster at BIOINFO/GIW ISCB-Asia 2026, Korea.',
@@ -97,11 +103,11 @@ export const projectGroups: ProjectGroup[] = [
       },
       {
         period: '2026',
-        title: 'Lipid abundance and lysophospholipid signaling regulate the senescence-associated secretory phenotype',
+        title: 'Lipid remodeling regulates the senescence-associated secretory phenotype',
         authors: 'Lee G., Byeon S.K., Olaleye O.E., Han Y., Lee M., Vizioli M.G., Ogrodnik M., Pirius N., Sales Gomez L., Victorelli S., Khosla S., Pandey A., Passos J., Lim S., Jurk D.*',
         org: 'Collaboration with Mayo Clinic',
         status: 'Under review',
-        desc: 'How lipid abundance and lysophospholipid signalling relate to the senescence-associated secretory phenotype, across public, in vitro and in vivo senescence models.\n**My role:** the transcriptomic analysis across public, _in vitro_ and _in vivo_ senescence data.',
+        desc: 'How lipid remodeling in senescent cells regulates the senescence-associated secretory phenotype, across public, in vitro and in vivo senescence models.\n**My role:** the transcriptomic analysis across public, _in vitro_ and _in vivo_ senescence data.',
         tags: ['Senescence', 'SASP', 'Transcriptomics', 'Aging'],
       },
     ],
@@ -288,10 +294,15 @@ export const vitae: VitaeSection[] = [
     heading: 'Research Experience',
     items: [
       {
-        period: 'Jan 2024 – Present',
+        period: 'Jan 2027 – Present',
+        title: 'AI Bio Solution Team, Korea Research Institute of Bioscience and Biotechnology (KRIBB)',
+        detail: '**Position:** Researcher (Jan 2027 – Present)',
+      },
+      {
+        period: 'Jan 2024 – Dec 2026',
         title: 'PRISM Lab, Dongguk University',
         detail:
-          '**Position:** Post-Master Researcher (Sep 2026 – Present) · Graduate Researcher (Jan 2024 – Aug 2026)\n**Advisor:** [Dr. Sangsoo Lim](https://scholar.google.com/citations?user=d19A738AAAAJ) · Seoul, Korea\n**Role:** Molecular graph representation learning and explainable AI for drug discovery: interpretable molecular property prediction from molecular substructures (first-author _SJoINT_; second-author _MAGNET_).\nAlso a drug-repurposing benchmark of nineteen containerised models registered on the national bio-data platform (KBDI); and bulk and single-cell RNA-seq analysis of cellular senescence and aging-related MASLD with Mayo Clinic collaborators.',
+          '**Position:** Post-Master Researcher (Sep 2026 – Dec 2026) · Graduate Researcher (Jan 2024 – Aug 2026)\n**Advisor:** [Dr. Sangsoo Lim](https://scholar.google.com/citations?user=d19A738AAAAJ) · Seoul, Korea\n**Role:** Molecular graph representation learning and explainable AI for drug discovery: interpretable molecular property prediction from molecular substructures (first-author _SJoINT_; second-author _MAGNET_).\nAlso a drug-repurposing benchmark of nineteen containerised models registered on the national bio-data platform (KBDI); and bulk and single-cell RNA-seq analysis of cellular senescence and aging-related MASLD with Mayo Clinic collaborators.',
       },
     ],
   },

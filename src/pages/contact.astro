@@ -13,14 +13,12 @@ const shown = (l: { label: string; value: string }) => l.label === 'Email' ? l.v
 // what the terminal knows about me — kept here so it stays in step with the rest of the site
 const TERM = {
   whoami: [
-    'Myungjin Lee — post-master researcher, Dongguk University.',
+    'Myungjin Lee — researcher, AI Bio Solution Team, KRIBB.',
     'Molecular machine learning and omics: representation learning',
     'for molecules, and transcriptomes of the aging liver.',
   ],
   now: [
     'SJoINT, MAGNET and the lipid–SASP manuscript are under review.',
-    'Looking for a research position — in industry, a national',
-    'research institute, a university or a hospital.',
   ],
   vitae: [profile.headline, profile.degree + ' · ' + profile.location, '', 'The full record — grants, talks, patents — is on the vitae page.'],
   research: projects.map(p => ({ slug: p.slug, title: p.title, line: p.line, period: p.period, role: p.role })),
