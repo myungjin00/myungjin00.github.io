@@ -50,6 +50,7 @@ const sibling = siblings[0]
 
 
   </article>
+  <dialog id="zoom" aria-label="Figure, enlarged"></dialog>
 </Base>
 
 <script>
@@ -65,6 +66,16 @@ const sibling = siblings[0]
     }, { rootMargin: '0px 0px -72% 0px' })
     targets.forEach(t => io.observe(t))
   }
+
+  // a figure opens at reading size: on a phone its labels are otherwise a few pixels tall
+  const zoom = document.getElementById('zoom') as HTMLDialogElement
+  for (const el of document.querySelectorAll<HTMLElement | SVGElement>('.prose figure img, .prose figure > svg')) {
+    el.tabIndex = 0
+    const open = () => { const c = el.cloneNode(true) as Element; c.removeAttribute("tabindex"); zoom.replaceChildren(c); zoom.showModal() }
+    el.addEventListener('click', open)
+    el.addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter') open() })
+  }
+  zoom.addEventListener('click', () => zoom.close())
 </script>
 
 <style>
@@ -161,6 +172,14 @@ const sibling = siblings[0]
   :global(:root[data-theme="dark"]) .prose :global(figure img),
   :global(:root[data-theme="dark"]) .prose :global(figure svg) { background: #F2F2EC; filter: brightness(.94); }
   /* min() so the narrow cap never beats the column on a phone */
+  .prose :global(figure img), .prose :global(figure > svg) { cursor: zoom-in; }
+  #zoom { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 12px; border: 0; background: var(--paper); overflow: auto; cursor: zoom-out; }
+  #zoom[open] { display: flex; }
+  #zoom:focus { outline: none; }
+  :global(:root[data-theme="dark"]) #zoom { background: #F2F2EC; }
+  #zoom :global(svg), #zoom :global(img) { display: block; flex: none; margin: auto; height: auto; }
+  #zoom :global(svg) { width: max(100%, 900px); }
+  #zoom :global(img) { max-width: max(100%, 900px); }
   .prose :global(figure.narrow img) { max-width: min(560px, 100%); margin-inline: auto; }
   .prose :global(p > img) { display: block; margin: 24px auto; border: 1px solid var(--line); border-radius: 4px; background: var(--plate); }
   .prose :global(blockquote) { margin: 24px 0; padding: 2px 0 2px 18px; border-left: 3px solid var(--green); color: var(--soft); }
