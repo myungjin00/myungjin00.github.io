@@ -33,8 +33,8 @@ tags: [review, self-supervised, multimodal, molecular representation]
 ## 아이디어
 
 <figure>
-<img src="/assets/fig/molesg-f2.jpg" alt="MoleSG: 마스킹된 SMILES 인코더와 그래프 인코더, 공유 Transformer backbone, 그리고 디코더 둘" width="666" height="256">
-<figcaption><b>Figure 2.</b> 전체 구조. 각 view를 따로 마스킹하고 인코딩한 뒤, 두 토큰 열이 <b>공유 Transformer backbone</b>에서 만나고, 모달리티별 디코더 둘이 원래 입력을 복원한다. 목적함수는 contrast가 아니라 복원이다.
+<img src="/assets/fig/molesg-f2.jpg" alt="MoleSG: 마스킹된 SMILES encoder와 그래프 encoder, 공유 Transformer backbone, 그리고 decoder 둘" width="666" height="256">
+<figcaption><b>Figure 2.</b> 전체 구조. 각 view를 따로 마스킹하고 인코딩한 뒤, 두 토큰 열이 <b>공유 Transformer backbone</b>에서 만나고, 모달리티별 decoder 둘이 원래 입력을 복원한다. 목적함수는 contrast가 아니라 복원이다.
 <br><span class="credit">Shen et al., <a href="https://doi.org/10.1093/bib/bbae256"><i>Brief. Bioinform.</i> <b>25</b>(4), bbae256 (2024)</a> &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
 
@@ -68,9 +68,9 @@ tags: [review, self-supervised, multimodal, molecular representation]
 
 논문은 14종 데이터셋 전부에서 state-of-the-art 성능을 보고하고, ablation으로 기전을 직접 시험한다. SMILES 마스크 비율, 그래프 마스크 비율, 그리고 **두 마스크의 겹침 비율** (0%, 25%, 50%, 75%, 100%, 전 벤치마크)에 따른 성능이다. downstream 성능은 겹침 0%, 곧 겹치지 않는 마스크에서 가장 좋다.
 
-공정한 비교를 위해 MolCLR과 DVMP도 MoleSG와 같은 인코더 네트워크로 다시 구현해 비교한다.
+공정한 비교를 위해 MolCLR과 DVMP도 MoleSG와 같은 encoder 네트워크로 다시 구현해 비교한다.
 
-fine-tuning하는 건 사전학습된 그래프 인코더뿐이다. 저자들이 드는 이유는 둘이다. 비교 방법들이 downstream에서 모달리티 하나만 쓴다는 것, 그리고 두 모달리티로 사전학습된 공유 backbone은 단일 모달리티 입력에 맞지 않는다는 것이다. fine-tuning에서 두 인코더를 함께 쓰는 경우는 부록에서 분석한다.
+파인튜닝하는 건 사전학습된 그래프 encoder뿐이다. 저자들이 드는 이유는 둘이다. 비교 방법들이 downstream에서 모달리티 하나만 쓴다는 것, 그리고 두 모달리티로 사전학습된 공유 backbone은 단일 모달리티 입력에 맞지 않는다는 것이다. 파인튜닝에서 두 encoder를 함께 쓰는 경우는 부록에서 분석한다.
 
 ## 저자가 밝힌 한계
 
@@ -84,7 +84,7 @@ fine-tuning하는 건 사전학습된 그래프 인코더뿐이다. 저자들이
 - 그래서 한 view에서 가려진 원자는 모두 다른 view에서 보이고, 원자 수준의 교차 모달 상호작용이 유도된다
 - 사전학습 ZINC15 25만 개, downstream MoleculeNet 14종 scaffold split, 3 seed
 - 겹침 ablation에서 downstream 성능은 겹침 0%일 때 가장 좋다
-- **fine-tuning에는 사전학습된 그래프 인코더만 쓴다.** SMILES 가지와 공유 backbone은 downstream에서 쓰지 않는다
+- **파인튜닝에는 사전학습된 그래프 encoder만 쓴다.** SMILES 가지와 공유 backbone은 downstream에서 쓰지 않는다
 
 ## 참고
 

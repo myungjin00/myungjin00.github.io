@@ -11,7 +11,7 @@ subtopic: Prediction
 tags: [activity cliff, SAR, benchmark]
 ---
 
-분자 머신러닝은 대부분 가정 하나 위에 서 있다. **구조가 비슷하면 성질도 비슷하다.** 이걸 <u>유사성 원리 (similarity principle)</u>라고 하고, [fingerprint](../descriptors-fingerprints-ko/)와 [GNN](../gnn-ko/) (graph neural network)이 애초에 작동하는 이유다.
+분자 머신러닝은 대부분 가정 하나 위에 서 있다. **구조가 비슷하면 성질도 비슷하다.** 이걸 <u>유사성 원리 (similarity principle)</u>라고 하고, [지문](../descriptors-fingerprints-ko/)와 [GNN](../gnn-ko/) (graph neural network)이 애초에 작동하는 이유다.
 
 **activity cliff**는 그 가정이 깨지는 쌍이다. 구조는 거의 같은데 활성이 자릿수 단위로 다르다.
 
@@ -45,7 +45,7 @@ tags: [activity cliff, SAR, benchmark]
 
 <figure>
 <img src="/assets/fig/activity-cliff-pair.svg" alt="구조는 거의 같은데 결합 친화도가 1,200배 다른 두 분자" loading="lazy" />
-<figcaption><b>실제 cliff 하나.</b> 둘 다 도파민 D3 수용체 MoleculeACE 세트에서 가져온 분자다. tetrahydroquinolinone, piperazine, <i>tert</i>-butyl trifluoromethylpyrimidine을 공유하고, 다른 곳은 강조된 linker뿐이다. methylene이 넷에서 다섯으로 하나 늘었다. ECFP4 Tanimoto가 0.98이라 fingerprint 입장에서는 같은 분자인데, 결합 친화도는 약 1,200배 차이가 난다.</figcaption>
+<figcaption><b>실제 cliff 하나.</b> 둘 다 도파민 D3 수용체 MoleculeACE 세트에서 가져온 분자다. tetrahydroquinolinone, piperazine, <i>tert</i>-butyl trifluoromethylpyrimidine을 공유하고, 다른 곳은 강조된 linker뿐이다. methylene이 넷에서 다섯으로 하나 늘었다. ECFP4 Tanimoto가 0.98이라 지문 입장에서는 같은 분자인데, 결합 친화도는 약 1,200배 차이가 난다.</figcaption>
 </figure>
 
 ## cliff를 어떻게 정의하나
@@ -70,7 +70,7 @@ $A$는 로그 척도 활성이고 $\mathrm{sim}$은 보통 ECFP (extended-connec
 
 cliff에서는 정답이 "거의 같은 입력 두 개에 아주 다른 숫자 두 개"다. 매끄러운 모델은 둘의 중간값을 내놓는다. 약한 쪽은 과대평가하고 센 쪽은 과소평가한다. <mark class="blue">둘 다 빗나가고, 오차는 cliff 화합물에서 가장 크다. cliff는 구조–활성 관계 (structure–activity relationship; SAR)가 화합물 최적화에 가장 많은 정보를 주는 지점이다.</mark>
 
-MoleculeACE는 ChEMBL 생리활성 30개 세트에서 이를 측정했다. <mark>디스크립터·fingerprint 기반 모델에 고전 회귀기 (support vector machine; SVM, gradient boosting)를 붙인 쪽이 cliff 부분집합에서 MPNN (message passing neural network)과 비슷하거나 더 나았다.</mark> 평균적으로 가장 좋은 것은 ECFP + SVM이었다. 저자들은 모든 방법이 cliff에서 고전했고, 전체 RMSE와 cliff RMSE는 상관이 높지만 (평균 r = 0.81) 전체 RMSE만 보면 cliff 화합물 성능을 과대평가할 수 있다고 보고한다.
+MoleculeACE는 ChEMBL 생리활성 30개 세트에서 이를 측정했다. <mark>디스크립터·지문 기반 모델에 고전 회귀기 (support vector machine; SVM, gradient boosting)를 붙인 쪽이 cliff 부분집합에서 MPNN (message passing neural network)과 비슷하거나 더 나았다.</mark> 평균적으로 가장 좋은 것은 ECFP + SVM이었다. 저자들은 모든 방법이 cliff에서 고전했고, 전체 RMSE와 cliff RMSE는 상관이 높지만 (평균 r = 0.81) 전체 RMSE만 보면 cliff 화합물 성능을 과대평가할 수 있다고 보고한다.
 
 ## cliff는 왜 생기나
 

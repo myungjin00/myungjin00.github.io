@@ -1,5 +1,5 @@
 ---
-title: "분자 성질 예측 (molecular property prediction; MPP)"
+title: "분자 물성 예측 (molecular property prediction; MPP)"
 date: 2025-07-18
 description: "MPP가 푸는 문제의 모양 · MoleculeNet이 사실상 표준인 이유 · random split이 성능을 부풀리는 방식 · scaffold split과 activity cliff · 보고된 숫자가 평가 방식에 좌우되는 이유"
 category: concept
@@ -13,7 +13,7 @@ tags: [molecular ML, ADMET, benchmark]
 
 ## 푸는 문제의 모양
 
-분자 성질 예측 (molecular property prediction, MPP)은 구조 하나를 받아 숫자 하나를 내놓는 문제다.
+분자 물성 예측 (molecular property prediction, MPP)은 구조 하나를 받아 숫자 하나를 내놓는 문제다.
 
 $$
 f(\text{molecule}) \rightarrow y
@@ -68,13 +68,13 @@ $y$가 범주면 분류 (classification), 실수면 회귀 (regression)다. 신�
 
 ### 4. 분산 (variance)
 
-데이터가 수천 개 규모라 **시드 (random seed)에 따라 점수가 흔들린다.** <mark>단일 시드에서 나온 작은 차이는 시드 간 변동 범위 안에 있을 수 있다.</mark> 그래서 여러 시드 (보통 3~10개)의 평균과 표준편차로 보고한다.
+데이터가 수천 개 규모라 **seed (random seed)에 따라 점수가 흔들린다.** <mark>단일 seed에서 나온 작은 차이는 seed 간 변동 범위 안에 있을 수 있다.</mark> 그래서 여러 seed (보통 3~10개)의 평균과 표준편차로 보고한다.
 
 > split 문제만 따로 다룬 글로 Walters의 [Some Thoughts on Splitting Chemical Datasets](https://practicalcheminformatics.blogspot.com/2024/11/some-thoughts-on-splitting-chemical.html)가 있다.
 
 <figure>
 <img src="/assets/fig/split-comparison.svg" alt="세 데이터셋에서 random split과 scaffold split의 test RMSE" loading="lazy" />
-<figcaption><b>같은 모델, 같은 데이터, 다른 split.</b> ECFP4 + 랜덤 포레스트, 시드 3개 평균 &plusmn; 표준편차. 인용이 아니라 이 글을 쓰면서 직접 돌린 결과다. random split에서 scaffold split으로 바꾸면 Lipophilicity는 20%, ESOL은 46%, FreeSolv는 125% 나빠진다. split 하나만으로 오차가 이만큼 바뀌므로, 점수는 같은 split끼리만 비교할 수 있다.</figcaption>
+<figcaption><b>같은 모델, 같은 데이터, 다른 split.</b> ECFP4 + 랜덤 포레스트, seed 3개 평균 &plusmn; 표준편차. 인용이 아니라 이 글을 쓰면서 직접 돌린 결과다. random split에서 scaffold split으로 바꾸면 Lipophilicity는 20%, ESOL은 46%, FreeSolv는 125% 나빠진다. split 하나만으로 오차가 이만큼 바뀌므로, 점수는 같은 split끼리만 비교할 수 있다.</figcaption>
 </figure>
 
 ## 지문 베이스라인 (baseline)
@@ -94,7 +94,7 @@ ECFP4 (extended-connectivity fingerprint) + 랜덤 포레스트가 표준 베이
 - MPP는 구조 → 숫자 하나. ADMET이 가장 큰 성질 묶음이다
 - MoleculeNet이 표준이지만 데이터가 작다 (642~8,575)
 - **점수는 같은 split끼리만 비교할 수 있다** — random과 scaffold split은 숫자가 크게 다를 수 있다
-- activity cliff, 불균형 지표, 시드 분산이 나머지 세 요인
+- activity cliff, 불균형 지표, seed 분산이 나머지 세 요인
 - ECFP + 랜덤 포레스트가 표준 베이스라인이다
 - 해석은 예측을 설계 판단으로 잇는다
 

@@ -24,7 +24,7 @@ tags: [review, generative models, motifs, molecular representation]
 
 <mark class="blue">논문은 실패의 원인을 생성 단계 수에서 찾는다. 구성 단위가 작으면 큰 분자 하나에 디코딩 단계가 많아지고, 틀릴 기회가 늘며, gradient는 반복 단계 전부를 거슬러 가야 한다.</mark> motif 단위로 생성하면 디코딩 단계 수를 크게 줄일 수 있다.
 
-JT-VAE에는 규모에서 생기는 문제가 하나 더 있다. 디코더가 한 부분구조의 이웃 전체를 **한 번에** 조합적 열거로 조립하는데, 그 비용이 부분구조 크기에 지수적으로 늘어난다. 이 열거는 고리 하나나 결합 하나를 전제하며, 논문에 따르면 실제로는 원자 10개가 넘는 고리에서 자주 실패한다 (메모리 오류).
+JT-VAE에는 규모에서 생기는 문제가 하나 더 있다. decoder가 한 부분구조의 이웃 전체를 **한 번에** 조합적 열거로 조립하는데, 그 비용이 부분구조 크기에 지수적으로 늘어난다. 이 열거는 고리 하나나 결합 하나를 전제하며, 논문에 따르면 실제로는 원자 10개가 넘는 고리에서 자주 실패한다 (메모리 오류).
 
 ## 생성 단위: 원자, 부분구조, motif
 
@@ -49,7 +49,7 @@ JT-VAE에서 조각은 *정의상* 고리 하나 아니면 결합 하나다. mot
 ## 거친 것에서 세밀한 것으로, 세 층
 
 <figure>
-<img src="/assets/fig/hiervae-encoder.png" alt="계층 인코더: 원자 층, 붙임 층, motif 층" width="1134" height="1196">
+<img src="/assets/fig/hiervae-encoder.png" alt="계층 encoder: 원자 층, 붙임 층, motif 층" width="1134" height="1196">
 <figcaption><b>계층.</b> 분자를 motif, motif 사이의 붙임 구성, 원자 — 세 수준에서 동시에 표현하고, 인코딩과 디코딩이 한 수준에 머물지 않고 수준 사이를 오간다.
 <br><span class="credit">Jin, Barzilay &amp; Jaakkola, <a href="https://arxiv.org/abs/2002.03230">Hierarchical Generation of Molecular Graphs using Structural Motifs</a>, ICML 2020 &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
@@ -62,7 +62,7 @@ JT-VAE에서 조각은 *정의상* 고리 하나 아니면 결합 하나다. mot
 
 JT-VAE는 이 중 둘이 하나의 조합적 조립 단계로 뭉쳐 있었다. 붙임을 독립된 예측으로 떼어낸 것이 큰 motif를 쓸 수 있게 만든 장치다. 두 큰 조각이 붙을 수 있는 모든 방법을 열거할 필요 없이, 연결점을 예측하고 그다음 결합을 예측한다.
 
-인코더도 같은 계층으로 분자를 표현하므로, 각 디코딩 단계가 거친 motif 연결과 세밀한 원자 연결 양쪽에 의존할 수 있다.
+encoder도 같은 계층으로 분자를 표현하므로, 각 디코딩 단계가 거친 motif 연결과 세밀한 원자 연결 양쪽에 의존할 수 있다.
 
 ## 무엇으로, 무엇과 비교해 시험했나
 
@@ -87,8 +87,8 @@ JT-VAE는 이 중 둘이 하나의 조합적 조립 단계로 뭉쳐 있었다. 
 **작은 분자.** Jin et al. (2019)의 graph translation 네 과제로, 변환된 분자가 입력과 일정 수준 이상 유사해야 한다.
 격차는 과제마다 다르다. QED (quantitative estimate of drug-likeness) 성공률은 76.9% 대 AtomG2G 73.6%이고
 sim ≥ 0.4의 logP에서는 AtomG2G와 3.98로 같다. 반면 DRD2는 85.9% 대 가장 좋은 베이스라인 77.8%다.
-논문의 ablation (Table 3)에서 motif 기반 디코더를 AtomG2G의 원자 기반 디코더로 바꾸면 QED는 0.8%p(76.1%), DRD2는 10.9%p(75.0%) 떨어진다.
-저자들은 생물학적 표적 결합이 특정 작용기의 존재에 좌우되는 경우가 많아서 DRD2가 motif 기반 디코딩의 덕을 더 보는 것으로 추정한다. 인코더·디코더 MPN을 원자 층 하나로 줄인 경우 (one-layer encoder, motif 층과 붙임 층 제거)에는 두 과제 모두 크게 떨어진다 (67.8% / 74.1%).
+논문의 ablation (Table 3)에서 motif 기반 decoder를 AtomG2G의 원자 기반 decoder로 바꾸면 QED는 0.8%p(76.1%), DRD2는 10.9%p(75.0%) 떨어진다.
+저자들은 생물학적 표적 결합이 특정 작용기의 존재에 좌우되는 경우가 많아서 DRD2가 motif 기반 디코딩의 덕을 더 보는 것으로 추정한다. encoder·decoder MPN을 원자 층 하나로 줄인 경우 (one-layer encoder, motif 층과 붙임 층 제거)에는 두 과제 모두 크게 떨어진다 (67.8% / 74.1%).
 
 ## 정리
 

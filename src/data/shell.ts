@@ -29,7 +29,7 @@ export const SHELL_GROUPS: ShellGroup[] = [
     cmds: [
       { cmd: 'cp -a src/ dst/', en: 'copy preserving times, links and permissions', ko: '타임스탬프·링크·권한을 그대로 두는 복사' },
       { cmd: 'rsync -avh --progress a/ b/', en: 'copy that can resume; the trailing slash on a/ matters', ko: '중단돼도 이어받는 복사. a/ 끝의 슬래시 유무가 결과를 바꾼다' },
-      { cmd: 'find . -name "*.pt" -mtime +30', en: 'checkpoints older than 30 days — list before deleting', ko: '30일이 지난 체크포인트. 지우기 전에 목록부터 확인한다' },
+      { cmd: 'find . -name "*.pt" -mtime +30', en: 'checkpoints older than 30 days — list before deleting', ko: '30일이 지난 checkpoint. 지우기 전에 목록부터 확인한다' },
       { cmd: 'find . -name "*.log" -print0 | xargs -0 grep -l ERROR', en: 'search inside many files, safe with spaces in names', ko: '여러 파일의 내용을 한 번에 검색. 파일 이름에 공백이 있어도 안전하다' },
       { cmd: 'tar -czf out.tar.gz dir/', en: 'archive and compress a directory', ko: '디렉터리를 하나로 묶어 압축한다' },
       { cmd: 'ln -s /long/path short', en: 'a symlink, so a long path becomes a short one', ko: 'symlink. 긴 경로를 짧은 이름으로 대신한다' },
@@ -122,7 +122,7 @@ export const SHELL_GROUPS: ShellGroup[] = [
       { cmd: 'ssh-copy-id host', en: 'install the public key so the password stops being asked', ko: '공개키를 올려 비밀번호를 묻지 않게 한다' },
       { cmd: 'Host gpu\n  HostName …\n  User …\n  IdentityFile …', en: 'one entry in ~/.ssh/config, and afterwards ssh gpu is the whole command', ko: '~/.ssh/config에 항목 하나. 그 뒤로는 ssh gpu 한 줄이면 된다' },
       { cmd: 'ssh -L 8888:localhost:8888 gpu', en: 'forward a port — Jupyter or TensorBoard in your own browser', ko: '포트 포워딩. Jupyter나 TensorBoard를 내 브라우저에서 연다' },
-      { cmd: 'rsync -avh --partial gpu:run/ckpt .', en: 'pull a checkpoint back, resumable', ko: '체크포인트를 가져온다. 끊겨도 이어받는다' },
+      { cmd: 'rsync -avh --partial gpu:run/ckpt .', en: 'pull a checkpoint back, resumable', ko: 'checkpoint를 가져온다. 끊겨도 이어받는다' },
       { cmd: 'rsync -avhn a/ b/', en: '-n first — print what would move, move nothing', ko: '먼저 -n. 무엇이 옮겨질지 출력만 하고 옮기지 않는다' },
       { cmd: 'scp file gpu:~/', en: 'one small file; use rsync for anything larger', ko: '작은 파일 하나. 큰 것은 rsync' },
       { cmd: 'ssh gpu -t "tmux attach -t train"', en: 'connect straight back into a running session', ko: '돌고 있는 세션으로 바로 다시 들어간다' },

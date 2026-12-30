@@ -42,10 +42,10 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 | | 무엇인가 | 장점 | 단점 |
 | --- | --- | --- | --- |
 | **early fusion** | 원 feature를 한 벡터로 이어붙여 모델 하나를 학습 | 간단하고 모델이 하나, 첫 층부터 상호작용이 가능 | 스케일이나 차원이 큰 모달리티가 지배한다. 모달리티가 하나 없으면 입력 모양 자체가 깨진다 |
-| **intermediate (joint) fusion** | 모달리티별로 따로 인코딩하고 표현을 합친 뒤 이어서 간다 | 인코더가 각자 자기 데이터에 맞다. cross-attention이 들어가는 자리가 여기다 | 파라미터가 늘고, 합치는 지점이 하이퍼파라미터가 된다 |
-| **late fusion** | 모델을 따로 학습하고 예측값을 합친다 (평균, 가중 투표, stacking) | 모달리티가 없으면 그 모델만 빠진다. 인코더를 독립적으로, 짝이 안 맞는 데이터로도 학습할 수 있다 | 상호작용을 전혀 배울 수 없다. 두 모달리티가 서로를 한 번도 못 본다 |
+| **intermediate (joint) fusion** | 모달리티별로 따로 인코딩하고 표현을 합친 뒤 이어서 간다 | encoder가 각자 자기 데이터에 맞다. cross-attention이 들어가는 자리가 여기다 | 파라미터가 늘고, 합치는 지점이 하이퍼파라미터가 된다 |
+| **late fusion** | 모델을 따로 학습하고 예측값을 합친다 (평균, 가중 투표, stacking) | 모달리티가 없으면 그 모델만 빠진다. encoder를 독립적으로, 짝이 안 맞는 데이터로도 학습할 수 있다 | 상호작용을 전혀 배울 수 없다. 두 모달리티가 서로를 한 번도 못 본다 |
 
-실제로는 intermediate fusion을 흔히 택하고, 이유는 단순하다. 1024차원 이미지 embedding 옆에 임상 변수 8개를 세워 두면 early fusion은 감당하지 못하고, late fusion은 애초에 동기였던 교차 모달 상호작용을 그냥 포기한다. intermediate fusion은 인코더가 각자 할 일을 하게 두면서 둘이 대화할 자리를 남긴다.
+실제로는 intermediate fusion을 흔히 택하고, 이유는 단순하다. 1024차원 이미지 embedding 옆에 임상 변수 8개를 세워 두면 early fusion은 감당하지 못하고, late fusion은 애초에 동기였던 교차 모달 상호작용을 그냥 포기한다. intermediate fusion은 encoder가 각자 할 일을 하게 두면서 둘이 대화할 자리를 남긴다.
 
 ## 합치는 방식
 

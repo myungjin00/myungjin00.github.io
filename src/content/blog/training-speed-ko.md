@@ -158,7 +158,7 @@ with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
 ## 대개 문제가 아닌 것들
 
 - **optimiser 선택.** AdamW냐 SGD (stochastic gradient descent)냐는 수렴에 관한 결정이고 속도 문제가 아니다. optimiser 스텝은 forward·backward 옆에 두면 반올림 오차 수준이다.
-- **에폭 사이의 `.item()`과 로그 기록.** 에폭마다 scalar 한 번 읽고, 로그 한 줄 쓰고, 체크포인트 저장하는 것 — 측정에 걸리지도 않는다.
+- **에폭 사이의 `.item()`과 로그 기록.** 에폭마다 scalar 한 번 읽고, 로그 한 줄 쓰고, checkpoint 저장하는 것 — 측정에 걸리지도 않는다.
 - **출력 (print).** 스텝 수천 번의 안쪽 루프에서 찍는 게 아니라면 상관없다. 그 경우도 print보다는 아래의 동기화가 비용이다.
 
 마지막 항목의 진짜 버전은 이렇다. 루프 **안에서** tensor에 `.item()`·`.cpu()`·`.numpy()`·`float()`을 호출하면 CPU가 GPU 작업이 끝날 때까지 기다리게 되고, worker와 pin memory로 만들어 둔 겹침이 그대로 깨진다. 장치 위에서 누적하고 한 번만 읽는다.

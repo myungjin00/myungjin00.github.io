@@ -177,7 +177,7 @@ CNN (convolutional neural network)은 수십 층을 쌓지만 GNN은 보통 **2~
 
 <figure>
 <img src="/assets/fig/gnn-applications-reiser2022.jpg" alt="GNN이 쓰이는 분야들: 성질 예측, 스크리닝, 역설계, 원자 단위 시뮬레이션, 합성 예측" width="1400" height="1302">
-<figcaption><b>GNN이 실제로 쓰이는 곳.</b> 위쪽은 분자다. ADMET (absorption, distribution, metabolism, excretion, toxicity) 성질, 역설계, 설명 가능한 ML. 아래쪽은 재료로 MOF, 결함 분류, 표면 반응. 가운데 화살표가 과제의 범위다 — 성질 예측부터 과학적 이해까지.
+<figcaption><b>GNN이 실제로 쓰이는 곳.</b> 위쪽은 분자다. ADMET (absorption, distribution, metabolism, excretion, toxicity) 성질, 역설계, 설명 가능한 ML. 아래쪽은 재료로 MOF, 결함 분류, 표면 반응. 가운데 화살표가 과제의 범위다 — 물성 예측부터 과학적 이해까지.
 <br><span class="credit">Reiser et al., <a href="https://doi.org/10.1038/s43246-022-00315-6"><i>Commun. Mater.</i> <b>3</b>, 93 (2022)</a> &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
 

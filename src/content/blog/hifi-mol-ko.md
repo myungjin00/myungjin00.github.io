@@ -1,7 +1,7 @@
 ---
 title: "HiFi-Mol: 따로 사전학습하고 예측 head에서 합치는 두 view"
 date: 2026-12-17
-description: "원자가 아니라 단편 단위로 가리는 계층 그래프 분기 · 핑거프린트를 토큰으로 바꿔 마스크 언어 모델링으로 사전학습한 분기 · 두 view는 fine-tuning 전까지 만나지 않는다 · scaffold split 기준 MoleculeNet 벤치마크 11개"
+description: "원자가 아니라 단편 단위로 가리는 계층 그래프 분기 · 지문을 토큰으로 바꿔 마스크 언어 모델링으로 사전학습한 분기 · 두 view는 파인튜닝 전까지 만나지 않는다 · scaffold split 기준 MoleculeNet 벤치마크 11개"
 category: review
 updated: 2026-12
 lang: ko
@@ -18,9 +18,9 @@ tags: [review, multi-view, molecular representation, self-supervised, fingerprin
 
 ## 대등하게 다뤄지지 않는 두 view
 
-분자 특성 예측의 입력은 오래전부터 둘이다. 하나는 end-to-end로 학습되는 원자–결합 [그래프](../gnn-ko/)이고, 다른 하나는 미리 정의된 부분구조 패턴에 대한 고정된 이진 또는 개수 벡터, 즉 [핑거프린트](../descriptors-fingerprints-ko/)다.
+분자 특성 예측의 입력은 오래전부터 둘이다. 하나는 end-to-end로 학습되는 원자–결합 [그래프](../gnn-ko/)이고, 다른 하나는 미리 정의된 부분구조 패턴에 대한 고정된 이진 또는 개수 벡터, 즉 [지문](../descriptors-fingerprints-ko/)다.
 
-논문의 프레이밍은 이 둘이 같은 분자를 서로 다른 귀납적 편향으로 보는 두 *view*인데, 기존 사전학습 방법은 둘을 하나의 프레임워크 안에서 학습 가능한 view로 함께 다루는 경우가 드물다는 것이다. 그래프 사전학습 (AttrMask, ContextPred, GraphCL, MolCLR)은 원자 수준이나 그래프 수준 목적함수에 기대므로, 작용기·고리계·약리단에 대한 명시적 지도는 상대적으로 덜 탐구되어 있다. 핑거프린트는 보통 정적인 보조 벡터로 붙어 그래프 embedding과 얕게 연결되므로, 디스크립터끼리의 관계를 모델링하는 능력이 제한된다.
+논문의 프레이밍은 이 둘이 같은 분자를 서로 다른 귀납적 편향으로 보는 두 *view*인데, 기존 사전학습 방법은 둘을 하나의 프레임워크 안에서 학습 가능한 view로 함께 다루는 경우가 드물다는 것이다. 그래프 사전학습 (AttrMask, ContextPred, GraphCL, MolCLR)은 원자 수준이나 그래프 수준 목적함수에 기대므로, 작용기·고리계·약리단에 대한 명시적 지도는 상대적으로 덜 탐구되어 있다. 지문은 보통 정적인 보조 벡터로 붙어 그래프 embedding과 얕게 연결되므로, 디스크립터끼리의 관계를 모델링하는 능력이 제한된다.
 
 HiFi-Mol은 양쪽을 각자의 목적함수로 사전학습하고, <mark>두 view를 공유 사전학습 공간에 넣지 않는다.</mark> 둘은 downstream 적응 단계에서, 각자 투영된 벡터 둘을 연결해 MLP head에 넣는 형태로만 만난다.
 
@@ -38,17 +38,17 @@ HiFi-Mol은 양쪽을 각자의 목적함수로 사전학습하고, <mark>두 vi
 
 그래프 분기의 마스킹 방식은 단편 인지 마스킹 (FAM)이다. 저자들은 가려진 원자가 국소 이웃으로부터 추론되는 경우가 많다고 보고, 그래서 FAM은 **단편** node를 비율 0.15로 뽑아 거기 속한 원자 전부와 마스킹된 원자에 연결된 결합 전부를 가린다. 그 결과 원자 마스킹 비율이 25%에 못 미치면 무작위 원자를 추가로 뽑아 채운다. 0.15는 선택되는 *단편*의 비율이지 가려지는 원자의 비율이 아니다.
 
-분자마다 독립적으로 마스킹한 view 두 개를 만들고, 둘 다 같은 5층 GINE 인코더 (은닉 차원 300)를 지난다.
+분자마다 독립적으로 마스킹한 view 두 개를 만들고, 둘 다 같은 5층 GINE encoder (은닉 차원 300)를 지난다.
 
 ## 여러 resolution에 걸친 다섯 목적함수
 
 <figure>
-<img src="/assets/fig/hifimol-f2.jpg" alt="HiFi-Mol 전체 구조: head 다섯 개로 하는 그래프 사전학습, ChemFLM으로 하는 핑거프린트 사전학습, downstream에서의 연결" width="660" height="386">
-<figcaption><b>Figure 2.</b> 전체 구조. (a) FAM view 둘이 공유 GINE 인코더를 지나 예측 head 다섯 개로 간다. (b) SMILES 토큰과 활성 핑거프린트 토큰을 한 시퀀스로 이어 붙여 마스크 언어 모델링을 한다. (c) downstream에서는 pooling한 그래프 요약 세 개와 핑거프린트 요약 하나를 투영해 연결한 뒤 예측한다.
+<img src="/assets/fig/hifimol-f2.jpg" alt="HiFi-Mol 전체 구조: head 다섯 개로 하는 그래프 사전학습, ChemFLM으로 하는 지문 사전학습, downstream에서의 연결" width="660" height="386">
+<figcaption><b>Figure 2.</b> 전체 구조. (a) FAM view 둘이 공유 GINE encoder를 지나 예측 head 다섯 개로 간다. (b) SMILES 토큰과 활성 지문 토큰을 한 시퀀스로 이어 붙여 마스크 언어 모델링을 한다. (c) downstream에서는 pooling한 그래프 요약 세 개와 지문 요약 하나를 투영해 연결한 뒤 예측한다.
 <br><span class="credit">Yun et al., <a href="https://doi.org/10.1145/3799682.3840948">CIKM '26</a> &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
 
-그래프 인코더는 다섯 손실을 동시에 받는다.
+그래프 encoder는 다섯 손실을 동시에 받는다.
 
 | 수준 | 목적함수 |
 | --- | --- |
@@ -60,27 +60,27 @@ HiFi-Mol은 양쪽을 각자의 목적함수로 사전학습하고, <mark>두 vi
 
 거리 손실의 3D 좌표는 사전학습 말뭉치에서 오고 **거기서만** 쓰인다. downstream 입력에 3D는 들어가지 않는다. 다섯 손실의 가중치는 손으로 고르지 않고 Kendall의 불확실성 가중 (목적함수마다 학습 가능한 분산 하나)으로 자동 조절한다.
 
-<mark class="blue">여기서의 contrastive 손실은 그래프 view 안에서, 같은 분자를 두 번 마스킹한 것 사이에 걸린다. 그래프–핑거프린트 정렬이 아니다.</mark>
+<mark class="blue">여기서의 contrastive 손실은 그래프 view 안에서, 같은 분자를 두 번 마스킹한 것 사이에 걸린다. 그래프–지문 정렬이 아니다.</mark>
 
 사전학습 말뭉치는 PCQM4M-v2 330만 분자이고, 100 에폭 (epoch), 배치 1,024, AdamW 1e-4, 10% warmup의 OneCycle로 학습한다. RTX A6000 한 장으로 약 50시간.
 
-## 핑거프린트 분기: 디스크립터를 토큰으로
+## 지문 분기: 디스크립터를 토큰으로
 
-핑거프린트는 일곱 계열을 쓴다. ECFP4·ECFP6(국소 원형 환경), FCFP4·FCFP6(약리단 특징), ATOMPAIR(장거리 위상 관계), TOPTOR(비틀림 단편), MACCS(해석 가능한 구조 키).
+지문은 일곱 계열을 쓴다. ECFP4·ECFP6(국소 원형 환경), FCFP4·FCFP6(약리단 특징), ATOMPAIR(장거리 위상 관계), TOPTOR(비틀림 단편), MACCS(해석 가능한 구조 키).
 
-이 중 *활성* 항목만 남기고, 각각을 계열·비트 인덱스·개수를 담은 `<fp_name_index_value>` 형태의 이산 토큰으로 바꾼다. 이 토큰들을 그 분자의 SMILES 토큰 뒤에 이어 붙여 한 시퀀스로 만들고, 각 토큰이 어느 쪽에서 왔는지 segment embedding으로 표시한 다음, 15% 마스크 언어 모델링으로 학습한다. 인코더는 ChemFLM으로, DNA-encoded library 스크리닝 쪽 선행연구에서 온 ModernBERT 기반 핑거프린트 언어모델 (12층, 은닉 차원 1024)이고 AIRCHECK·ChEMBL·MOSES의 440만 분자로 사전학습되어 있다. RTX 4090 한 장으로 약 500시간.
+이 중 *활성* 항목만 남기고, 각각을 계열·비트 인덱스·개수를 담은 `<fp_name_index_value>` 형태의 이산 토큰으로 바꾼다. 이 토큰들을 그 분자의 SMILES 토큰 뒤에 이어 붙여 한 시퀀스로 만들고, 각 토큰이 어느 쪽에서 왔는지 segment embedding으로 표시한 다음, 15% 마스크 언어 모델링으로 학습한다. encoder는 ChemFLM으로, DNA-encoded library 스크리닝 쪽 선행연구에서 온 ModernBERT 기반 지문 언어모델 (12층, 은닉 차원 1024)이고 AIRCHECK·ChEMBL·MOSES의 440만 분자로 사전학습되어 있다. RTX 4090 한 장으로 약 500시간.
 
-따라서 핑거프린트 분기는 SMILES도 함께 읽는다. 논문은 이 목적함수가 SMILES에서 온 분자 문맥을 활용하면서 핑거프린트 디스크립터 사이의 문맥적 의존성을 포착한다고 설명한다.
+따라서 지문 분기는 SMILES도 함께 읽는다. 논문은 이 목적함수가 SMILES에서 온 분자 문맥을 활용하면서 지문 디스크립터 사이의 문맥적 의존성을 포착한다고 설명한다.
 
-downstream에서 그래프는 요약 세 개를 낸다. 원자의 mean pooling, 단편의 max pooling, 전역 node. 이를 연결해 128차원으로 투영한다. 핑거프린트 분기는 mean pooling한 요약 하나를 128차원으로 투영한다. 둘을 연결한 256차원 벡터가 과제별 head로 들어간다.
+downstream에서 그래프는 요약 세 개를 낸다. 원자의 mean pooling, 단편의 max pooling, 전역 node. 이를 연결해 128차원으로 투영한다. 지문 분기는 mean pooling한 요약 하나를 128차원으로 투영한다. 둘을 연결한 256차원 벡터가 과제별 head로 들어간다.
 
 ## 결과
 
 MoleculeNet 11개를 [scaffold split](../data-splitting-ko/)으로 평가한다. 분류 8개와 회귀 3개, ROC-AUC와 RMSE, 3 seed의 평균 ± 표준편차이며, 사전학습된 베이스라인 12개와 비교한다.
 
-표제 숫자는 평균 ROC-AUC **76.15** 대 최강 베이스라인 MolCLR의 **74.10**이다. 차이는 2.05포인트이고, 논문은 이를 상대 향상 2.77%로 보고한다. 단일 view 변형은 그래프 단독 74.23, 핑거프린트 단독 74.90으로 둘 다 최강 베이스라인의 평균보다 높다.
+표제 숫자는 평균 ROC-AUC **76.15** 대 최강 베이스라인 MolCLR의 **74.10**이다. 차이는 2.05포인트이고, 논문은 이를 상대 향상 2.77%로 보고한다. 단일 view 변형은 그래프 단독 74.23, 지문 단독 74.90으로 둘 다 최강 베이스라인의 평균보다 높다.
 
-데이터셋별로 두 단일 view 변형끼리 비교하면 그래프 단독은 BBBP·Tox21·ToxCast·BACE에서, 핑거프린트 단독은 HIV·MUV·ClinTox·SIDER에서 앞선다. 논문은 이 갈림을 상호보완성의 근거로 읽는다. 세 변형을 묶어서 보면 분류 8개 중 7개에서 셋 중 하나가 전체 최고값을 낸다. 예외는 Tox21이고, 거기서는 HiMol의 76.82가 가장 높다.
+데이터셋별로 두 단일 view 변형끼리 비교하면 그래프 단독은 BBBP·Tox21·ToxCast·BACE에서, 지문 단독은 HIV·MUV·ClinTox·SIDER에서 앞선다. 논문은 이 갈림을 상호보완성의 근거로 읽는다. 세 변형을 묶어서 보면 분류 8개 중 7개에서 셋 중 하나가 전체 최고값을 낸다. 예외는 Tox21이고, 거기서는 HiMol의 76.82가 가장 높다.
 
 회귀에서 논문은 통합 모델이 경쟁력을 유지한다고 적는다. 통합 모델은 ESOL에서 0.869로 2위 (1위는 자기 그래프 단독 변형 0.861), FreeSolv에서 2.358로 2위 (1위는 HiMol 2.042)이며, Lipophilicity에서는 그래프 단독 (0.718)이 통합 모델 (0.743)을 앞선다. 저자들은 그래프 기반 계층 모델 (HiMol과 그래프 단독 변형)이 ESOL·FreeSolv에서 강하다는 점을 짚고, multi-view 통합의 이득이 상대적으로 작은 것을 일부 회귀 목표가 이미 계층 그래프 표현만으로 충분히 모델링될 수 있다는 신호로 해석한다.
 
@@ -88,7 +88,7 @@ ablation은 구성요소를 하나씩 빼고 평균 AUC 변화를 본다. 전역
 
 <figure>
 <img src="/assets/fig/hifimol-f3.jpg" alt="단편 인지 마스킹을 썼을 때와 쓰지 않았을 때의 Tox21·ToxCast Mean Tanimoto@5와 Scaffold Match@5 막대그래프" width="660" height="278">
-<figcaption><b>Figure 3.</b> 핑거프린트 통합 이전, 사전학습된 그래프 인코더의 검색 품질. embedding 공간의 코사인 유사도로 이웃 5개를 고른 뒤 ECFP4 Tanimoto와 Bemis–Murcko scaffold 일치로 점수를 매긴다. FAM은 두 데이터셋 모두에서 Tanimoto@5를 +0.023, Scaffold Match@5를 각각 +0.034·+0.030 올린다.
+<figcaption><b>Figure 3.</b> 지문 통합 이전, 사전학습된 그래프 encoder의 검색 품질. embedding 공간의 코사인 유사도로 이웃 5개를 고른 뒤 ECFP4 Tanimoto와 Bemis–Murcko scaffold 일치로 점수를 매긴다. FAM은 두 데이터셋 모두에서 Tanimoto@5를 +0.023, Scaffold Match@5를 각각 +0.034·+0.030 올린다.
 <br><span class="credit">Yun et al., <a href="https://doi.org/10.1145/3799682.3840948">CIKM '26</a> &#183; 논문 그림, Figure 4</span></figcaption>
 </figure>
 
@@ -102,10 +102,10 @@ ablation은 구성요소를 하나씩 빼고 평균 AUC 변화를 본다. 전역
 
 ## 정리
 
-- 각자 따로 사전학습한 두 view. 원자–단편–전역의 계층 그래프, 그리고 SMILES와 이어 붙인 일곱 계열 핑거프린트 토큰 시퀀스
+- 각자 따로 사전학습한 두 view. 원자–단편–전역의 계층 그래프, 그리고 SMILES와 이어 붙인 일곱 계열 지문 토큰 시퀀스
 - 단편 인지 마스킹은 고립된 원자가 아니라 BRICS/SSSR 단편 하나를 구성 원자·결합과 함께 가린다
 - 그래프 목적함수 다섯 개(전역 contrastive, 단편 ID, 원자 유형, 결합 유형, 원자간 거리)를 불확실성 가중으로 균형 잡고, 3D는 사전학습의 정답으로만 쓴다
-- 교차 view contrast는 어디에도 없다. InfoNCE 쌍은 같은 그래프의 두 마스킹이고, 두 view는 fine-tuning에서 연결된 벡터로만 만난다
+- 교차 view contrast는 어디에도 없다. InfoNCE 쌍은 같은 그래프의 두 마스킹이고, 두 view는 파인튜닝에서 연결된 벡터로만 만난다
 - MoleculeNet 분류 8개 평균 ROC-AUC 76.15로 MolCLR보다 2.05포인트 위. 회귀에서는 ESOL·Lipophilicity에서 통합이 그래프 단독을 넘지 못한다
 
 ## 참고

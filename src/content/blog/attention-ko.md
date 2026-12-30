@@ -53,7 +53,7 @@ $$
 
 **self-attention**: $Q$, $K$, $V$가 모두 같은 집합에서 온다. 모든 원자가 멀리 있는 원자까지 포함해 서로를 본다. 평범한 message passing에 없는 지름길이 바로 이것이다. message passing에서는 정보가 결합을 하나씩 걸어가야 한다.
 
-**cross-attention**: $Q$는 한쪽에서, $K$와 $V$는 다른 쪽에서. 디코더가 인코더를 읽는 방식이고, 이미지 모델이 캡션을 읽는 방식이고, 분자를 2D 그래프와 3D conformer 두 가지로 보는 모델에서 한 표현이 다른 표현에 질문하는 방식이다. 비대칭이라는 점이 중요하다. 출력은 query마다 한 행이므로 cross-attention은 모양도 바꾼다.
+**cross-attention**: $Q$는 한쪽에서, $K$와 $V$는 다른 쪽에서. decoder가 encoder를 읽는 방식이고, 이미지 모델이 캡션을 읽는 방식이고, 분자를 2D 그래프와 3D conformer 두 가지로 보는 모델에서 한 표현이 다른 표현에 질문하는 방식이다. 비대칭이라는 점이 중요하다. 출력은 query마다 한 행이므로 cross-attention은 모양도 바꾼다.
 
 ## multi-head
 

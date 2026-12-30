@@ -121,7 +121,7 @@ export const GROUPS: Group[] = [
       {
         name: 'RDKit', docs: 'https://www.rdkit.org/docs/',
         en: 'Parsing, descriptors, fingerprints, substructure search, scaffolds, conformers, depiction.',
-        ko: '파싱·디스크립터·fingerprint·부분구조 검색·scaffold·conformer·그리기.',
+        ko: '파싱·디스크립터·지문·부분구조 검색·scaffold·conformer·그리기.',
         parts: ['Chem.MolFromSmiles', 'Descriptors', 'rdFingerprintGenerator', 'MurckoScaffold', 'AllChem.EmbedMolecule', 'Draw'],
         tag: 'essential',
       },

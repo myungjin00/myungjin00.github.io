@@ -44,8 +44,8 @@ $$
 ## 계층적 분자 그래프
 
 <figure>
-<img src="/assets/fig/hdn-ddi-fig1.png" alt="HDN-DDI 전체 구조: 부분구조 추출, HDN 블록 6개, co-attention 디코더" width="1418" height="1324">
-<figcaption><b>Figure 1.</b> 전체 구조. <b>(A)</b> 약 둘을 부분구조로 분해해 계층적 분자 그래프로 만들고, HDN 블록 6개를 통과시킨 뒤 co-attention 디코더로 합쳐 DDI 확률을 낸다. <b>(B)</b> 블록 하나의 내부. 약마다 하나씩 도는 hierarchical-view layer, 두 약의 부분구조 node 사이 이분 그래프 위의 interactive-view layer, 그리고 둘을 합치는 update layer.
+<img src="/assets/fig/hdn-ddi-fig1.png" alt="HDN-DDI 전체 구조: 부분구조 추출, HDN 블록 6개, co-attention decoder" width="1418" height="1324">
+<figcaption><b>Figure 1.</b> 전체 구조. <b>(A)</b> 약 둘을 부분구조로 분해해 계층적 분자 그래프로 만들고, HDN 블록 6개를 통과시킨 뒤 co-attention decoder로 합쳐 DDI 확률을 낸다. <b>(B)</b> 블록 하나의 내부. 약마다 하나씩 도는 hierarchical-view layer, 두 약의 부분구조 node 사이 이분 그래프 위의 interactive-view layer, 그리고 둘을 합치는 update layer.
 <br><span class="credit">Sun &amp; Zheng, <a href="https://doi.org/10.1186/s12859-025-06052-0"><i>BMC Bioinformatics</i> <b>26</b>, 28 (2025)</a> &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 
@@ -69,9 +69,9 @@ $$
 
 **부분구조 추출.** RDKit으로 SMILES (simplified molecular-input line-entry system)를 분자 그래프로 파싱하고, BRICS를 적용하고, BRICS가 통째로 남긴 큰 고리 조각은 추가 규칙으로 더 작은 고리 조각으로 쪼갠다. 이 단계가 필요한 이유는 BRICS가 일부러 고리를 끊지 않는다는 데 있다. 이 단계가 없으면 융합 다고리 약물이 거대한 조각 하나로 나온다.
 
-## 인코더: 두 개의 view, 여섯 번 반복
+## encoder: 두 개의 view, 여섯 번 반복
 
-인코더는 HDN 블록 6개를 쌓은 것이다. HDN 블록은 논문이 제안한 계층형 dual-view 블록의 이름이다. 블록마다 층이 세 개다.
+encoder는 HDN 블록 6개를 쌓은 것이다. HDN 블록은 논문이 제안한 계층형 dual-view 블록의 이름이다. 블록마다 층이 세 개다.
 
 1. **Hierarchical-view layer** — 약을 하나씩 처리하며 자기 계층 위아래로 정보를 전달한다.
 2. **Interactive-view layer** — *쌍*을 처리해서 두 약이 서로를 보게 한다.
@@ -86,9 +86,9 @@ $$
 
 여기에 더해, 학습 중에 이분 그래프의 연결을 **무작위로 끊는다.** 논문은 부분구조 표현이 균질해지는 것을 막기 위해서라고 적는다. 모든 조각이 모든 층에서 모든 조각을 본다면 embedding이 수렴하고 뒤쪽 블록은 정보를 더하지 못한다.
 
-## 디코더
+## decoder
 
-블록 6개를 지나면 각 약은 블록마다 전역 표현을 하나씩, 모두 여섯 개를 갖는다. 디코더는 **co-attention**으로 이들을 압축한다. 두 약의 전역 표현을 학습된 가중치 행렬과 tanh 비선형을 통해 서로 점수화해 깊이마다 관련도 점수를 만든다. 그 점수로 표현을 가중하고, 상호작용 유형 $r$의 학습된 embedding과 합쳐 최종 확률을 낸다.
+블록 6개를 지나면 각 약은 블록마다 전역 표현을 하나씩, 모두 여섯 개를 갖는다. decoder는 **co-attention**으로 이들을 압축한다. 두 약의 전역 표현을 학습된 가중치 행렬과 tanh 비선형을 통해 서로 점수화해 깊이마다 관련도 점수를 만든다. 그 점수로 표현을 가중하고, 상호작용 유형 $r$의 학습된 embedding과 합쳐 최종 확률을 낸다.
 
 학습은 binary cross-entropy다. 두 벤치마크에는 모두 양성 상호작용만 들어 있어서, 알려진 triple에서 약 하나를 무작위로 바꿔 음성을 만든다. 이 분야에서 흔히 쓰는 방법이다. 이렇게 만든 "음성"이 아직 기록되지 않은 상호작용일 수도 있다.
 
@@ -105,7 +105,7 @@ $$
 
 **두 가지 설정으로 평가한다.**
 
-- **Warm-start** — 상호작용 triple을 6:2:2로 나누는 통상적인 방식. 같은 약이 학습셋과 테스트셋 양쪽에 나올 수 있다.
+- **Warm-start** — 상호작용 triple을 6:2:2로 나누는 통상적인 방식. 같은 약이 학습셋과 test set 양쪽에 나올 수 있다.
 - **Cold-start** — *약물*의 20%를 통째로 빼 둔다. 테스트 triple은 다시 둘로 나뉜다. 둘 다 새 약이면 **S1**, 하나만 새 약이면 **S2**.
 
 <mark class="blue">warm-start에서는 테스트 약이 학습에도 나올 수 있다. cold-start는 학습과 테스트의 약을 겹치지 않게 나누므로 처음 보는 약으로의 일반화를 잰다.</mark> 새로 승인된 약을 다루는 상황에도 더 가깝다.

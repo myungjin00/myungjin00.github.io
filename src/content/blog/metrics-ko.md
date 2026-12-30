@@ -81,7 +81,7 @@ tags: [evaluation, ROC-AUC, PR-AUC, RMSE]
 | --- | --- |
 | **RMSE** (root mean squared error) | 오차를 제곱하므로 나쁜 예측 하나가 지배한다. 분자 머신러닝 쪽 관례 |
 | **MAE** (mean absolute error) | 오차에 선형. 이상치에 강하다. 양자화학 쪽의 관례 |
-| R² | 설명된 분산 비율. 테스트셋의 퍼짐에 의존하므로 데이터셋 간 비교 불가 |
+| R² | 설명된 분산 비율. test set의 퍼짐에 의존하므로 데이터셋 간 비교 불가 |
 | Pearson | 선형 일치 |
 | Spearman | 순위 일치 — 순서만 중요할 때 알맞다 |
 

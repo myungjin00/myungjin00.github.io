@@ -146,7 +146,7 @@ runs/
 연구 코드에서 특히 중요하다.
 
 - **비밀값은 절대 commit하지 않는다.** API 키, 비밀번호. <mark>한 번 push하면 나중에 지워도 **기록에 남는다.**</mark>
-- **큰 파일도 피한다.** 체크포인트와 데이터셋은 Git에 맞지 않는다. 필요하면 Git LFS (large file storage)나 별도 저장소를 쓴다.
+- **큰 파일도 피한다.** checkpoint와 데이터셋은 Git에 맞지 않는다. 필요하면 Git LFS (large file storage)나 별도 저장소를 쓴다.
 - `.gitignore`는 **이미 추적 중인 파일에는 소용없다.** 먼저 `git rm --cached <파일>`로 추적을 끊어야 한다.
 
 ## GitHub가 추가로 주는 것

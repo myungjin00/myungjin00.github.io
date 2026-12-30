@@ -76,7 +76,7 @@ node classification은 node feature와 이웃 구조를 둘 다 제대로 encodi
 
 **3D·양자 데이터셋이 없다.** JMP가 pretraining에 쓴 원자 데이터 (OC20, OC22, ANI-1x, Transition-1x)는 줄이 없고, 3D 좌표를 담은 다른 데이터셋도 없다.
 
-**분류와 link prediction뿐이다.** 표의 모든 과제가 node classification, link prediction, graph classification이다. 분자 줄은 전부 분류 데이터셋이고, [분자 성질 예측](../mpp-ko/)에서 쓰는 용해도, lipophilicity, 자유에너지 같은 회귀 endpoint는 들어 있지 않으며 ClinTox와 SIDER도 없다.
+**분류와 link prediction뿐이다.** 표의 모든 과제가 node classification, link prediction, graph classification이다. 분자 줄은 전부 분류 데이터셋이고, [분자 물성 예측](../mpp-ko/)에서 쓰는 용해도, lipophilicity, 자유에너지 같은 회귀 endpoint는 들어 있지 않으며 ClinTox와 SIDER도 없다.
 
 **줄이 없는 6장 과제.** question answering과 이상 탐지는 줄이 없고, 추천은 소셜 네트워크 아래 들어간 MovieLens 하나로만 나오며, 6장이 graph 수준 절 안에서 다룬 그래프 생성도 줄이 없다. 6장이 이름을 든 GraphQA 벤치마크는 목록에 없다. 7장 도메인 중에서는 알고리즘 그래프와 인과 그래프에 줄이 없다.
 

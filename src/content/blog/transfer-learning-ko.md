@@ -24,7 +24,7 @@ tags: [transfer learning, pre-training, fine-tuning]
 <figure>
 <svg viewBox="0 0 540 196" role="img" aria-label="라벨 없는 큰 코퍼스로 사전학습한 뒤, 같은 encoder를 라벨 있는 작은 과제로 파인튜닝한다.">
   <g fill="none" stroke="#D3D8CE"><rect x="16" y="24" width="228" height="148" rx="6"/><rect x="296" y="24" width="228" height="148" rx="6"/></g>
-  <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E4A39"><text x="30" y="46">1. pre-training</text><text x="310" y="46">2. fine-tuning</text></g>
+  <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E4A39"><text x="30" y="46">1. pre-training</text><text x="310" y="46">2. 파인튜닝</text></g>
   <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#6E7873">
     <text x="30" y="68">ZINC250k · no labels</text><text x="310" y="68">BBBP · 2,039 · labelled</text>
     <text x="30" y="162">self-supervised objective</text><text x="310" y="162">task loss, small steps</text>
@@ -47,13 +47,13 @@ tags: [transfer learning, pre-training, fine-tuning]
 
 분자 쪽에서 쓰는 pretext task들이다.
 
-- **masking** — 원자 종류를 가리고 맞히기
-- **대조 학습 (contrastive learning)** — 같은 분자의 두 view는 가깝게, 다른 분자는 멀게
+- **마스킹** — 원자 종류를 가리고 맞히기
+- **contrastive learning** — 같은 분자의 두 view는 가깝게, 다른 분자는 멀게
 - **속성 예측 (property prediction)** — RDKit으로 바로 계산되는 디스크립터 (descriptor) 맞히기
 
 세 번째가 조금 이상해 보일 수 있다. logP는 계산하면 나오는데 왜 예측을 시키는가. 답은 **맞히는 게 목적이 아니기 때문**이다. logP를 맞히려면 모델이 소수성과 관련된 구조를 알아야 하고, 그 과정에서 생긴 표현이 나중에 다른 과제에 쓰인다.
 
-masking은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있고, 그렇게 만든 것이 [화학 언어 모델](../chemical-language-models-ko/)이다.
+마스킹은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있고, 그렇게 만든 것이 [화학 언어 모델](../chemical-language-models-ko/)이다.
 
 ## 2단계 — 파인튜닝
 

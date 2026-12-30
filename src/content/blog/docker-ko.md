@@ -53,7 +53,7 @@ CMD ["python", "src/train.py"]
 | `CMD` / `ENTRYPOINT` | **실행** 시점에 도는 것 |
 | `WORKDIR` | 나머지가 실행될 디렉터리 |
 | `ENV` | 환경 변수, image에 남는다 |
-| `.dockerignore` | 보내지 않을 것 — `data/`·`.git/`·체크포인트를 적는다 |
+| `.dockerignore` | 보내지 않을 것 — `data/`·`.git/`·checkpoint를 적는다 |
 
 `.dockerignore`가 없으면 `docker build`가 시작도 하기 전에 데이터 디렉터리를 포함한 빌드 컨텍스트 전체를, 빌드를 실제로 수행하는 백그라운드 서비스인 Docker 데몬으로 보낸다. 데이터가 크면 이것만으로 몇 분이 걸린다.
 

@@ -1,7 +1,7 @@
 ---
-title: "학습 루프: learning rate, 스케줄, 그리고 멈추는 시점"
+title: "학습 루프: 학습률, 스케줄, 그리고 멈추는 시점"
 date: 2024-10-18
-description: "한 step에서 실제로 벌어지는 일 · 에폭 (epoch)·batch·iteration을 제대로 세는 법 · learning rate를 어디서 출발할까 · optimiser·스케줄·batch 크기 · early stopping, seed, 그리고 알아둘 만한 고장 다섯 가지"
+description: "한 step에서 실제로 벌어지는 일 · 에폭 (epoch)·batch·iteration을 제대로 세는 법 · 학습률을 어디서 출발할까 · optimiser·스케줄·batch 크기 · early stopping, seed, 그리고 알아둘 만한 고장 다섯 가지"
 category: concept
 updated: 2026-12
 lang: ko
@@ -73,9 +73,9 @@ print("iterations in 50 epochs:", 50 * len(loader))    # 15650
 
 scheduler와 early stopping은 둘 중 한 단위로 세므로 이 구분이 그대로 결과를 바꾼다. 에폭마다 한 번 밟을 생각으로 만든 scheduler를 iteration마다 밟으면 313배 빠르게 감쇠한다.
 
-## learning rate
+## 학습률
 
-<mark class="blue">learning rate는 흔히 가장 중요한 hyperparameter 하나로 꼽히고, 그래서 다른 설정을 튜닝하기 전에 대략이라도 먼저 맞춘다.</mark> 아래 식의 η이고,
+<mark class="blue">학습률은 흔히 가장 중요한 하이퍼파라미터 하나로 꼽히고, 그래서 다른 설정을 튜닝하기 전에 대략이라도 먼저 맞춘다.</mark> 아래 식의 η이고,
 
 $$
 w \leftarrow w - \eta \, g
@@ -107,35 +107,35 @@ for lr in (10.0, 1e-2, 1e-7):
 # lr=1e-07    loss after 200 steps = 16.21     (16.22에서 시작 — 움직이지 않았다)
 ```
 
-**너무 크면** step마다 지나쳐 버린다. 손실이 튀고 가라앉지 않으며, 지수나 log가 들어간 깊은 모델이면 수백 step 안에 NaN (not a number)으로 가서 돌아오지 않는다. **너무 작으면** 손실이 떨어지기는 한다. 매끄럽게, 그럴듯하게, 도착하기에는 턱없이 느리게. 나쁜 손실값에서 평평해진 그래프는 모델이 과제를 못 배우는 것처럼 보이지만, learning rate가 100배 작아서일 수도 있다.
+**너무 크면** step마다 지나쳐 버린다. 손실이 튀고 가라앉지 않으며, 지수나 log가 들어간 깊은 모델이면 수백 step 안에 NaN (not a number)으로 가서 돌아오지 않는다. **너무 작으면** 손실이 떨어지기는 한다. 매끄럽게, 그럴듯하게, 도착하기에는 턱없이 느리게. 나쁜 손실값에서 평평해진 그래프는 모델이 과제를 못 배우는 것처럼 보이지만, 학습률이 100배 작아서일 수도 있다.
 
 AdamW 기준 출발점.
 
-| 상황 | 흔한 learning rate 출발값 |
+| 상황 | 흔한 학습률 출발값 |
 | --- | --- |
 | 처음부터 학습 | 1e-3 |
 | 사전학습된 encoder 파인튜닝 | 1e-4 — 10배 낮게 잡아 [사전학습 weight](../transfer-learning-ko/)를 덮어쓰지 않는다 |
 | linear probe (encoder 동결, head만) | 1e-3 ~ 1e-2 — 망가질 게 없으니 크게 간다 |
 | SGD + momentum으로 처음부터 | 1e-2 ~ 1e-1, Adam 숫자보다 10~100배 위 |
 
-이건 답이 아니라 출발점이다. **맞는 값은 batch 크기와 optimiser에 달려 있다.** batch 1024로 학습한 논문에서 가져온 숫자는 batch 32짜리 실험에 그대로 쓸 수 없고, SGD의 learning rate는 Adam의 learning rate가 아니다. 짐작 대신 값을 얻고 싶으면 **learning rate range test**가 적은 비용으로 알려 준다. 수백 iteration 동안 learning rate를 기하적으로 올리면서 손실이 발산하기 시작하는 지점을 보고, 그보다 아래를 쓰면 된다. 다른 설정들과 함께 제대로 탐색하는 방법은 [hyperparameter 고르기](../hyperparameter-search-ko/)에 있다.
+이건 답이 아니라 출발점이다. **맞는 값은 batch 크기와 optimiser에 달려 있다.** batch 1024로 학습한 논문에서 가져온 숫자는 batch 32짜리 실험에 그대로 쓸 수 없고, SGD의 학습률은 Adam의 학습률이 아니다. 짐작 대신 값을 얻고 싶으면 **learning rate range test**가 적은 비용으로 알려 준다. 수백 iteration 동안 학습률을 기하적으로 올리면서 손실이 발산하기 시작하는 지점을 보고, 그보다 아래를 쓰면 된다. 다른 설정들과 함께 제대로 탐색하는 방법은 [하이퍼파라미터 고르기](../hyperparameter-search-ko/)에 있다.
 
 ## optimiser
 
 | optimiser | 무엇을 더하나 | 언제 |
 | --- | --- | --- |
-| **SGD** (stochastic gradient descent) | 아무것도 — 업데이트가 정확히 `w -= lr * grad` | baseline, 그리고 전부 직접 제어하고 싶을 때 |
+| **SGD** (stochastic gradient descent) | 아무것도 — 업데이트가 정확히 `w -= lr * grad` | 베이스라인, 그리고 전부 직접 제어하고 싶을 때 |
 | **SGD + momentum** | 과거 gradient의 이동평균. noise와 작은 요동을 지나며 방향을 유지한다 | 대규모 비전. 잘 튜닝한 SGD가 여전히 널리 쓰인다 |
 | **Adam** (adaptive moment estimation) | gradient의 평균과 제곱 크기 추정치로 파라미터마다 step 크기를 따로 | gradient가 희소하거나 스케일이 제각각일 때, 그리고 튜닝을 적게 하고 싶을 때 |
 | **AdamW** (Adam with decoupled weight decay) | weight decay를 gradient를 통하지 않고 weight에 직접 적용 | 흔한 기본값 |
 
-**AdamW가 흔한 출발점이다.** 거의 기본 learning rate에서 빨리 수렴하므로, 시험하려는 대상이 optimiser가 아닐 때 쓰기 좋다.
+**AdamW가 흔한 출발점이다.** 거의 기본 학습률에서 빨리 수렴하므로, 시험하려는 대상이 optimiser가 아닐 때 쓰기 좋다.
 
-고전적인 Adam은 손실에 weight를 제곱해 더한 L2 항을 얹어서 weight decay를 구현하는데, 그러면 decay 항도 gradient와 똑같은 파라미터별 적응 스케일링을 통과한다. 큰 gradient를 오래 받아 온 파라미터일수록 decay를 **덜** 받는다. 정작 필요 없는 쪽이 더 받는 셈이고, 정규화의 실효 세기가 learning rate와 엉켜서 한쪽을 다시 튜닝하면 다른 쪽이 조용히 바뀐다. AdamW는 decay를 weight에서 바로 빼기 때문에 `weight_decay`가 독립적인 손잡이가 된다.
+고전적인 Adam은 손실에 weight를 제곱해 더한 L2 항을 얹어서 weight decay를 구현하는데, 그러면 decay 항도 gradient와 똑같은 파라미터별 적응 스케일링을 통과한다. 큰 gradient를 오래 받아 온 파라미터일수록 decay를 **덜** 받는다. 정작 필요 없는 쪽이 더 받는 셈이고, 정규화의 실효 세기가 학습률과 엉켜서 한쪽을 다시 튜닝하면 다른 쪽이 조용히 바뀐다. AdamW는 decay를 weight에서 바로 빼기 때문에 `weight_decay`가 독립적인 손잡이가 된다.
 
 ## 스케줄
 
-learning rate가 상수일 필요는 없다. **scheduler**가 학습 도중에 그 값을 바꾼다.
+학습률이 상수일 필요는 없다. **scheduler**가 학습 도중에 그 값을 바꾼다.
 
 | 스케줄 | 모양 |
 | --- | --- |
@@ -194,7 +194,7 @@ batch 크기는 gradient의 noise를 메모리와 실제 걸리는 시간과 맞
 | 메모리를 많이 쓴다 — 한계는 보통 여기서 온다 | 어디서든 돌아간다 |
 | 에폭당 업데이트 수가 적다 | 에폭당 업데이트 수가 많다 |
 
-batch가 크면 gradient가 더 믿을 만하므로 그만큼 큰 step을 밟을 여유가 생긴다. 대략의 규칙은 **선형 스케일링, 즉 batch 크기를 k배 하면 learning rate도 k배 하는 것**이다 (이 규칙이 확인된 조건대로 warmup과 함께 쓴다). SGD에서는 꽤 넓은 범위에서 성립하고, Adam에서는 √k를 쓰는 사람이 많다. 어느 쪽이든 법칙이 아니라 확인해 볼 출발점이다.
+batch가 크면 gradient가 더 믿을 만하므로 그만큼 큰 step을 밟을 여유가 생긴다. 대략의 규칙은 **선형 스케일링, 즉 batch 크기를 k배 하면 학습률도 k배 하는 것**이다 (이 규칙이 확인된 조건대로 warmup과 함께 쓴다). SGD에서는 꽤 넓은 범위에서 성립하고, Adam에서는 √k를 쓰는 사람이 많다. 어느 쪽이든 법칙이 아니라 확인해 볼 출발점이다.
 
 원하는 batch가 메모리에 안 들어가면 **gradient accumulation**으로 결국 만들어낸다. 작은 batch를 여러 번 돌려 gradient를 합치고 한 번만 step을 밟는다.
 
@@ -215,7 +215,7 @@ for i, (x, y) in enumerate(loader):
 print("micro-batches:", i + 1, "| optimiser steps:", steps)   # 8 | 1
 ```
 
-손실을 `ACCUM`으로 나누는 건 필수다. 안 나누면 누적된 gradient가 8배 커지고 실효 learning rate도 같이 커진다. accumulation이 재현하지 못하는 한 가지는 normalisation 통계다. batch normalisation은 여전히 256개가 아니라 32개씩만 본다.
+손실을 `ACCUM`으로 나누는 건 필수다. 안 나누면 누적된 gradient가 8배 커지고 실효 학습률도 같이 커진다. accumulation이 재현하지 못하는 한 가지는 normalisation 통계다. batch normalisation은 여전히 256개가 아니라 32개씩만 본다.
 
 ## 언제 멈추나
 
@@ -243,7 +243,7 @@ print(f"restore epoch {best_epoch} (val {best}), not epoch {epoch} (val {val_los
 
 주석 처리된 `torch.save`가 핵심이다. **마지막 checkpoint가 아니라 가장 좋았던 checkpoint를 되살린다.** 구조상 멈추는 시점은 최적 모델이 나오고 `patience` 에폭이 지난 뒤이므로, 루프가 끝난 순간 메모리에 있는 weight는 최적 모델보다 `patience` 에폭 뒤의 것이고, 그 사이 어느 에폭도 최적을 넘지 못했다. 위 예에서 마지막 모델은 0.46, 실제로 써야 할 모델은 0.37이다.
 
-두 가지 더. `patience`는 스케줄과 상호작용한다. cosine 스케줄에서 일찍 멈추면 learning rate가 감쇠하기 전에 멈춘 것이므로, 스케줄 길이는 실제로 쓸 에폭 예산에 맞춰야 한다. 그리고 에폭을 고르는 세트는 validation set이고 test set이 아니다. [test set이 에폭을 고르는 순간 그것은 더 이상 test set이 아니다](../evaluation-protocol-ko/).
+두 가지 더. `patience`는 스케줄과 상호작용한다. cosine 스케줄에서 일찍 멈추면 학습률이 감쇠하기 전에 멈춘 것이므로, 스케줄 길이는 실제로 쓸 에폭 예산에 맞춰야 한다. 그리고 에폭을 고르는 세트는 validation set이고 test set이 아니다. [test set이 에폭을 고르는 순간 그것은 더 이상 test set이 아니다](../evaluation-protocol-ko/).
 
 ## 정규화, 짧게
 
@@ -268,8 +268,8 @@ seed를 심어야 하는 생성기가 하나가 아니라 세 개다. Python의 
 
 ## 이럴 때 뭐가 고장 났나
 
-- **손실이 NaN이다.** 가장 흔한 원인은 너무 높은 learning rate다. 10으로 나눠서 다시 돌려 본다. 아니면 손실 어딘가의 `log(0)`이나 0으로 나누기인데, 확률을 기대하는 함수에 raw logit을 넣었을 때가 많다.
-- **손실이 첫 step부터 평평하다.** learning rate가 한참 낮거나, 아무것도 연결이 안 된 것이다. `opt.zero_grad()`와 `loss.backward()` 순서가 뒤바뀜, optimiser에 안 들어간 파라미터, 풀어 줄 생각이었는데 동결된 encoder. 라벨이 섞였거나 어긋난 경우도 똑같이 보인다. 손실이 우연 수준에 앉아서 움직이지 않는다.
+- **손실이 NaN이다.** 가장 흔한 원인은 너무 높은 학습률이다. 10으로 나눠서 다시 돌려 본다. 아니면 손실 어딘가의 `log(0)`이나 0으로 나누기인데, 확률을 기대하는 함수에 raw logit을 넣었을 때가 많다.
+- **손실이 첫 step부터 평평하다.** 학습률이 한참 낮거나, 아무것도 연결이 안 된 것이다. `opt.zero_grad()`와 `loss.backward()` 순서가 뒤바뀜, optimiser에 안 들어간 파라미터, 풀어 줄 생각이었는데 동결된 encoder. 라벨이 섞였거나 어긋난 경우도 똑같이 보인다. 손실이 우연 수준에 앉아서 움직이지 않는다.
 - **training loss가 validation loss보다 훨씬 낮다.** 과적합이다. 데이터 늘리기, 증강, weight decay, dropout, 더 일찍 멈추기, 표현력 줄이기 — [과적합에 흔히 쓰는 처방이다](../ml-and-dl-ko/).
 - **validation loss가 training loss보다 낮다.** 보통 버그가 아니다. dropout은 학습 중에만 켜져 있어서 training 숫자가 불리하고, training loss는 에폭 내내 평균 낸 값인데 validation은 그 에폭이 끝난 뒤 더 좋아진 weight로 재기 때문이다.
 - **메모리 부족** (OOM, out of memory). batch 크기를 줄이고, 실효 batch는 gradient accumulation으로 되찾고, 아니면 [mixed precision](../training-speed-ko/)으로 바꾼다. AMP (automatic mixed precision)는 활성값을 16비트로 들고 있어서 보통 활성값 메모리가 절반 가까이 준다.
@@ -283,13 +283,13 @@ seed를 심어야 하는 생성기가 하나가 아니라 세 개다. Python의 
 - learning rate는 gradient에 곱하는 수. 너무 크면 튀거나 NaN, 너무 작으면 도착하지 못한다
 - 처음부터 학습은 1e-3, 파인튜닝은 1e-4에서 출발하고, batch 크기가 다른 논문의 값은 그대로 옮겨 쓸 수 없다
 - 흔한 기본값은 AdamW. warmup이 첫 수백 step을 보호하고, 나머지는 cosine 감쇠가 맡는다
-- batch가 크면 noise가 줄고 메모리를 더 쓰며, learning rate도 함께 커진다
+- batch가 크면 noise가 줄고 메모리를 더 쓰며, 학습률도 함께 커진다
 - validation loss와 patience로 멈추고, **마지막이 아니라 가장 좋았던 checkpoint를 되살린다**
 - 생성기 셋 다 seed를 심고, 그래도 결과는 seed 여러 개의 평균으로 보고한다
 
 ## 참고
 
-- Bengio, [Practical recommendations for gradient-based training of deep architectures](https://arxiv.org/abs/1206.5533) (2012) — 초기 learning rate가 흔히 가장 중요한 hyperparameter라는 지적
+- Bengio, [Practical recommendations for gradient-based training of deep architectures](https://arxiv.org/abs/1206.5533) (2012) — 초기 학습률이 흔히 가장 중요한 하이퍼파라미터라는 지적
 - Loshchilov & Hutter, [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101) (ICLR 2019) — AdamW가 왜 나왔고 decoupling이 무엇을 고치는가
 - Smith, [Cyclical Learning Rates for Training Neural Networks](https://arxiv.org/abs/1506.01186) (2015) — learning rate range test가 여기 들어 있다
 - Goyal et al., [Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour](https://arxiv.org/abs/1706.02677) (2017) — 선형 스케일링 규칙과 그걸 돌아가게 만드는 warmup

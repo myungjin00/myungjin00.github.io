@@ -1,7 +1,7 @@
 ---
 title: "분자를 문장처럼 읽기: SMILES 언어 모델이 배우는 것"
 date: 2025-05-16
-description: "SMILES는 문법이 있는 문자열이라 텍스트용 방법이 그대로 넘어온다 · tokenisation이 첫 번째 실질적 판단이다 · masking 사전학습이 실제로 가르치는 것 · 1,870만 문자열에서 11억까지의 계보 · 문자열이 잃고 그래프가 지키는 것 · 그리고 두 논문의 숫자를 비교하기 어려운 이유"
+description: "SMILES는 문법이 있는 문자열이라 텍스트용 방법이 그대로 넘어온다 · tokenisation이 첫 번째 실질적 판단이다 · 마스킹 사전학습이 실제로 가르치는 것 · 1,870만 문자열에서 11억까지의 계보 · 문자열이 잃고 그래프가 지키는 것 · 그리고 두 논문의 숫자를 비교하기 어려운 이유"
 category: concept
 updated: 2026-12
 lang: ko
@@ -78,7 +78,7 @@ MLM (masked language modelling)이 기본 목표이고, 무엇을 배우는지�
 | [ChemBERTa](https://arxiv.org/abs/2010.09885) | NeurIPS 워크숍 (2020) | 정리한 PubChem 7,700만. 사전학습은 1,000만까지이고, 공개된 가중치는 별도의 ZINC 10만 학습본이다 | RoBERTa를 그대로 가져온 것, 그리고 첫 스케일링 곡선 | `seyonec/ChemBERTa-zinc-base-v1` |
 | [MolBERT](https://arxiv.org/abs/2011.13230) | NeurIPS 워크숍 (2020) | ChEMBL 화합물 160만 | *어떤* pretext task가 이득을 내는지에 대한 ablation | GitHub만 |
 | [MoLFormer-XL](https://doi.org/10.1038/s42256-022-00580-7) | *Nat. Mach. Intell.* **4** (2022) | PubChem·ZINC 11억 | rotary 위치 embedding을 쓴 linear attention. 그 규모를 감당하게 만든 것 | `ibm-research/MoLFormer-XL-both-10pct` |
-| [ChemBERTa-2](https://arxiv.org/abs/2209.01712) | 워크숍 논문 (2022) | PubChem 500만 / 1,000만 / 7,700만 | 계산 가능한 물성 200개에 대한 multi-task 회귀를 pretext task로. 큰 두 규모에서 masking을 이겼다 | `DeepChem/ChemBERTa-77M-MTR` |
+| [ChemBERTa-2](https://arxiv.org/abs/2209.01712) | 워크숍 논문 (2022) | PubChem 500만 / 1,000만 / 7,700만 | 계산 가능한 물성 200개에 대한 multi-task 회귀를 pretext task로. 큰 두 규모에서 마스킹을 이겼다 | `DeepChem/ChemBERTa-77M-MTR` |
 | [SELFormer](https://doi.org/10.1088/2632-2153/acdb30) | *Mach. Learn.: Sci. Technol.* **4** (2023) | ChEMBL v30 210만을 SELFIES로 | 구문적으로 무효가 될 수 없는 표기법에 같은 방식을 적용 | `HUBioDataLab/SELFormer` |
 | [SMI-TED](https://doi.org/10.1038/s42004-025-01585-0) | *Commun. Chem.* **8** (2025) | 정리한 PubChem 9,100만, 토큰 약 40억 | 파라미터 2억 8,900만짜리 encoder–decoder | `ibm-research/materials.smi-ted` |
 | [ChemBERTa-3](https://doi.org/10.1039/d5dd00348b) | *Digital Discovery* **5** (2026) | ZINC20 10억에 PubChem 1억 | 두 계보를 한 번에 학습·평가하는 공개 프로토콜 | `DeepChem/ChemBERTa-100M-MLM` |
@@ -87,7 +87,7 @@ MLM (masked language modelling)이 기본 목표이고, 무엇을 배우는지�
 
 **이름의 숫자는 코퍼스 크기이고 모델 크기가 아니다.** `ChemBERTa-77M-MLM`은 분자 7,700만 개로 사전학습한 파라미터 340만짜리 모델이고, `MoLFormer-c3-1.1B`는 11억 개로 학습한 파라미터 4,680만짜리 모델이다. 둘 다 그 숫자가 파라미터 수인 것처럼 인용되는 일이 흔하다.
 
-**계보의 대부분은 코퍼스 크기이고, pretext task를 비교한 두 편은 같은 방향을 가리킨다.** MolBERT는 pretext task 셋을 ablation해서, 계산된 물리화학 디스크립터 200개를 맞히는 과제가 가장 큰 몫을 했고 masked token 예측은 보탠 것이 적었으며 두 문자열이 같은 분자인지 판정하는 과제는 오히려 해가 됐다고 보고한다. ChemBERTa-2는 반대쪽에서 같은 결론에 닿았다. 계산 물성에 대한 multi-task 회귀가 큰 두 규모에서 masking을 모든 과제에서 이겼다. 두 결과 모두 이 규모에서는 계산된 디스크립터가 가린 문자열보다 강한 학습 신호를 준다는 것을 보여 준다.
+**계보의 대부분은 코퍼스 크기이고, pretext task를 비교한 두 편은 같은 방향을 가리킨다.** MolBERT는 pretext task 셋을 ablation해서, 계산된 물리화학 디스크립터 200개를 맞히는 과제가 가장 큰 몫을 했고 masked token 예측은 보탠 것이 적었으며 두 문자열이 같은 분자인지 판정하는 과제는 오히려 해가 됐다고 보고한다. ChemBERTa-2는 반대쪽에서 같은 결론에 닿았다. 계산 물성에 대한 multi-task 회귀가 큰 두 규모에서 마스킹을 모든 과제에서 이겼다. 두 결과 모두 이 규모에서는 계산된 디스크립터가 가린 문자열보다 강한 학습 신호를 준다는 것을 보여 준다.
 
 ## 문자열이 잃는 것
 
@@ -153,7 +153,7 @@ SMILES view를 그래프 view와 짝짓는 것은 위에서 말한 방향의 한
 - **tokenisation이 중요하다.** 문자 단위는 `Cl`을 깨고 원자 단위 정규식은 깨지 않으며 BPE는 조각과 함께 무의미한 단위도 배운다. 그리고 checkpoint가 함께 올려 둔 토크나이저가 학습에 쓴 것이 아닐 수 있다
 - masked token 예측은 표현을, autoregressive는 생성기를 주고 contrastive는 두 번째 view를 필요로 한다. MLM이 가르치는 건 **구문과 공존**이고, 화학을 직접 가르치지는 않는다
 - 계보는 문자열 1,870만에서 11억까지 가고, 모델 이름의 숫자는 **파라미터가 아니라 코퍼스 크기**다
-- MolBERT의 ablation과 ChemBERTa-2의 multi-task 결과는 같은 방향을 가리킨다. pretext task로서 계산된 디스크립터가 문자열 masking을 이긴다
+- MolBERT의 ablation과 ChemBERTa-2의 multi-task 결과는 같은 방향을 가리킨다. pretext task로서 계산된 디스크립터가 문자열 마스킹을 이긴다
 - 문자열은 순서 불변성을 잃고, 결합된 원자를 멀리 놓고, 입체화학을 구두점으로 줄인다. 그래프는 그 전부를 직접 적는다
 - 한 분자를 다른 표기법으로 다시 적으면 언어 모델의 용해도 예측이 **평균 1.69 log S** 움직이는데, 디스크립터 모델은 전혀 움직이지 않는다
 - **논문 사이의 숫자는 네 가지 방식으로 비교되지 않는다.** 한 논문 안에서 split 방식이 다르고, 같은 checkpoint가 scaffold 관례에 따라 0.94나 0.70으로 읽히고, 데이터셋 이름이 12개나 2개 과제 대신 1개를 뜻할 수 있고, 리더보드 순위가 재현되지 않을 수 있다
@@ -167,7 +167,7 @@ SMILES view를 그래프 view와 짝짓는 것은 위에서 말한 방향의 한
 - Chithrananda et al., [ChemBERTa: large-scale self-supervised pretraining for molecular property prediction](https://arxiv.org/abs/2010.09885) (2020) — 스케일링과 토크나이저 연구
 - Fabian et al., [Molecular representation learning with language models and domain-relevant auxiliary tasks](https://arxiv.org/abs/2011.13230) (2020) — MolBERT, 그리고 pretext task 셋의 ablation
 - Ross et al., [Large-scale chemical language representations capture molecular structure and properties](https://doi.org/10.1038/s42256-022-00580-7), *Nat. Mach. Intell.* **4**, 1256–1264 (2022) — MoLFormer, 분자 11억 규모의 linear attention
-- Ahmad et al., [ChemBERTa-2: towards chemical foundation models](https://arxiv.org/abs/2209.01712) (2022) — 같은 규모에서 masking을 이긴 multi-task 회귀
+- Ahmad et al., [ChemBERTa-2: towards chemical foundation models](https://arxiv.org/abs/2209.01712) (2022) — 같은 규모에서 마스킹을 이긴 multi-task 회귀
 - Yüksel et al., [SELFormer: molecular representation learning via SELFIES language models](https://doi.org/10.1088/2632-2153/acdb30), *Mach. Learn.: Sci. Technol.* **4**, 025035 (2023)
 - Soares et al., [An open-source family of large encoder-decoder foundation models for chemistry](https://doi.org/10.1038/s42004-025-01585-0), *Commun. Chem.* **8**, 193 (2025) — SMI-TED
 - Singh et al., [ChemBERTa-3: an open source training framework for chemical foundation models](https://doi.org/10.1039/d5dd00348b), *Digital Discovery* **5**, 662–685 (2026)

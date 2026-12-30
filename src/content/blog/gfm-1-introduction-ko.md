@@ -1,7 +1,7 @@
 ---
 title: "GFM #1 — 서론: 그래프판 one-model-fits-all 구상"
 date: 2025-06-19
-description: "one-model-fits-all 목표와 transfer learning·self-supervised learning을 거쳐 온 길 · foundation model의 정의 · 그래프가 다른 modality인 이유 · 서론에 먼저 나오는 OFA와 GFT · 기존 리뷰들이 빠뜨린 것"
+description: "one-model-fits-all 목표와 transfer learning·self-supervised learning을 거쳐 온 길 · foundation model의 정의 · 그래프가 다른 모달리티인 이유 · 서론에 먼저 나오는 OFA와 GFT · 기존 리뷰들이 빠뜨린 것"
 category: review
 updated: 2026-12
 lang: ko
@@ -25,7 +25,7 @@ tags: [review, graph foundation models, pretraining, transfer learning]
 
 거기까지 온 역사는 한 문단으로 압축되어 있고, 저자들은 그 곡선에서 그래프 학습이 놓인 지점을 다른 분야가 이미 지나간 자리로 잡는다. 결정 트리, support vector machine, k-최근접 이웃 같은 고전 모델은 차원이 낮고 정형화된 상황에서 잘 돌았고 고차원·비정형·멀티모달 데이터에서 막혔다. 딥러닝은 지각 과제의 성능을 끌어올렸다. 비전에는 convolutional network, 서열에는 recurrent network였다. 그래도 과제별 tuning, 아키텍처 조정, 대규모 label은 여전히 필요했다. 전환은 **transfer learning**과 **self-supervised learning**에서 왔다. 대규모 unlabeled 데이터에서 널리 옮겨 쓸 수 있는 representation을 얻는 길이 열린 것이다. foundation model은 그 둘이 가능하게 만든 결과다.
 
-이 장이 쓰는 정의로 foundation model은 거대한 데이터로 학습해 범용 지식을 얻고 그것을 여러 downstream task에 맞춰 쓰는 모델이고, 특징은 세 가지다. 규모, 범용성, 그리고 성격이 다른 데이터를 한꺼번에 쓰는 pretraining이다. 대형 언어 모델은 글을 token으로 쪼개고 번역·요약·추론을 다음 token 예측 문제로 바꾼다. 대형 비전 모델은 이미지를 token 서열로 보고 같은 transformer 기제로 시각 질의응답, captioning, 생성을 한다. 둘 다 zero-shot·few-shot 일반화를 보고한다. label 예시가 하나도 없거나 몇 개뿐인 상태에서 새 task를 해내는 것이고, 이 장은 이 능력 덕분에 큰 파인튜닝 없이도 새 task에 빠르게 적응할 수 있다고 쓴다.
+이 장이 쓰는 정의로 foundation model은 거대한 데이터로 학습해 범용 지식을 얻고 그것을 여러 downstream task에 맞춰 쓰는 모델이고, 특징은 세 가지다. 규모, 범용성, 그리고 성격이 다른 데이터를 한꺼번에 쓰는 pretraining이다. 대형 언어 모델은 글을 토큰으로 쪼개고 번역·요약·추론을 다음 토큰 예측 문제로 바꾼다. 대형 비전 모델은 이미지를 토큰 서열로 보고 같은 transformer 기제로 시각 질의응답, captioning, 생성을 한다. 둘 다 zero-shot·few-shot 일반화를 보고한다. label 예시가 하나도 없거나 몇 개뿐인 상태에서 새 task를 해내는 것이고, 이 장은 이 능력 덕분에 큰 파인튜닝 없이도 새 task에 빠르게 적응할 수 있다고 쓴다.
 
 ## 그래프를 따로 떼어 다루는 이유
 
@@ -35,7 +35,7 @@ tags: [review, graph foundation models, pretraining, transfer learning]
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 
-GFM (graph foundation model)은 같은 레시피를 그래프 데이터로 확장한 것이다. 이 장은 그래프를 중요하지만 근본적으로 다른 modality라고 쓰고, 그 근거로 관계 의존성, 치환 불변성, 비유클리드 기하를 든다. 그리고 GFM을 언어·비전 foundation model의 능력을 이 modality로 가져오려는 시도로 소개하며, 그래프에 고유한 어려움은 3장으로 넘긴다.
+GFM (graph foundation model)은 같은 레시피를 그래프 데이터로 확장한 것이다. 이 장은 그래프를 중요하지만 근본적으로 다른 모달리티라고 쓰고, 그 근거로 관계 의존성, 치환 불변성, 비유클리드 기하를 든다. 그리고 GFM을 언어·비전 foundation model의 능력을 이 모달리티로 가져오려는 시도로 소개하며, 그래프에 고유한 어려움은 3장으로 넘긴다.
 
 | | task별 그래프 모델 | graph foundation model |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ GFM (graph foundation model)은 같은 레시피를 그래프 데이터로 확�
 | 학습 | 전부 end-to-end | pretrain 후 adapt |
 | 재사용되는 것 | 없음 | backbone |
 
-논문이 왼쪽 열을 비판하는 근거는 성능이 나쁘다는 게 아니다. end-to-end로 학습하면 모델이 학습에 쓴 데이터셋과 목적함수에 묶여서 새 문제마다 처음부터 다시 시작해야 한다는 것이고, 이 장은 열린 환경에 필요한 확장성과 일반화가 거기서 빠진다고 지적한다. 저자들이 염두에 둔 적용 범위는 넓다. [분자 성질 예측](../mpp-ko/), knowledge graph 추론, 소셜 네트워크 분석, 추천 시스템이다.
+논문이 왼쪽 열을 비판하는 근거는 성능이 나쁘다는 게 아니다. end-to-end로 학습하면 모델이 학습에 쓴 데이터셋과 목적함수에 묶여서 새 문제마다 처음부터 다시 시작해야 한다는 것이고, 이 장은 열린 환경에 필요한 확장성과 일반화가 거기서 빠진다고 지적한다. 저자들이 염두에 둔 적용 범위는 넓다. [분자 물성 예측](../mpp-ko/), knowledge graph 추론, 소셜 네트워크 분석, 추천 시스템이다.
 
 ## 서론에 먼저 나오는 두 모델
 

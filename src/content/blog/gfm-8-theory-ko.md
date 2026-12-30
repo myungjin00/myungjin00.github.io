@@ -23,7 +23,7 @@ tags: [review, graph foundation models, scaling, transfer learning, expressivene
 
 이 장은 지금의 그래프 scaling 연구가 주로 분자·원자 계 같은 잘 구조화된 도메인에 있다고 쓴다. 그 이유로 이런 그래프가 "구성 요소 하나하나가 고유한 의미를 지닌, 자연스럽게 미리 정해진 구조를 갖고 있어서 문법 규칙을 가진 언어의 구조적 성격과 비슷하다"는 점을 들고, 이런 구조적 일관성이 scaling을 돕는다고 본다.
 
-인용된 근거는 이렇다. JMP는 원자 구조 약 1억 2천만 개로 pretraining하고 downstream adaptation에 label이 적게 든다. DPA-2는 원자 구조 1000만 개로 multi-task pretraining을 한다. 이 장이 "emergence를 더 정량화하려는" 시도로 소개하는 연구 가운데 Frey et al.은 가장 큰 데이터셋에서 **0.17**, equivariant GNN (graph neural network) 기반 원자 간 potential에서 **0.26**이라는 scaling 지수를 보고했고, 이는 pretraining loss의 개선으로 측정한 값이다. 또 다른 분석은 분자 scaling이 modality, 데이터 구간, split 전략, 모델 capacity에 따라 달라진다고 본다 (네 가지 결과는 [#7](../gfm-7-domain-specific-ko/)에 정리했다).
+인용된 근거는 이렇다. JMP는 원자 구조 약 1억 2천만 개로 pretraining하고 downstream adaptation에 label이 적게 든다. DPA-2는 원자 구조 1000만 개로 multi-task pretraining을 한다. 이 장이 "emergence를 더 정량화하려는" 시도로 소개하는 연구 가운데 Frey et al.은 가장 큰 데이터셋에서 **0.17**, equivariant GNN (graph neural network) 기반 원자 간 potential에서 **0.26**이라는 scaling 지수를 보고했고, 이는 pretraining loss의 개선으로 측정한 값이다. 또 다른 분석은 분자 scaling이 모달리티, 데이터 구간, split 전략, 모델 capacity에 따라 달라진다고 본다 (네 가지 결과는 [#7](../gfm-7-domain-specific-ko/)에 정리했다).
 
 분자 밖에서는 시간 그래프의 scaling을 보고한다. MiNT는 동적 거래 네트워크 84개 중 64개로 pretraining하고, 나머지 20개에서 zero-shot으로 데이터셋별 모델을 이기며, 학습 네트워크 수가 늘수록 성능이 일관되게 좋아진다.
 
@@ -45,7 +45,7 @@ graph 수준 줄에 대해 이 장은 공유 motif 집합을 찾아내더라도 
 
 ## 과제를 넘는 전이성
 
-8.2절은 다른 modality와의 비교로 시작한다. 글에서 옮겨지는 패턴은 token·단어·구로, 이미지에서는 윤곽·색·질감·경계로 볼 수 있다. 그래프에 대해서는 후보 셋을 검토한다.
+8.2절은 다른 모달리티와의 비교로 시작한다. 글에서 옮겨지는 패턴은 토큰·단어·구로, 이미지에서는 윤곽·색·질감·경계로 볼 수 있다. 그래프에 대해서는 후보 셋을 검토한다.
 
 **graphon.** graphon은 그래프 한 묶음을 그 표본으로 볼 수 있는 연속적인 생성 패턴이다. 두 그래프가 같은 graphon에서 나왔다면 topology 성질을 공유하고, 그 embedding에 대한 bound가 따라 나온다. pretraining한 그래프를 graphon 공간에 보내고 target이 그 안에서 생성될 수 있으면 전이를 보장하는 계열도 있다.
 
@@ -67,7 +67,7 @@ graph 수준 줄에 대해 이 장은 공유 motif 집합을 찾아내더라도 
 ## 정리
 
 - 그래프 scaling 근거는 주로 분자·원자 계에서 나오고, 이 장은 이를 언어를 닮은 미리 정해진 구조로 설명한다. 여기에 시간 거래 네트워크 (MiNT)가 더해진다
-- 화학에서는 지수 0.17과 0.26이 보고되고, 분자 scaling은 modality·데이터 구간·split 전략·capacity에 따라 달라진다
+- 화학에서는 지수 0.17과 0.26이 보고되고, 분자 scaling은 모달리티·데이터 구간·split 전략·capacity에 따라 달라진다
 - 일반 그래프에서는 supervised scaling을 그래프 개수보다 node·edge 수로 재는 편이 낫고, self-supervised scaling은 pretraining loss만 좋아지고 downstream에는 뚜렷한 경향이 없다
 - 단일 과제 안에서 node·link·graph 수준은 각각 다른 어려움을 겪고, graph 수준의 어려움에는 1-WL 표현력 상한이 들어 있다
 - 과제를 넘어서는 옮겨지는 패턴의 후보로 graphon, substructure, subtree가 있고, 이 장은 각각의 한계를 적는다
@@ -76,6 +76,6 @@ graph 수준 줄에 대해 이 장은 공유 motif 집합을 찾아내더라도 
 
 - Wang et al., [Graph Foundation Models: A Comprehensive Survey](https://arxiv.org/abs/2505.15116), *arXiv* (2025) — 여기서 리뷰한 논문. 8장이 이 편이다
 - Frey et al., [Neural scaling of deep chemical models](https://doi.org/10.1038/s42256-023-00740-3), *Nat. Mach. Intell.* (2023) — 위에 옮긴 scaling 지수
-- Chen et al., [Uncovering Neural Scaling Laws in Molecular Representation Learning](https://arxiv.org/abs/2309.15123), *NeurIPS* (2023) — modality·구간·split·capacity 결과
+- Chen et al., [Uncovering Neural Scaling Laws in Molecular Representation Learning](https://arxiv.org/abs/2309.15123), *NeurIPS* (2023) — 모달리티·구간·split·capacity 결과
 - Ma et al., [Do Neural Scaling Laws Exist on Graph Self-Supervised Learning?](https://arxiv.org/abs/2408.11243), *arXiv* (2024) — self-supervised loss는 규모와 함께 좋아지지만 downstream에는 뚜렷한 경향이 없다
 - Wang et al., [GFT: Graph Foundation Model with Transferable Tree Vocabulary](https://arxiv.org/abs/2411.06070), *NeurIPS* (2024) — subtree를 옮겨지는 패턴으로 쓰는 답

@@ -1,7 +1,7 @@
 ---
 title: "JT-VAE: 만들어지는 순간 이미 유효한 분자"
 date: 2024-02-22
-description: "SMILES를 한 글자씩 만들면 깨지는 이유 · 원자 단위 그래프 생성이 유효하지 않은 중간 상태를 지나는 이유 · 트리 분해와 junction tree · 잠재 벡터 둘과 디코더 둘 · 클러스터 vocabulary와 그 한계"
+description: "SMILES를 한 글자씩 만들면 깨지는 이유 · 원자 단위 그래프 생성이 유효하지 않은 중간 상태를 지나는 이유 · 트리 분해와 junction tree · 잠재 벡터 둘과 decoder 둘 · 클러스터 vocabulary와 그 한계"
 category: review
 updated: 2026-12
 lang: ko
@@ -46,7 +46,7 @@ tags: [review, generative models, junction tree, molecular representation]
 
 <mark class="blue">트리는 한 node씩 생성할 수 있고 고리 있는 그래프는 그럴 수 없다.</mark> 고리가 삭제된 게 아니라 node 라벨 안으로 들어갔고, 거기서는 더 쪼개지지 않으며 항상 유효하다.
 
-## 잠재 벡터 둘, 디코더 둘
+## 잠재 벡터 둘, decoder 둘
 
 <figure>
 <img src="/assets/fig/jtvae-paradigm.png" alt="JT-VAE 전체 흐름: 분해, 트리와 그래프 인코딩, 트리 디코딩, 조립" width="1146" height="1300">
@@ -54,7 +54,7 @@ tags: [review, generative models, junction tree, molecular representation]
 <br><span class="credit">Jin, Barzilay &amp; Jaakkola, <a href="https://arxiv.org/abs/1802.04364">Junction Tree Variational Autoencoder for Molecular Graph Generation</a>, ICML 2018 &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 
-**$z_T$는** *어떤 조각들이 어떻게 배치되는지*를 말하고, **$z_G$는** *실제로 어떻게 융합되는지* — 치환기가 고리의 어느 원자에 붙는지 — 를 말한다. 성격이 다른 정보이고, 둘을 분리해 둔 덕분에 디코더가 두 단계로 작동할 수 있다.
+**$z_T$는** *어떤 조각들이 어떻게 배치되는지*를 말하고, **$z_G$는** *실제로 어떻게 융합되는지* — 치환기가 고리의 어느 원자에 붙는지 — 를 말한다. 성격이 다른 정보이고, 둘을 분리해 둔 덕분에 decoder가 두 단계로 작동할 수 있다.
 
 **1단계, 트리 디코딩.** junction tree를 node 하나씩 생성한다. 각 node의 라벨은 학습 데이터에서 추출한 화학적으로 유효한 구성 요소 (고리·결합·원자)의 고정된 vocabulary에서 고른다.
 
@@ -64,7 +64,7 @@ tags: [review, generative models, junction tree, molecular representation]
 
 ## 무엇에 쓰나
 
-생성 외에, 벌점 logP에 대한 잠재 공간 Bayesian 최적화와 제약 최적화를 한다. 벌점 logP는 이 분야에서 흔히 쓰는 벤치마크 목표값으로, 친유성에서 합성 난이도만큼을 깎은 값이다. 제약 최적화는 분자를 받아 Tanimoto 유사도 (두 분자의 지문이 겹치는 정도) 한계 안에 머물면서 잠재 공간에서 움직인 뒤 디코딩하는 것이다. 두 번째는 약화학에서 흔한 작업 형태와 같다. *알아볼 수 없을 만큼 바꾸지는 말고 이 분자를 개선하라.*
+생성 외에, 벌점 logP에 대한 잠재 공간 베이지안 최적화와 제약 최적화를 한다. 벌점 logP는 이 분야에서 흔히 쓰는 벤치마크 목표값으로, 친유성에서 합성 난이도만큼을 깎은 값이다. 제약 최적화는 분자를 받아 Tanimoto 유사도 (두 분자의 지문이 겹치는 정도) 한계 안에 머물면서 잠재 공간에서 움직인 뒤 디코딩하는 것이다. 두 번째는 약화학에서 흔한 작업 형태와 같다. *알아볼 수 없을 만큼 바꾸지는 말고 이 분자를 개선하라.*
 
 ## 무엇으로, 무엇과 비교해 시험했나
 
@@ -86,14 +86,14 @@ SMILES 문자열 기반 VAE들이다. CVAE는 문자를 생성하고, GVAE는 �
 화학적으로 유효한 조각이고 조립 단계가 유효한 조합만 받으므로, 유효하지 않은 분자는 나올 수가 없다.
 문법 기반 모델들은 구문 제약을 배워서 유효성에 다가가고, 트리 구성은 그 성질을 구조에 넣어 둔다.
 
-논문은 최적화 결과도 보고한다. 잠재 공간에서 Bayesian 최적화를 돌리면 벌점 logP 기준 5.30 /
+논문은 최적화 결과도 보고한다. 잠재 공간에서 베이지안 최적화를 돌리면 벌점 logP 기준 5.30 /
 4.93 / 4.49짜리 분자를 찾는다. SD-VAE는 4.04다. Gaussian process도 JT-VAE 잠재 공간에 더 잘 맞는다
 (RMSE, root-mean-square error: 1.290 대 1.366). 유사도 제약을 걸면 맞바꿈이 눈에 보인다. sim ≥ 0.4에서
 성공률 83.6%에 평균 개선 0.84이고, sim ≥ 0.6에서는 성공률이 46.4%로 떨어진다.
 
 ## 저자가 밝힌 한계
 
-- **모든 분자에 junction tree가 보장되지는 않는다.** 클러스터 vocabulary는 미리 정해진다. ZINC 분자 24만 개에서 모은 라벨 780개다. 그래서 논문은 임의의 분자에 대해 이 클러스터들로 된 junction tree가 존재한다고 보장할 수 없다고 적는다. 클러스터를 학습셋에서 만들기 때문에 학습셋 분자는 분해되고, 경험적으로는 테스트셋 분자 대부분을 덮는다.
+- **모든 분자에 junction tree가 보장되지는 않는다.** 클러스터 vocabulary는 미리 정해진다. ZINC 분자 24만 개에서 모은 라벨 780개다. 그래서 논문은 임의의 분자에 대해 이 클러스터들로 된 junction tree가 존재한다고 보장할 수 없다고 적는다. 클러스터를 학습셋에서 만들기 때문에 학습셋 분자는 분해되고, 경험적으로는 test set 분자 대부분을 덮는다.
 - **node 순서.** 트리에서 형제 node 사이의 순서가 하나로 정해지지 않는다. 모델은 한 가지 순서로만 학습했고, 저자들은 이 문제를 향후 과제로 남긴다.
 - **적용 범위.** 저자들은 향후 과제로 이 방법을 treewidth가 낮은 일반 그래프로 넓히는 것을 든다.
 

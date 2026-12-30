@@ -135,7 +135,7 @@ for tau in (0.05, 0.2, 1.0):
 
 ### Negative는 batch에서 나온다
 
-NT-Xent 형태에는 negative 샘플러가 없다. negative는 그냥 batch에 같이 들어온 나머지다. batch 256이면 기준당 negative가 510개, batch 32면 62개다. negative가 62개인 분모는 쉬운 과제다. 약한 encoder도 positive를 골라내고, loss는 떨어지고, 배우는 건 거의 없다. **loss와 batch 크기는 독립적인 hyperparameter가 아니다.** contrastive 방법이 지도학습보다 훨씬 큰 batch를 요구하는 이유이고, 지난 embedding을 queue에 쌓아 두는 변형들이 있는 이유다. [학습 루프](../training-basics-ko/)에서 본 batch 크기와 learning rate의 얽힘이 여기서는 이중으로 작용한다.
+NT-Xent 형태에는 negative 샘플러가 없다. negative는 그냥 batch에 같이 들어온 나머지다. batch 256이면 기준당 negative가 510개, batch 32면 62개다. negative가 62개인 분모는 쉬운 과제다. 약한 encoder도 positive를 골라내고, loss는 떨어지고, 배우는 건 거의 없다. **loss와 batch 크기는 독립적인 하이퍼파라미터가 아니다.** contrastive 방법이 지도학습보다 훨씬 큰 batch를 요구하는 이유이고, 지난 embedding을 queue에 쌓아 두는 변형들이 있는 이유다. [학습 루프](../training-basics-ko/)에서 본 batch 크기와 학습률의 얽힘이 여기서는 이중으로 작용한다.
 
 ### 증강 두 번이 아니라 view 두 개
 
@@ -153,17 +153,17 @@ $$
 \mathcal{L} = \sum_t \lambda_t \,\mathcal{L}_t
 $$
 
-같은 종류의 과제끼리면 순한 얘기다. 과제 12개짜리 독성 데이터셋은 binary cross-entropy 12개의 평균이고, 없는 라벨은 음성으로 세지 말고 masking해서 빼면 된다. 종류가 다른 과제끼리면 순하지 않다. 0.6쯤에 있는 회귀 항과 4쯤에 있는 contrastive 항은 스케일이 다르다. 그냥 더하면 숫자가 큰 쪽이 gradient를 대부분 가져가고, 다른 항은 얹혀 간다.
+같은 종류의 과제끼리면 순한 얘기다. 과제 12개짜리 독성 데이터셋은 binary cross-entropy 12개의 평균이고, 없는 라벨은 음성으로 세지 말고 마스킹해서 빼면 된다. 종류가 다른 과제끼리면 순하지 않다. 0.6쯤에 있는 회귀 항과 4쯤에 있는 contrastive 항은 스케일이 다르다. 그냥 더하면 숫자가 큰 쪽이 gradient를 대부분 가져가고, 다른 항은 얹혀 간다.
 
-$\lambda_t$는 learning rate와 같은 급의 hyperparameter이고 [탐색](../hyperparameter-search-ko/) 대상이다. 싸게 출발하는 방법은 초기화 시점에 항들의 크기가 비슷해지도록 맞춰 놓고 위아래로 10배씩 훑는 것이다. 가중치를 안 밝힌 multi-task 결과는 그 결과를 만든 두 가지 중 하나를 빼고 보고한 것이다.
+$\lambda_t$는 학습률과 같은 급의 하이퍼파라미터이고 [탐색](../hyperparameter-search-ko/) 대상이다. 싸게 출발하는 방법은 초기화 시점에 항들의 크기가 비슷해지도록 맞춰 놓고 위아래로 10배씩 훑는 것이다. 가중치를 안 밝힌 multi-task 결과는 그 결과를 만든 두 가지 중 하나를 빼고 보고한 것이다.
 
 ## 어디서 어긋나는가
 
-- **loss가 보고하는 지표와 안 맞는다.** MSE로 학습하고 Spearman 상관으로 보고하거나, cross-entropy로 학습하고 ROC-AUC (area under the receiver operating characteristic curve)로 고르는 경우. 대개는 괜찮지만 가끔 아니고, 체크포인트를 고른 쪽이 어느 것인지는 알고 있어야 한다.
+- **loss가 보고하는 지표와 안 맞는다.** MSE로 학습하고 Spearman 상관으로 보고하거나, cross-entropy로 학습하고 ROC-AUC (area under the receiver operating characteristic curve)로 고르는 경우. 대개는 괜찮지만 가끔 아니고, checkpoint를 고른 쪽이 어느 것인지는 알고 있어야 한다.
 - **class 불균형.** 양성이 5%면 전부 "음성"이라고 답하는 쪽이 loss가 낮고, gradient의 95%를 다수 class가 공급한다. class 가중치나 focal loss는 명세를 바꾸는 쪽이고, resampling은 데이터를 바꾸는 쪽이다.
 - **loss가 편법으로 최소화된다.** margin 0인 triplet loss, negative가 너무 적은 contrastive loss, 입력을 그대로 복사할 만큼 넓은 autoencoder. 상수나 망가진 encoder가 좋은 점수를 받으면 그 loss는 과제를 명세하고 있지 않다.
 - **수치 문제.** $\log 0$은 $-\infty$이고, 0이나 1로 반올림된 확률이 정확히 그걸 만든다. 확률이 아니라 logit을 loss에 넘긴다. sigmoid를 거쳐 `binary_cross_entropy`를 쓰는 대신 `binary_cross_entropy_with_logits`를 쓴다. 합쳐진 형태는 log와 지수가 서로 상쇄되어 둘 중 어느 것도 극한에서 계산하지 않는다.
-- **loss를 test set에 맞춰 튜닝하는 것.** MSE 해 보고, MAE 해 보고, Huber 해 보고, $\lambda$ 두 값 해 보고 test 점수가 제일 좋은 걸 남기는 건 test set을 validation set으로 쓴 hyperparameter 탐색이다. loss도 다른 것과 똑같은 hyperparameter이고, 그 선택은 [validation 분할](../evaluation-protocol-ko/)에서 해야 한다.
+- **loss를 test set에 맞춰 튜닝하는 것.** MSE 해 보고, MAE 해 보고, Huber 해 보고, $\lambda$ 두 값 해 보고 test 점수가 제일 좋은 걸 남기는 건 test set을 validation set으로 쓴 하이퍼파라미터 탐색이다. loss도 다른 것과 똑같은 하이퍼파라미터이고, 그 선택은 [validation 분할](../evaluation-protocol-ko/)에서 해야 한다.
 
 ## 정리
 
@@ -176,7 +176,7 @@ $\lambda_t$는 learning rate와 같은 급의 hyperparameter이고 [탐색](../h
 - temperature가 가장 어려운 negative에 gradient를 얼마나 몰아 줄지 정한다. $\tau = 0.05$면 사실상 전부, $\tau = 1.0$이면 특별히 몰아 주지 않는다
 - negative는 batch에서 나오므로 **batch 크기가 loss의 일부다**
 - 한 분자의 두 view는 증강 없이 positive pair를 준다. 분모 쪽 문제는 그대로 남는다
-- multi-task 가중합의 가중치는 **엄연한 hyperparameter**이고, 그냥 더하는 것도 결정이다
+- multi-task 가중합의 가중치는 **엄연한 하이퍼파라미터**이고, 그냥 더하는 것도 결정이다
 
 ## 참고
 

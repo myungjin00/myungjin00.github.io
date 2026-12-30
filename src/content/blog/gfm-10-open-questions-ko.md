@@ -25,9 +25,9 @@ tags: [review, graph foundation models, evaluation, scaling, pattern conflict]
 
 **backbone.** GNN (graph neural network)에는 over-smoothing, over-squashing, 약한 장거리 의존성 모델링, 제한된 substructure 표현력이 따라온다. 이 장은 그것들이 모델의 scalability와 효율적인 multi-GPU 학습을 둘 다 가로막는다고 쓴다. 후보로 드는 것은 transformer 기반 아키텍처인데, 기본형 graph transformer는 그래프를 node 서열로 쪼개 넣고 비용이 서열 길이의 이차라서 작은 그래프에 묶인다. 제안된 길은 node 대신 substructure를 graph token으로 쓰는 것이고, 인코딩 복잡도를 줄이고 scalability를 높인다.
 
-**pretraining 목적함수.** NLP (natural language processing)와 비전의 foundation model은 주로 generative pretraining을 쓴다. graph self-supervision은 대체로 contrastive이고, 그래프 복원 목적함수가 있는 경우엔 node와 edge 같은 낮은 수준의 의미를 겨눈다. 반면 언어 모델은 단어 token을, 비전 모델은 image patch를 복원하는데 둘 다 더 높은 수준의 의미를 보존한다. 이 장의 결론은 그래서 기존 generative 그래프 방법이 contrastive를 앞서지 못하고, pretraining이 높은 수준의 의미 구조를 복원하는 쪽으로 옮겨 가야 한다는 것이다.
+**pretraining 목적함수.** NLP (natural language processing)와 비전의 foundation model은 주로 generative pretraining을 쓴다. graph self-supervision은 대체로 contrastive이고, 그래프 복원 목적함수가 있는 경우엔 node와 edge 같은 낮은 수준의 의미를 겨눈다. 반면 언어 모델은 단어 토큰을, 비전 모델은 image patch를 복원하는데 둘 다 더 높은 수준의 의미를 보존한다. 이 장의 결론은 그래서 기존 generative 그래프 방법이 contrastive를 앞서지 못하고, pretraining이 높은 수준의 의미 구조를 복원하는 쪽으로 옮겨 가야 한다는 것이다.
 
-**학습 단위.** 무엇을 키워야 하는지가 정해져 있지 않다. 문장은 단어 token으로, 이미지는 patch로 이루어지지만 그래프는 node로도 edge로도 그래프 전체로도 키울 수 있고 과제 수준마다 다른 선택을 가리킨다. 통합 단위 후보로 subgraph와 tree가 제시되고, 그것들을 키우는 것이 과제를 넘는 지식을 얻는 데 도움이 되는지가 열린 질문으로 남는다.
+**학습 단위.** 무엇을 키워야 하는지가 정해져 있지 않다. 문장은 단어 토큰으로, 이미지는 patch로 이루어지지만 그래프는 node로도 edge로도 그래프 전체로도 키울 수 있고 과제 수준마다 다른 선택을 가리킨다. 통합 단위 후보로 subgraph와 tree가 제시되고, 그것들을 키우는 것이 과제를 넘는 지식을 얻는 데 도움이 되는지가 열린 질문으로 남는다.
 
 ## 데이터 부족
 
@@ -53,9 +53,9 @@ tags: [review, graph foundation models, evaluation, scaling, pattern conflict]
 
 **adaptation.** graph prompt learning이 언어 모델과 비슷한 adaptation 기법을 들여왔지만 여전히 prompt token을 downstream 과제에 맞춰 파인튜닝해야 한다. 다른 길은 비전-언어 모델을 따라 LLM이 그래프 위에서 추론하게 하는 것인데, 그래프 지식을 효율적으로 넣는 일이 아직 어렵다. 내놓는 방향은 대형 비전 모델 비유다. 이런 모델은 언어 인터페이스 없이 여러 시각 과제를 autoregressive하게 처리하고, 이를 그래프로 확장하면 진짜 zero-shot·in-context learning이 가능해질 수 있다는 것이다.
 
-**응용.** GFM은 소셜 네트워크 분석, 약물 성질 예측, 추천에서 성과를 보였고, 이 장은 그 과제들이 "종종 전통적인 그래프 학습 모델로도 효과적으로 다룰 수 있어 GFM의 필요성을 줄인다"고 쓴다. 그래서 GFM만이 줄 수 있는 능력이 필요할 만큼 복잡한, 영향력 큰 응용을 찾아야 한다고 보고, 후보로 칩 설계, 조합 최적화, 관계형 데이터베이스를 든다.
+**응용.** GFM은 소셜 네트워크 분석, 약물 물성 예측, 추천에서 성과를 보였고, 이 장은 그 과제들이 "종종 전통적인 그래프 학습 모델로도 효과적으로 다룰 수 있어 GFM의 필요성을 줄인다"고 쓴다. 그래서 GFM만이 줄 수 있는 능력이 필요할 만큼 복잡한, 영향력 큰 응용을 찾아야 한다고 보고, 후보로 칩 설계, 조합 최적화, 관계형 데이터베이스를 든다.
 
-**멀티모달 지식**은 질문으로 제시된다. 분자는 그래프이기도 하고 서열이기도 하고 글 서술이기도 하고 때로는 이미지이기도 한데, 모든 modality를 한 모델이 받아야 하는지 modality별 모델을 따로 두어야 하는지가 정해지지 않았다.
+**멀티모달 지식**은 질문으로 제시된다. 분자는 그래프이기도 하고 서열이기도 하고 글 서술이기도 하고 때로는 이미지이기도 한데, 모든 모달리티를 한 모델이 받아야 하는지 모달리티별 모델을 따로 두어야 하는지가 정해지지 않았다.
 
 **human-in-the-loop**은 전문가 피드백이 반복적으로 필요한 자리로 신약 탐색, 추천, 과학 워크플로를 든다. 해석 가능성, 통제, 실제 환경에서의 신뢰도를 위한 것이다.
 

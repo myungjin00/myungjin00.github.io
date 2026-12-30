@@ -1,7 +1,7 @@
 ---
 title: "지도 · 비지도 · 자기지도 학습"
 date: 2024-11-15
-description: "정답이 어디서 오는가로 셋을 가른다 · 지도·비지도·자기지도 · 마스킹과 대조 학습 · 분자에서 증강이 위험한 이유"
+description: "정답이 어디서 오는가로 셋을 가른다 · 지도·비지도·자기지도 · 마스킹과 contrastive learning · 분자에서 증강이 위험한 이유"
 category: concept
 updated: 2026-12
 lang: ko
@@ -84,7 +84,7 @@ single-cell RNA-seq (scRNA-seq) 분석이 좋은 예다. 세포 수만 개를 �
 | 이미지 | 패치 | 그 패치 |
 | 분자 그래프 | 원자 하나 | 그 원자의 종류 |
 
-또 하나의 큰 갈래는 **대조 학습** (contrastive learning)이다. 같은 것의 두 모습은 가깝게, 다른 것은 멀게 embedding 공간에 배치한다.
+또 하나의 큰 갈래는 **contrastive learning**이다. 같은 것의 두 모습은 가깝게, 다른 것은 멀게 embedding 공간에 배치한다.
 
 $$
 \mathcal{L} = -\log \frac{\exp(\mathrm{sim}(z_i, z_i^+)/\tau)}{\sum_{j \neq i}\exp(\mathrm{sim}(z_i, z_j)/\tau)}
@@ -116,10 +116,10 @@ $$
 - 지도: 사람이 붙임 — 정확하지만 비쌈
 - 비지도: 없음 — 구조는 보이지만 평가가 어려움
 - 자기지도: 데이터가 만듦 — 라벨 없는 데이터를 쓸 수 있음
-- 분자 쪽에서는 자기지도로 사전학습하고 지도로 fine-tuning하는 흐름이 흔하다
+- 분자 쪽에서는 자기지도로 사전학습하고 지도로 파인튜닝하는 흐름이 흔하다
 
 ## 참고
 
-- Devlin et al., [BERT](https://arxiv.org/abs/1810.04805) (2018) — masking 기반 자기지도의 대표
-- Chen et al., [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — 널리 쓰이는 대조 학습 설정
+- Devlin et al., [BERT](https://arxiv.org/abs/1810.04805) (2018) — 마스킹 기반 자기지도의 대표
+- Chen et al., [SimCLR](https://arxiv.org/abs/2002.05709) (2020) — 널리 쓰이는 contrastive learning 설정
 - Hu et al., [Strategies for Pre-training Graph Neural Networks](https://arxiv.org/abs/1905.12265) (ICLR 2020) — 분자 그래프에 대한 초기의 체계적 연구

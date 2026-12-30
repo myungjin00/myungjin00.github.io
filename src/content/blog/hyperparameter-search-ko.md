@@ -1,5 +1,5 @@
 ---
-title: "hyperparameter 고르기: grid search, random search, 베이지안 최적화"
+title: "하이퍼파라미터 고르기: grid search, random search, 베이지안 최적화"
 date: 2026-02-27
 description: "이 설정값들을 gradient descent로 배울 수 없는 이유 · 진짜 제약은 budget이다 · grid search가 budget을 낭비하는 방식 · surrogate와 acquisition function이 실제로 하는 일 · 탐색은 validation set에서만"
 category: concept
@@ -11,13 +11,13 @@ subtopic: Evaluation
 tags: [hyperparameter search, Bayesian optimisation, Gaussian process, grid search]
 ---
 
-[분자 성질 예측](../mpp-ko/) 모델을 튜닝할 때 설정값은 한 번 정하고 잊는 것이 아니다. 흔한 설정은 데이터셋마다 Gaussian process 기반 베이지안 최적화를 trial 수십 개 정도의 budget으로 돌리는 것이다. 이 한 줄에 방법의 대부분이 숨어 있다.
+[분자 물성 예측](../mpp-ko/) 모델을 튜닝할 때 설정값은 한 번 정하고 잊는 것이 아니다. 흔한 설정은 데이터셋마다 Gaussian process 기반 베이지안 최적화를 trial 수십 개 정도의 budget으로 돌리는 것이다. 이 한 줄에 방법의 대부분이 숨어 있다.
 
 ## 이건 학습이 아니다
 
-**파라미터** (parameter)는 학습으로 정해진다. **hyperparameter** (HP)는 학습을 시작하기 전에 사람이 넘겨주는 설정값이고, 같은 방식으로 배울 수 없는 이유는 구조적이다. 최대화하고 싶은 값은 validation 점수인데, validation 점수는 학습률이나 층 수에 대해 미분되지 않는다. 따라갈 gradient가 없다.
+**파라미터** (parameter)는 학습으로 정해진다. **하이퍼파라미터** (HP)는 학습을 시작하기 전에 사람이 넘겨주는 설정값이고, 같은 방식으로 배울 수 없는 이유는 구조적이다. 최대화하고 싶은 값은 validation 점수인데, validation 점수는 학습률이나 층 수에 대해 미분되지 않는다. 따라갈 gradient가 없다.
 
-| | parameter | hyperparameter |
+| | parameter | 하이퍼파라미터 |
 | --- | --- | --- |
 | 예 | 가중치, 편향 | 학습률, 깊이, weight decay, batch 크기 |
 | 정하는 방법 | 학습 손실에 대한 gradient descent | validation 점수를 보고 탐색 |
@@ -32,13 +32,13 @@ grid search는 knob마다 값 목록을 받아 모든 조합을 돌린다. knob 
 
 조합이 폭발한다는 건 바로 떠오르는 반박인데, 격자를 거칠게 잡으면 피할 수 있다. 거칠게 잡아도 남는 문제는 이쪽이다.
 
-<mark class="blue">hyperparameter의 대부분은 성능을 바꾸지 않는데, grid는 바꾸지 않는 쪽에 바꾸는 쪽과 똑같은 수의 trial을 쓴다.</mark>
+<mark class="blue">하이퍼파라미터의 대부분은 성능을 바꾸지 않는데, grid는 바꾸지 않는 쪽에 바꾸는 쪽과 똑같은 수의 trial을 쓴다.</mark>
 
 625번 격자에서 학습률만 점수를 실제로 움직인다고 해 보자. 격자가 시도한 학습률은 정확히 **5개**이고, 나머지 620번은 아무 차이도 없는 설정 아래에서 같은 5개 값을 다시 확인한 것이다. trial 625개를 쓰고 정작 중요한 축은 5개 지점만 훑었다.
 
 ## random search가 grid search보다 낫다
 
-Bergstra & Bengio의 결과는 흔히 "random이 운이 좋다"로 요약되는데 그게 아니다. 핵심은 축마다의 커버리지다. hyperparameter를 각각 독립적으로 뽑아 trial *n* 개를 돌리면, **개별 파라미터마다** 서로 다른 값 *n* 개를 보게 된다. 각 축에 $n^{1/4}$ 개가 아니다.
+Bergstra & Bengio의 결과는 흔히 "random이 운이 좋다"로 요약되는데 그게 아니다. 핵심은 축마다의 커버리지다. 하이퍼파라미터를 각각 독립적으로 뽑아 trial *n* 개를 돌리면, **개별 파라미터마다** 서로 다른 값 *n* 개를 보게 된다. 각 축에 $n^{1/4}$ 개가 아니다.
 
 | budget | grid (knob 4개) | random |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ random search는 자기 결과를 버린다. 40번째 trial은 1~39번 trial을 
 
 ### surrogate
 
-비싼 것을 대신하는 값싼 모델이다. 비싼 것은 "이 설정으로 학습을 돌려 validation 점수를 내놓기"이고, surrogate는 그 점수를 hyperparameter의 함수로 예측하는 회귀 모델이며 지금까지 돌린 trial들로 학습된다. 값이 싸니까 후보 설정 수천 개에서 공짜로 평가해 볼 수 있다. 예측값 옆에 **불확실성**을 함께 내놓고, 그게 다음 단계를 가능하게 한다.
+비싼 것을 대신하는 값싼 모델이다. 비싼 것은 "이 설정으로 학습을 돌려 validation 점수를 내놓기"이고, surrogate는 그 점수를 하이퍼파라미터의 함수로 예측하는 회귀 모델이며 지금까지 돌린 trial들로 학습된다. 값이 싸니까 후보 설정 수천 개에서 공짜로 평가해 볼 수 있다. 예측값 옆에 **불확실성**을 함께 내놓고, 그게 다음 단계를 가능하게 한다.
 
 ### acquisition function
 
@@ -70,11 +70,11 @@ surrogate가 있을 때 다음 trial은 어디서 돌려야 하나. 서로 반�
 
 **Gaussian process** (GP)가 표준 surrogate다. trial들을 지나는 함수 하나를 맞추는 대신, 그 trial들과 어긋나지 않는 함수들의 분포를 맞춘다. 그래서 아직 안 돌려 본 설정마다 평균과 표준편차를 돌려주는데, 이미 돌려 본 설정 근처에서는 좁고 멀어지면 넓어진다. 이 오차 범위는 덤이 아니다. EI가 필요로 하는 바로 그 값이고, 그래서 GP와 EI가 자연스럽게 한 쌍이 된다.
 
-GP에 대해 알아야 할 것이 두 가지다. 연속적인 파라미터를 잘 다룬다. 학습률이나 dropout 비율이 바로 그런 값이다. 그리고 규모가 커지면 약하다. GP를 한 번 맞추는 비용이 trial 수의 3제곱이라서, 수백 trial을 넘기면 그쪽이 병목이 된다. budget이 trial 50개쯤이면 이 한계는 아무 의미가 없고, 그래서 trial 하나가 fine-tuning 한 판인 벤치마크에서 GP는 합리적인 선택이 된다.
+GP에 대해 알아야 할 것이 두 가지다. 연속적인 파라미터를 잘 다룬다. 학습률이나 dropout 비율이 바로 그런 값이다. 그리고 규모가 커지면 약하다. GP를 한 번 맞추는 비용이 trial 수의 3제곱이라서, 수백 trial을 넘기면 그쪽이 병목이 된다. budget이 trial 50개쯤이면 이 한계는 아무 의미가 없고, 그래서 trial 하나가 파인튜닝 한 판인 벤치마크에서 GP는 합리적인 선택이 된다.
 
 ### TPE
 
-**TPE** (tree-structured Parzen estimator)는 Optuna의 기본값이자 실무적인 대안이다. hyperparameter를 받아 점수를 예측하는 대신 방향을 뒤집는다. 지난 trial들을 좋은 쪽과 나머지로 가른 뒤 각각에 밀도를 맞추고, 좋은 쪽 밀도에서는 나올 법하고 나머지 쪽에서는 나오기 어려운 설정을 선호한다. TPE를 쓰는 이유는 구조에 있다. **범주형** (어떤 optimiser, 어떤 pooling)과 **조건부** (attention 블록일 때만 head 수가 존재한다) 파라미터를 GP보다 훨씬 매끄럽게 다룬다. GP의 공분산 함수는 거리 개념을 요구하는데 범주에는 거리가 없다.
+**TPE** (tree-structured Parzen estimator)는 Optuna의 기본값이자 실무적인 대안이다. 하이퍼파라미터를 받아 점수를 예측하는 대신 방향을 뒤집는다. 지난 trial들을 좋은 쪽과 나머지로 가른 뒤 각각에 밀도를 맞추고, 좋은 쪽 밀도에서는 나올 법하고 나머지 쪽에서는 나오기 어려운 설정을 선호한다. TPE를 쓰는 이유는 구조에 있다. **범주형** (어떤 optimiser, 어떤 pooling)과 **조건부** (attention 블록일 때만 head 수가 존재한다) 파라미터를 GP보다 훨씬 매끄럽게 다룬다. GP의 공분산 함수는 거리 개념을 요구하는데 범주에는 거리가 없다.
 
 ## 어느 것을 언제
 
@@ -148,7 +148,7 @@ GP 0.9957 {'learning_rate': 0.17122461323998883, 'max_leaf_nodes': 33, 'min_samp
 random 0.9949 {'learning_rate': 0.1895264927209976, 'max_leaf_nodes': 47, 'min_samples_leaf': 50}
 ```
 
-sampler 세 개가 0.001 안쪽에 몰려 있다. 이 데이터셋이 쉬워서 어지간한 설정이면 0.99를 넘기기 때문이고, sampler는 표면이 평평하지 않을 때나 제값을 한다. 최고 설정 셋은 `max_leaf_nodes`에서는 서로 완전히 어긋나면서 학습률이 0.2 근처라는 데는 일치하는데, 이게 "hyperparameter의 대부분은 성능을 바꾸지 않는다"가 실제 실행에서 드러난 모습이다. 그리고 CV 점수 한 번에서 sampler 사이 0.0008 차이는 seed noise 안쪽이라 결과가 아니다. sampler 순위를 말하려면 이쪽도 여러 seed로 돌려야 한다. 스크립트 전체가 CPU로 5분쯤 걸리고, Optuna 4.7에서 `GPSampler`는 아직 실험적 API 경고를 띄운다.
+sampler 세 개가 0.001 안쪽에 몰려 있다. 이 데이터셋이 쉬워서 어지간한 설정이면 0.99를 넘기기 때문이고, sampler는 표면이 평평하지 않을 때나 제값을 한다. 최고 설정 셋은 `max_leaf_nodes`에서는 서로 완전히 어긋나면서 학습률이 0.2 근처라는 데는 일치하는데, 이게 "하이퍼파라미터의 대부분은 성능을 바꾸지 않는다"가 실제 실행에서 드러난 모습이다. 그리고 CV 점수 한 번에서 sampler 사이 0.0008 차이는 seed noise 안쪽이라 결과가 아니다. sampler 순위를 말하려면 이쪽도 여러 seed로 돌려야 한다. 스크립트 전체가 CPU로 5분쯤 걸리고, Optuna 4.7에서 `GPSampler`는 아직 실험적 API 경고를 띄운다.
 
 ## 정리
 

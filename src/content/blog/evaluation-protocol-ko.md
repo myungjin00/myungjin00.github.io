@@ -119,7 +119,7 @@ k-fold는 모델을 k번 학습하고, 안쪽 fold가 m개인 nested CV는 시�
 | **random** | 섞은 뒤 자른다 | 이미 아는 화학 공간 안에서의 보간 (interpolation) |
 | **scaffold** | Bemis–Murcko scaffold로 묶고, 한 scaffold는 한쪽에만 | 새 scaffold로의 일반화 |
 | **time** | 특정 시점 이전 화합물로 학습, 이후를 test | 실제 전향적 (prospective) 상황 |
-| **cluster** | fingerprint 유사도로 군집화 (Butina)한 뒤 군집 단위로 분할 | 강도를 조절할 수 있는 scaffold split 변형 |
+| **cluster** | 지문 유사도로 군집화 (Butina)한 뒤 군집 단위로 분할 | 강도를 조절할 수 있는 scaffold split 변형 |
 | **stratified** | 라벨 분포를 유지 | 라벨이 드물면 반드시 필요 |
 
 **Bemis–Murcko scaffold**는 측쇄 (side chain)를 전부 떼고 남는 것, 즉 고리 구조와 그것들을 잇는 linker다. 같은 계열의 유사체 둘은 같은 scaffold로 뭉쳐지고, scaffold split은 이 그룹을 기준으로 나눈다.

@@ -91,7 +91,7 @@ for name, act in [("sigmoid", torch.nn.Sigmoid), ("tanh", torch.nn.Tanh), ("relu
 # relu     layer 1 grad norm = 7.47e-01   layer 20 = 2.05e+00
 ```
 
-sigmoid 신경망의 마지막 층은 0.124라는 지극히 평범한 gradient를 받는다. 첫 층이 받는 값은 $2.13 \times 10^{-14}$, 열세 자릿수나 작은 값이고 실제로 쓰는 learning rate에서는 0이다. <mark>깊은 sigmoid 신경망의 앞쪽 층은 느리게 배우는 게 아니라 안 배운다.</mark> 깊은 sigmoid 신경망을 무작위 초기화에서 backpropagation만으로 학습하기 어려웠던 큰 이유가 이것이다. ReLU 이전에 Hinton 등(2006)은 한 층씩 탐욕적으로 사전학습한 뒤 전체를 파인튜닝하는 방식으로 깊은 신경망을 학습시켰다.
+sigmoid 신경망의 마지막 층은 0.124라는 지극히 평범한 gradient를 받는다. 첫 층이 받는 값은 $2.13 \times 10^{-14}$, 열세 자릿수나 작은 값이고 실제로 쓰는 학습률에서는 0이다. <mark>깊은 sigmoid 신경망의 앞쪽 층은 느리게 배우는 게 아니라 안 배운다.</mark> 깊은 sigmoid 신경망을 무작위 초기화에서 backpropagation만으로 학습하기 어려웠던 큰 이유가 이것이다. ReLU 이전에 Hinton 등(2006)은 한 층씩 탐욕적으로 사전학습한 뒤 전체를 파인튜닝하는 방식으로 깊은 신경망을 학습시켰다.
 
 sigmoid에 남은 일은 둘이다. 주된 일은 **이진 분류기의 출력**이다. logit, 즉 모델이 아무 변환도 거치기 전에 내놓은 정규화되지 않은 점수 하나를 $(0,1)$ 확률 하나로 바꿔야 손실 함수가 기대하는 입력이 된다. 다른 하나는 LSTM·GRU 안의 gate다. 둘 다 은닉층 activation과는 다른 일이다.
 
@@ -109,7 +109,7 @@ ReLU (rectified linear unit)는 한 번에 세 가지를 한다.
 
 대가는 **dying ReLU**다. 데이터셋의 *모든* 예시에서 pre-activation이 음수인 유닛은 전부 0을 내보내고, ReLU의 도함수는 음수 쪽에서 0이므로 gradient도 0이다. gradient가 없으면 업데이트가 없고, 업데이트가 없으면 입력은 계속 음수다. 그 유닛은 영구히 죽었고 학습 중에 되살릴 방법이 없다.
 
-step을 밟을 때 bias도 다른 파라미터처럼 gradient를 받으므로, learning rate가 너무 높거나 이상한 batch 하나를 만나면 업데이트 한 번으로 bias가 충분히 음수 쪽으로 밀려 데이터셋의 어떤 입력도 pre-activation을 0 위로 올리지 못하게 된다. 해법도 거기서 나온다. **dying ReLU의 흔한 원인은 너무 높은 learning rate다.** 그래서 activation을 바꾸기 전에 learning rate부터 낮추는 것이 보통의 첫 대응이다.
+step을 밟을 때 bias도 다른 파라미터처럼 gradient를 받으므로, 학습률이 너무 높거나 이상한 batch 하나를 만나면 업데이트 한 번으로 bias가 충분히 음수 쪽으로 밀려 데이터셋의 어떤 입력도 pre-activation을 0 위로 올리지 못하게 된다. 해법도 거기서 나온다. **dying ReLU의 흔한 원인은 너무 높은 학습률이다.** 그래서 activation을 바꾸기 전에 학습률부터 낮추는 것이 보통의 첫 대응이다.
 
 <figure>
 <img src="/assets/fig/activations.svg" alt="activation 함수 다섯 개와 그 도함수를 입력 범위 −6에서 6까지 그린 그림" loading="lazy" />
@@ -126,7 +126,7 @@ step을 밟을 때 bias도 다른 파라미터처럼 gradient를 받으므로, l
 | **PReLU** (parametric rectified linear unit) | 같은 기울기를 고정값이 아니라 채널마다 학습한다 |
 | **ELU** (exponential linear unit) | 음수 쪽이 $\alpha(e^x - 1)$이라 직선으로 내려가는 대신 $-\alpha$까지 매끄럽게 휜다 |
 
-기본 ReLU 대비 보고된 이득은 대체로 작고 벤치마크와 구조에 따라 달라서, 지금도 흔한 기본값은 ReLU다. 각 변형에는 비용도 따른다. hyperparameter 하나, 학습할 파라미터, 또는 지수 연산이다.
+기본 ReLU 대비 보고된 이득은 대체로 작고 벤치마크와 구조에 따라 달라서, 지금도 흔한 기본값은 ReLU다. 각 변형에는 비용도 따른다. 하이퍼파라미터 하나, 학습할 파라미터, 또는 지수 연산이다.
 
 ## GELU, 그리고 transformer가 쓰는 이유
 
@@ -143,7 +143,7 @@ $$
 - **매끄럽다.** 도함수가 어디서나 연속이다. ReLU는 원점에서 0에서 1로 튄다. GELU를 고르는 이유가 이 성질이다.
 - **단조가 아니다.** $x$가 음수인데 $\Phi(x)$가 아직 꽤 남아 있는 구간이 있어서, 곡선이 0 아래로 내려갔다가 돌아온다. 최솟값은 **−0.17, $x = -0.75$ 근처**다. 음수 구간이 작긴 하지만 순서를 보존하지 않는다는 뜻이다.
 
-Hendrycks와 Gimpel은 실험한 비전·언어·음성 과제 모두에서 ReLU와 ELU보다 나은 결과를 보고했고, ReLU와의 오차 차이는 약 0.1~1%포인트였다 (예: CIFAR-10에서 GELU 7.89%, ReLU 8.16%). BERT와 GPT가 GELU를 채택했고 이후 많은 transformer 구현이 그 선택을 유지했다. 기존 레시피로 transformer를 학습할 때는 그 activation을 그대로 두는 것이 보통이다. 나머지 hyperparameter가 그 activation에 맞춰 튜닝됐기 때문이다.
+Hendrycks와 Gimpel은 실험한 비전·언어·음성 과제 모두에서 ReLU와 ELU보다 나은 결과를 보고했고, ReLU와의 오차 차이는 약 0.1~1%포인트였다 (예: CIFAR-10에서 GELU 7.89%, ReLU 8.16%). BERT와 GPT가 GELU를 채택했고 이후 많은 transformer 구현이 그 선택을 유지했다. 기존 레시피로 transformer를 학습할 때는 그 activation을 그대로 두는 것이 보통이다. 나머지 하이퍼파라미터가 그 activation에 맞춰 튜닝됐기 때문이다.
 
 프레임워크는 두 가지 형태를 제공한다. 정확한 쪽은 오차함수를 부르고, 더 오래된 **tanh 근사**는 당시 하드웨어에서 `erf`가 느렸기 때문에 생겼다.
 
@@ -208,14 +208,14 @@ $$
 - **이진 출력** — logit 하나에 sigmoid, 손실 함수가 logit을 받는다면 아무것도 안 걸어도 된다.
 - **다중 분류 출력** — softmax, 보통은 손실 함수가 대신 해 주니 명시적으로 안 적는다.
 
-**모델이 학습되지 않을 때 activation이 원인인 경우는 드물다.** learning rate·데이터·라벨·손실 함수가 더 흔한 원인이라, 보통 비선형성 선택보다 이쪽을 먼저 확인한다. 먼저 확인할 목록은 [학습 루프](../training-basics-ko/)에 있다.
+**모델이 학습되지 않을 때 activation이 원인인 경우는 드물다.** 학습률·데이터·라벨·손실 함수가 더 흔한 원인이라, 보통 비선형성 선택보다 이쪽을 먼저 확인한다. 먼저 확인할 목록은 [학습 루프](../training-basics-ko/)에 있다.
 
 ## 정리
 
 - 비선형성이 없으면 linear 층을 쌓아도 행렬 하나로 주저앉는다 — 위에서 부동소수점 정밀도까지 확인했다
 - sigmoid의 도함수는 최대 0.25, tanh는 1.0. 깊이를 따라 곱해지면 20층 신경망의 첫 층에 $2 \times 10^{-14}$짜리 gradient가 도착한다
 - sigmoid는 은닉층이 아니라 이진 분류기의 출력과 LSTM·GRU의 gate로 남았다
-- ReLU는 양수에서 도함수가 정확히 1이라 깊이를 학습 가능하게 만들었다. 대가는 영구히 죽는 유닛이고, 흔히 learning rate가 너무 높아서 생긴다
+- ReLU는 양수에서 도함수가 정확히 1이라 깊이를 학습 가능하게 만들었다. 대가는 영구히 죽는 유닛이고, 흔히 학습률이 너무 높아서 생긴다
 - Leaky ReLU·PReLU·ELU가 각각 그걸 고치지만, 기본 ReLU 대비 이득은 대체로 작다
 - GELU는 $x\,\Phi(x)$다. 매끄럽고 살짝 단조가 아니며, BERT·GPT 이후 transformer의 기본값이다
 - SiLU는 같은 모양을 sigmoid로 만든 것이고, SwiGLU식 gate가 Llama 계열이 쓰는 것이다 — 파라미터 수를 고정하고 비교해야 한다

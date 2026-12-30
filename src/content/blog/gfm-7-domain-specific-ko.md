@@ -45,17 +45,17 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 **3D·equivariant.** [MACE](../mace-ko/)는 원자 단위 재료화학용 equivariant foundation model로 올라 있고 회전·평행이동 대칭을 보존한다. JMP (Joint Multi-domain Pre-training)는 GemNet-OC backbone을 쓰고 네 출처 (OC20 1억, OC22 800만, ANI-1x 200만, Transition-1x 1000만)에서 모은 **원자 구조 약 1억 2천만 개**에 에너지와 힘을 supervision으로 pretraining한 뒤 downstream 원자 단위 과제로 파인튜닝한다. DPA-2는 대칭 보존 GNN (graph neural network) 층에 transformer attention을 얹어 원자 구조 1000만 개로 multi-task pretraining을 한다.
 
-**2D·multi-task.** Mole-BERT는 GIN (graph isomorphism network) 위에 masked atom modeling과 contrastive 목적함수를 올린다. Graphium은 양자역학 데이터셋과 bioassay 데이터셋에 걸쳐 multi-task learning을 한다. Table 9에서 GNN backbone으로 분류된 GROVER는 message passing과 전역 self-attention을 합쳐 파라미터 1억 개로 label 없는 분자 1000만 개에 pretraining하고 성질 예측 벤치마크 11개에서 개선을 보고한다.
+**2D·multi-task.** Mole-BERT는 GIN (graph isomorphism network) 위에 masked atom modeling과 contrastive 목적함수를 올린다. Graphium은 양자역학 데이터셋과 bioassay 데이터셋에 걸쳐 multi-task learning을 한다. Table 9에서 GNN backbone으로 분류된 GROVER는 message passing과 전역 self-attention을 합쳐 파라미터 1억 개로 label 없는 분자 1000만 개에 pretraining하고 물성 예측 벤치마크 11개에서 개선을 보고한다.
 
 **효율.** MiniMol은 작은 GNN을 유지한 채 양자·생물 assay에 multi-task pretraining을 하고, 파라미터를 줄이면서 예측력을 유지한다. 이 장은 이를 더 배포하기 쉬운 foundation model에 가까운 GNN으로 가는 흐름으로 소개한다.
 
 ### 언어 모델 계열
 
-분자는 SMILES (simplified molecular-input line-entry system) 같은 방식으로 선형화할 수 있으므로 transformer 구조를 바로 적용할 수 있다. 이 장의 본문은 분자 그래프에 transformer를 바로 적용한 예로 GROVER를 이 절에서도 다룬다. Graphormer식 설계 위에 올린 DiG는 한 지점이 아니라 평형 conformer 분포 전체를 모델링한다. GraphsGPT는 node와 edge 하나하나를 단위로 보고 분자 1억 개에 학습한다. GTFM은 ADMET (absorption, distribution, metabolism, excretion, toxicity)에 특화한다. 그다음은 순수 글 쪽이다. MolecularGPT는 SMILES prompt에 구조적 이웃 예시를 붙이고, ESMFold는 단백질 언어 모델로 원자 수준 구조를 내며, GP-GPT는 Llama 기반 모델로 유전체 서열을 표현형에 대응시킨다. LLM (large language model) 혼자서 zero-shot·few-shot 성질 예측이 되는지 조사한 항목도 있다. Text2Mol은 글 질의와 [fingerprint](../descriptors-fingerprints-ko/) 같은 화학 표현을 공유 공간에 embedding한다.
+분자는 SMILES (simplified molecular-input line-entry system) 같은 방식으로 선형화할 수 있으므로 transformer 구조를 바로 적용할 수 있다. 이 장의 본문은 분자 그래프에 transformer를 바로 적용한 예로 GROVER를 이 절에서도 다룬다. Graphormer식 설계 위에 올린 DiG는 한 지점이 아니라 평형 conformer 분포 전체를 모델링한다. GraphsGPT는 node와 edge 하나하나를 단위로 보고 분자 1억 개에 학습한다. GTFM은 ADMET (absorption, distribution, metabolism, excretion, toxicity)에 특화한다. 그다음은 순수 글 쪽이다. MolecularGPT는 SMILES prompt에 구조적 이웃 예시를 붙이고, ESMFold는 단백질 언어 모델로 원자 수준 구조를 내며, GP-GPT는 Llama 기반 모델로 유전체 서열을 표현형에 대응시킨다. LLM (large language model) 혼자서 zero-shot·few-shot 물성 예측이 되는지 조사한 항목도 있다. Text2Mol은 글 질의와 [지문](../descriptors-fingerprints-ko/) 같은 화학 표현을 공유 공간에 embedding한다.
 
 ### hybrid 계열
 
-표에서 가장 큰 계열이다. MolCA와 UniMoT는 GNN embedding을 Q-Former로 통과시켜 고정된 LLM에 넣고, 글과 나란히 놓이는 이산적인 분자 단위를 만든다. GIT-Mol은 그래프·글·이미지 셋으로 늘린다. GIMLET은 그래프와 지시문을 한 모델에서 처리한다. InstructMol과 MoleculeSTM은 분자–글 contrastive pretraining을 쓰는데, MoleculeSTM은 구조–글 쌍 28만 개 이상으로 학습하고 zero-shot 구조–글 검색과 글 지시 기반 분자 편집으로 평가했다. CLAMP는 분자 encoder를 bioassay 서술과 정렬해 zero-shot 탐색에 쓴다. ReLM은 GNN으로 후보 생성물을 만들고 LLM으로 순위를 매긴다. MolGPS는 규모를 위해 MPNN (message-passing neural network)과 transformer module을 합친다. GALLON은 GNN과 LLM을 MLP (multilayer perceptron) 하나로 distillation해 성질 예측에 쓴다. Hybrid-LLM-GNN은 결정 (crystal) 구조를 다룬다. 이 모델들은 더 넓은 [multimodal 표현](../multimodal-ko/) 연구와 겹친다.
+표에서 가장 큰 계열이다. MolCA와 UniMoT는 GNN embedding을 Q-Former로 통과시켜 고정된 LLM에 넣고, 글과 나란히 놓이는 이산적인 분자 단위를 만든다. GIT-Mol은 그래프·글·이미지 셋으로 늘린다. GIMLET은 그래프와 지시문을 한 모델에서 처리한다. InstructMol과 MoleculeSTM은 분자–글 contrastive pretraining을 쓰는데, MoleculeSTM은 구조–글 쌍 28만 개 이상으로 학습하고 zero-shot 구조–글 검색과 글 지시 기반 분자 편집으로 평가했다. CLAMP는 분자 encoder를 bioassay 서술과 정렬해 zero-shot 탐색에 쓴다. ReLM은 GNN으로 후보 생성물을 만들고 LLM으로 순위를 매긴다. MolGPS는 규모를 위해 MPNN (message-passing neural network)과 transformer module을 합친다. GALLON은 GNN과 LLM을 MLP (multilayer perceptron) 하나로 distillation해 물성 예측에 쓴다. Hybrid-LLM-GNN은 결정 (crystal) 구조를 다룬다. 이 모델들은 더 넓은 [multimodal 표현](../multimodal-ko/) 연구와 겹친다.
 
 ## 분자 그래프의 scaling 결과
 
@@ -63,7 +63,7 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 서베이가 처음 드는 예는 JMP다. JMP 논문은 처음부터 학습하는 것보다 평균 59% 개선, downstream 과제 40개 중 34개에서 state of the art와 같거나 그보다 나은 결과를 보고한다. 이어서 서베이는 분자 표현 학습의 데이터 중심 scaling 분석을 네 가지 결과로 정리한다.
 
-- **modality.** 그래프 기반과 fingerprint 기반 인코딩이 데이터 효율이 가장 높고, SMILES 기반 표현은 데이터가 늘어날 때 개선 폭이 가장 작다.
+- **모달리티.** 그래프 기반과 지문 기반 인코딩이 데이터 효율이 가장 높고, SMILES 기반 표현은 데이터가 늘어날 때 개선 폭이 가장 작다.
 - **pretraining.** pretraining은 데이터가 적은 구간에서는 크게 돕지만 많은 구간에서는 효과가 줄어들고 negative transfer가 나타날 수 있다.
 - **데이터 split.** random split이 데이터 효율이 가장 높고, scaffold 기반과 불균형 split은 분포 이동을 만들어 효율을 떨어뜨린다.
 - **capacity.** 데이터셋 크기와 최적 모델 capacity 사이에 단순한 관계가 없다. 어떤 경우엔 데이터셋이 작을수록 더 큰 모델이 필요했다.
@@ -106,7 +106,7 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 - 설계 원칙은 셋이다. 도메인 전문성, 과제에 중립적인 표현, 해석 가능성과 신뢰성. 분자에 대해서는 고리와 작용기 같은 의미 단위가 subgraph 수준에서 보존된다고 쓴다
 - 분자 절의 pretraining 말뭉치는 에너지·힘 label이 붙은 원자 구조 약 1억 2천만 개 (JMP)와 원자 구조 1000만 개 (DPA-2)부터 label 없는 분자 1000만 개 (GROVER)와 1억 개 (GraphsGPT)까지다
 - 분자 표에서 가장 큰 계열은 GNN–LLM hybrid이고, 대부분 과제를 question answering으로 바꿔 푼다
-- 서베이가 정리한 분자 scaling 결과는 modality, 데이터 구간, 데이터 split, 모델 capacity에 따라 달라진다
+- 서베이가 정리한 분자 scaling 결과는 모달리티, 데이터 구간, 데이터 split, 모델 capacity에 따라 달라진다
 - 이 장에서 보고된 zero-shot 또는 데이터셋 간 전이 결과에는 분자 (CLAMP), knowledge graph (ULTRA, UltraQuery), 시간 그래프 (MiNT)가 있다
 
 ## 참고
@@ -115,4 +115,4 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 - Shoghi et al., [From Molecules to Materials: Pre-training Large Generalizable Models for Atomic Property Prediction](https://arxiv.org/abs/2310.16802), *ICLR* (2024) — JMP. 약 1억 2천만 구조, 처음부터 학습 대비 평균 59% 개선, 40개 중 34개
 - Liu et al., [Multi-modal Molecule Structure-text Model for Text-based Retrieval and Editing](https://arxiv.org/abs/2212.10789), *Nat. Mach. Intell.* (2023) — MoleculeSTM. 구조–글 쌍 28만 개, zero-shot 검색과 편집
 - Rong et al., [Self-Supervised Graph Transformer on Large-Scale Molecular Data](https://arxiv.org/abs/2007.02835), *NeurIPS* (2020) — GROVER. 파라미터 1억 개, label 없는 분자 1000만 개
-- Chen et al., [Uncovering Neural Scaling Laws in Molecular Representation Learning](https://arxiv.org/abs/2309.15123), *NeurIPS* (2023) — 위에서 정리한 modality·구간·split·capacity 결과
+- Chen et al., [Uncovering Neural Scaling Laws in Molecular Representation Learning](https://arxiv.org/abs/2309.15123), *NeurIPS* (2023) — 위에서 정리한 모달리티·구간·split·capacity 결과

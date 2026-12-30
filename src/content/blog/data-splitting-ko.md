@@ -21,7 +21,7 @@ tags: [review, evaluation, scaffold split, benchmark]
 
 <figure>
 <img src="/assets/fig/split-comparison.svg" alt="세 데이터셋에서 random split과 scaffold split의 테스트 RMSE" loading="lazy" />
-<figcaption><b>선택이 겉치레가 아닌 이유.</b> ECFP4 (extended-connectivity fingerprint) + 랜덤 포레스트, 3 seed. 이 논문에서 가져온 게 아니라 <a href="../mpp-ko/">성질 예측 글</a>을 위해 돌린 결과다. random split에서 scaffold split으로 바꾸면 테스트 RMSE가 Lipophilicity 20%, ESOL 46%, FreeSolv 125% 늘어난다.</figcaption>
+<figcaption><b>선택이 겉치레가 아닌 이유.</b> ECFP4 (extended-connectivity fingerprint) + 랜덤 포레스트, 3 seed. 이 논문에서 가져온 게 아니라 <a href="../mpp-ko/">물성 예측 글</a>을 위해 돌린 결과다. random split에서 scaffold split으로 바꾸면 테스트 RMSE가 Lipophilicity 20%, ESOL 46%, FreeSolv 125% 늘어난다.</figcaption>
 </figure>
 
 ## split 다섯 갈래
@@ -53,7 +53,7 @@ tags: [review, evaluation, scaffold split, benchmark]
 | cluster-stratified | 모든 군집에서 양쪽으로 뽑는다 | 커버리지 유지. 보간 (interpolative) |
 | cluster-shuffle | 군집을 통째로 한쪽에 | 구조적 분리. 외삽 (extrapolative) |
 
-이름 붙은 방법들: Kennard–Stone (커버리지를 위해 학습 화합물을 고르므로 남은 테스트셋이 보간적이 되고 따라서 낙관적), OptiSim (다양성과 대표성의 균형), 그리고 AVE (asymmetric validation embedding). AVE는 활성 화합물 (actives)과 decoy (비활성으로 가정한 화합물) 사이의 분할 간 최근접 이웃 거리 차이를 명시적으로 최소화하고, LIT-PCBA 벤치마크도 이 방법으로 만들어졌다.
+이름 붙은 방법들: Kennard–Stone (커버리지를 위해 학습 화합물을 고르므로 남은 test set이 보간적이 되고 따라서 낙관적), OptiSim (다양성과 대표성의 균형), 그리고 AVE (asymmetric validation embedding). AVE는 활성 화합물 (actives)과 decoy (비활성으로 가정한 화합물) 사이의 분할 간 최근접 이웃 거리 차이를 명시적으로 최소화하고, LIT-PCBA 벤치마크도 이 방법으로 만들어졌다.
 
 ## 마지막 권고
 

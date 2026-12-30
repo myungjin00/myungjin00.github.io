@@ -36,7 +36,7 @@ tags: [BioBERT, text embeddings, drug repurposing, label leakage]
 
 DrugBank의 적응증 텍스트를 encoding하고 치료 분류를 맞히는 모델을 학습시킨다. 점수는 높게 나오지만 표현에 대해서는 알려 주는 게 거의 없다. **그 텍스트가 이 약이 무엇에 쓰이는지를 적어 둔 설명문이기 때문이다.**
 
-표현 학습으로 포장된 label leakage다. 놓치기 쉽다. 파이프라인에 이상해 보이는 데가 없기 때문이다. 코퍼스, encoder, 파인튜닝, 떼어 둔 테스트셋. 누출은 절차에 있는 게 아니라 필드에 있다.
+표현 학습으로 포장된 label leakage다. 놓치기 쉽다. 파이프라인에 이상해 보이는 데가 없기 때문이다. 코퍼스, encoder, 파인튜닝, 떼어 둔 test set. 누출은 절차에 있는 게 아니라 필드에 있다.
 
 막는 방법 셋.
 
