@@ -1,12 +1,12 @@
 :root {
   /* reading-size multiplier, set by the A-/A+ control */
   --fs: 1.07;               /* sizes below are written at 1; the default reading size is 1.07 */
-  --paper: #F5F5EF;
-  --plate: rgba(255, 255, 255, .42);
+  --paper: #F6F1EA;
+  --plate: rgba(255, 255, 255, .5);
   --ink: #1C2421;
   --soft: #3A4541;
   --muted: #525C57;        /*  6.3:1 */
-  --line: #D3D8CE;
+  --line: #DCD5C7;
 
   /* green = identity and links, blue = cells and omics, orange = atoms inside figures */
   --green: #185C40;
