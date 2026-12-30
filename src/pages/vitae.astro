@@ -101,5 +101,5 @@ const order = [
   .kv { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px 16px; margin: 0; }
   .kv dt { font-weight: 500; }
   .kv dd { margin: 0; color: var(--soft); font-size: calc(14px * var(--fs)); }
-  @media (max-width: 560px) { .kv { grid-template-columns: 1fr; gap: 0; } .kv dd { margin-bottom: 8px; } }
+  @media (max-width: 560px) { .kv { grid-template-columns: minmax(0, 1fr); gap: 0; } .kv dd { margin-bottom: 8px; } }
 </style>

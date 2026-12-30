@@ -163,4 +163,6 @@ const subnav = shelves.filter(s => s.label)
   td a { font-size: calc(15.5px * var(--fs)); }
   .venue { display: block; font-size: calc(12px * var(--fs)); color: var(--muted); margin-top: 2px; }
   .s { color: var(--muted); }
+  /* phones: the date sits under the title, so a long title has the whole row */
+  @media (max-width: 660px) { .page :global(table.rows td) { display: block; } .page :global(table.rows td:first-child) { border-bottom: 0; padding-bottom: 2px; } .page :global(table.rows td.s) { padding-top: 0; } .page :global(table.rows td.s:empty) { display: none; } }
 </style>

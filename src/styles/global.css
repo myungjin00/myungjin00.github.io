@@ -70,7 +70,9 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* iOS Safari zooms the page when a focused field is set smaller than 16px */
+@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
@@ -118,8 +120,8 @@ img, canvas { -webkit-user-drag: none; -khtml-user-drag: none; -moz-user-drag: n
 
 /* the page is a column, so a short page still puts the footer at the bottom of the window */
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-.wrap { width: 100%; max-width: var(--measure); margin: 0 auto; padding-inline: 26px; }
-@media (max-width: 520px) { .wrap { padding-inline: 16px; } }
+.wrap { width: 100%; max-width: var(--measure); margin: 0 auto; padding-inline: max(26px, env(safe-area-inset-left)) max(26px, env(safe-area-inset-right)); }
+@media (max-width: 520px) { .wrap { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); } }
 .mono { font-family: var(--mono); }
 
 /* Emphasis, one job each:

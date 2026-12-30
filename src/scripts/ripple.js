@@ -273,7 +273,7 @@ export function ripple() {
   Object.assign(cv.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '0' })
   document.body.prepend(cv)
   ctx = cv.getContext('2d')
-  const size = () => { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) }
+  const size = () => { dpr = devicePixelRatio || 1; W = document.documentElement.clientWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) }
   addEventListener('resize', size); size()
 
   let lx = 0, ly = 0

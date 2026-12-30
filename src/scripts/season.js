@@ -455,7 +455,7 @@ export function seasonFall() {
   // a thing that has finished is replaced by whatever the month is dropping now
   const respawn = (b) => { const n = spawn(true); if (n) Object.assign(b, n); else b.y = -9999 }
   const size = () => {
-    dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight
+    dpr = devicePixelRatio || 1; W = document.documentElement.clientWidth; H = innerHeight
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr)
     pile = []; heights = new Map(); sweepers = []; flung = []; floorH = H; resetGift()   // a new size, a clean floor
     snow.up = false; snow.bits = [0, 0]; glider = null

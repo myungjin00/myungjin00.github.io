@@ -434,13 +434,13 @@ const pageTitle = title === 'Myungjin Lee' ? title : `${title} · Myungjin Lee`
   @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
 
   .out { display: inline-flex; gap: 16px; align-items: center; }
-  .out a { display: inline-flex; color: var(--soft); text-decoration: none; }
+  .out a { display: inline-flex; align-items: center; min-height: 24px; color: var(--soft); text-decoration: none; }
   .out a:hover { color: var(--green); }
   .out a :global(svg) { width: 18px; height: 18px; }
   footer { margin-top: auto; border-top: 1px solid var(--line); }
   .push { flex: 0 0 32px; }   /* at least this much air above the footer when the page is long */
   .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; padding-block: 28px 56px; font: calc(12.5px * var(--fs)) var(--mono); color: var(--muted); }
-  .mail { color: var(--soft); text-decoration: none; }
+  .mail { display: inline-flex; align-items: center; min-height: 24px; color: var(--soft); text-decoration: none; }
   .mail:hover { color: var(--green); }
   .out .cv { font: 600 calc(13px * var(--fs))/1 var(--mono); letter-spacing: .04em; color: inherit; }
   .copy { flex-basis: 100%; }
@@ -455,7 +455,8 @@ const pageTitle = title === 'Myungjin Lee' ? title : `${title} · Myungjin Lee`
   .season-pick.in-foot { display: none; }
   /* the clock and the picker sit in the contents bar; on phones that bar scrolls, so they move to the footer */
   .foot-clock { display: none; }
-  @media (max-width: 680px) { .season-pick.in-bar, .sky-bar { display: none; } .season-pick.in-foot, .foot-clock { display: inline; } }
+  @media (max-width: 680px) { .season-pick.in-bar, .sky-bar { display: none; } .season-pick.in-foot, .foot-clock { display: inline; }
+    .subbar:not(:has(a)) { display: none; } }   /* a page with no contents leaves the bar empty once the clock has moved out */
   /* themed outright: a native select keeps a white box and list in dark mode otherwise */
   .season-pick :global(select) { font: inherit; line-height: 1.2; height: 26px; color: var(--soft); background-color: var(--paper); color-scheme: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; margin-left: 3px; }
   .season-pick :global(option) { background-color: var(--paper); color: var(--ink); }

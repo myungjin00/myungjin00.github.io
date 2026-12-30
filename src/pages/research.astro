@@ -145,6 +145,7 @@ const parts = [
     .rows tr { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "y s" "c c"; border-bottom: 1px solid var(--line); }
     .rows td { border: 0; }
     .rows td.y { grid-area: y; padding-bottom: 0; }
+    .rows td.y:empty { display: none; }   /* a manuscript has no year, and the empty cell pushed its status inwards */
     .rows td:nth-child(2) { grid-area: c; padding-top: 4px; }
     .rows td.s { grid-area: s; padding-bottom: 0; }
   }
