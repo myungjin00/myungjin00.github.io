@@ -10,7 +10,7 @@ const page = (t: string) => {
   const p = projects.find(x =>
     t.toLowerCase().includes(x.slug) ||
     (x.slug === 'sjoint' && t.includes('Research Subsid')) ||
-    (x.slug === 'magnet' && t.startsWith('Cross-view')) ||
+    (x.slug === 'magnet' && (t.startsWith('Cross-view') || t.startsWith('Integrating Triple-view'))) ||
     (x.slug === 'repurposing' && t.includes('개방형')) ||
     (x.slug === 'masld' && t.includes('MASLD')) ||
     (x.slug === 'lipid' && t.startsWith('Lipid')))
@@ -35,7 +35,7 @@ const blocks = [
   {
     key: 'papers', label: 'conference papers',
     // the last list with starred authors, so the footnote for both paper lists sits here
-    note: '* Corresponding author.',
+    note: '* Corresponding author. ‡ Equal contribution.',
     rows: group('Publications').map(p => ({
       year: p.period.slice(-4), title: p.title, authors: p.authors, sub: p.org, venue: true, desc: p.desc,
       right: 'published', done: true, href: page(p.title), links: p.links, tags: p.tags,
