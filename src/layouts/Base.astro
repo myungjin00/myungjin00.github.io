@@ -160,7 +160,7 @@ const pageTitle = title === 'Myungjin Lee' ? title : `${title} · Myungjin Lee`
         {FOOT.map(f => <a href={f.href} aria-label={f.label} title={f.label} set:html={f.svg}
           {...(f.label === 'CV (PDF)' ? { target: '_blank', rel: 'noopener' } : {})} />)}
       </span>
-      <span class="copy">© 2026 Myungjin Lee<span class="foot-clock"> · <span id="seoul">Seoul</span></span><label class="season-pick in-foot"> · season <select class="season-select" aria-label="Seasonal background"><option value="auto">auto</option><option value="spring">spring</option><option value="summer">summer</option><option value="autumn">autumn</option><option value="winter">winter</option><option value="off">off</option></select></label></span>
+      <span class="copy">© {new Date().getFullYear()} Myungjin Lee<span class="foot-clock"> · <span id="seoul">Seoul</span></span><label class="season-pick in-foot"> · season <select class="season-select" aria-label="Seasonal background"><option value="auto">auto</option><option value="spring">spring</option><option value="summer">summer</option><option value="autumn">autumn</option><option value="winter">winter</option><option value="off">off</option></select></label></span>
     </div>
   </footer>
 

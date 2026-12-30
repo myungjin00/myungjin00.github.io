@@ -72,7 +72,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* iOS Safari zooms the page when a focused field is set smaller than 16px */
-@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } .season-select { transform: scale(.8); transform-origin: left center; margin-right: -18px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {

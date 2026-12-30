@@ -48,6 +48,11 @@ export const news: NewsItem[] = [
     link: { label: 'BIOINFO2025', href: 'http://bioinfo2025.ksbi.or.kr/' },
   },
   {
+    date: 'Jul 2025',
+    text: '📄 Co-authored a conference paper on triple-view molecular graphs, published in the proceedings of KCC2025.',
+    link: { label: 'KCC2025', href: 'https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12318838' },
+  },
+  {
     date: 'Sep 2024',
     text: '🌱 Received a Research Subsidy for Master’s Students (NRF, MSIT) as Principal Investigator.',
   },
@@ -204,7 +209,7 @@ export const projectGroups: ProjectGroup[] = [
         status: 'Participating Researcher',
         desc: 'Led the drug-repurposing and molecular property prediction tracks of an open-access AI drug-discovery platform on KISTI HPC.',
         abstract:
-          'Drug repurposing: curated drug–disease–protein data from PrimeKG and built a standardized benchmark and unified experimental environment to evaluate five repurposing models (TxGNN, DREAMwalk, DRHGCN, AMDGT, SVGA) under identical conditions over 3,379 drugs and 935 diseases, with 190 diseases held out for testing (case study: hypertension). Developed DC-VGAE, which incorporates disease similarity and clinical drug–disease relationships, and a performance-based ensemble.\nMolecular property prediction: benchmarked 13 models for physicochemical-property and toxicity prediction on nine MoleculeNet datasets, and developed an interpretable model that decomposes molecules into substructures (junction tree, Murcko scaffold, BRICS) and integrates these views via cross-attention, validated on MoleculeNet ADMET datasets and MoleculeACE activity-cliff targets with atom- and substructure-level interpretability.\nDeployment: packaged each benchmarked model as a container carrying its weights, data and reproduction command, and registered nineteen — the eighteen benchmarked ones and DC-VGAE — together with the curated PrimeKG graph, on the national bio-data platform (KBDI).',
+          'Drug repurposing: curated drug–disease–protein data from PrimeKG and built a standardised benchmark and unified experimental environment to evaluate five repurposing models (TxGNN, DREAMwalk, DRHGCN, AMDGT, SVGA) under identical conditions over 3,379 drugs and 935 diseases, with 190 diseases held out for testing (case study: hypertension). Developed DC-VGAE, which incorporates disease similarity and clinical drug–disease relationships, and a performance-based ensemble.\nMolecular property prediction: benchmarked 13 models for physicochemical-property and toxicity prediction on nine MoleculeNet datasets, and developed an interpretable model that decomposes molecules into substructures (junction tree, Murcko scaffold, BRICS) and integrates these views via cross-attention, validated on MoleculeNet ADMET datasets and MoleculeACE activity-cliff targets with atom- and substructure-level interpretability.\nDeployment: packaged each benchmarked model as a container carrying its weights, data and reproduction command, and registered nineteen — the eighteen benchmarked ones and DC-VGAE — together with the curated PrimeKG graph, on the national bio-data platform (KBDI).',
         moreLabel: 'Details',
         tags: ['Drug Repurposing', 'Molecular Property Prediction', 'Knowledge Graph', 'Docker'],
         links: [{ label: 'KBDI', href: 'https://kbdi.re.kr/main/mainVw.do' }],
@@ -351,7 +356,7 @@ export const vitae: VitaeSection[] = [
         title: 'Highest Academic Achievement Award',
         detail: 'Induk University, Korea',
       },
-      // Merit scholarships — summarized as one line (do not list every semester).
+      // Merit scholarships — summarised as one line (do not list every semester).
       {
         period: '2020–2023',
         title: 'Merit-based Academic Scholarship — awarded every semester',
