@@ -21,7 +21,7 @@ export type NewsItem = { date: string; text: string; link?: { label: string; hre
 export const news: NewsItem[] = [
   {
     date: 'Jan 2027',
-    text: '🧬 Joined the AI Bio Solution Team at the Korea Research Institute of Bioscience and Biotechnology (KRIBB) as a researcher.',
+    text: '🧬 Joined the AI-Bio Solution Team at the Korea Research Institute of Bioscience and Biotechnology (KRIBB) as a researcher.',
     link: { label: 'KRIBB', href: 'https://www.kribb.re.kr' },
   },
   {
@@ -311,7 +311,7 @@ export const vitae: VitaeSection[] = [
     items: [
       {
         period: 'Jan 2027 – Present',
-        title: 'AI Bio Solution Team, Korea Research Institute of Bioscience and Biotechnology (KRIBB)',
+        title: 'AI-Bio Solution Team, Korea Research Institute of Bioscience and Biotechnology (KRIBB)',
         detail: '**Position:** Researcher (Jan 2027 – Present)',
       },
       {
