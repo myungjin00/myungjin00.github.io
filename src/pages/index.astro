@@ -22,9 +22,9 @@ const selected = projects.filter(p => p.slug !== 'olfactory').map(p => {
 
 // the three areas the work falls into, each opening the project that shows it best
 const AREAS = [
-  { c: 'atom', t: 'Molecular representation learning', d: 'Graph-based models that read a molecule as atoms and as the substructures they form.', slug: 'sjoint' },
-  { c: 'green', t: 'Interpretable property prediction', d: 'Attention-based predictors whose weights point to the substructures behind each answer.', slug: 'magnet' },
+  { c: 'green', t: 'Molecular property prediction', d: 'Graph-based representation learning whose attention weights point to the substructures behind each prediction.', slug: 'sjoint' },
   { c: 'blue', t: 'Omics data analysis', d: 'Bulk and single-cell transcriptomes of cellular senescence and aging-related MASLD.', slug: 'masld' },
+  { c: 'atom', t: 'Drug repurposing', d: 'A knowledge-graph benchmark over 3,379 drugs and 935 diseases.', slug: 'repurposing' },
 ]
 ---
 <Base subnav={[
