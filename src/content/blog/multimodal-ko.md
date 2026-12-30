@@ -51,7 +51,7 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 
 기제 네 가지를, 표현할 수 있는 범위가 커지는 순서로.
 
-**이어붙이기 (concatenation).** 두 표현 벡터를 붙여서 MLP (multilayer perceptron)에 넣는다. 잘 되고, 비교의 표준 baseline으로 쓰인다. 한계는 상호작용을 위층이 처음부터 배워야 한다는 점이다.
+**이어붙이기 (concatenation).** 두 표현 벡터를 붙여서 MLP (multilayer perceptron)에 넣는다. 잘 되고, 비교의 표준 베이스라인으로 쓰인다. 한계는 상호작용을 위층이 처음부터 배워야 한다는 점이다.
 
 **gating.** 한 모달리티가 다른 모달리티의 차원마다 곱할 값을 만든다. 한 view가 옆에 나란히 서는 대신 다른 view의 feature를 조절하는 셈이다. 비용이 낮고, 이걸로 충분한 경우가 많다.
 
@@ -76,7 +76,7 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 
 흔한 실패 양상 다섯 가지.
 
-**(a) 모달리티 하나가 지배한다.** 모델이 센 view만 읽고 다른 쪽을 무시하는 것을 배우는데, 숫자는 그래도 올라간다. 센 view 혼자서도 좋았기 때문이다. 단일 모달리티 baseline을 같은 split, 같은 튜닝 예산으로 반드시 함께 학습해야 한다. 그게 없으면 multimodal 점수는 해석할 수 없고, "영상을 넣으니 좋아졌다"는 말이 실은 영상만이 유일하게 쓸 만한 입력이었다는 뜻일 수도 있다.
+**(a) 모달리티 하나가 지배한다.** 모델이 센 view만 읽고 다른 쪽을 무시하는 것을 배우는데, 숫자는 그래도 올라간다. 센 view 혼자서도 좋았기 때문이다. 단일 모달리티 베이스라인을 같은 split, 같은 튜닝 예산으로 반드시 함께 학습해야 한다. 그게 없으면 멀티모달 점수는 해석할 수 없고, "영상을 넣으니 좋아졌다"는 말이 실은 영상만이 유일하게 쓸 만한 입력이었다는 뜻일 수도 있다.
 
 **(b) 테스트 시점에 모달리티가 빠진다.** 임상 데이터에서 흔하다. 영상이 일부 환자에게만 있다. early fusion은 그대로 깨진다. intermediate fusion은 학습된 placeholder나 0을 채워야 하는데 그러면 표현의 분포가 틀어진다. late fusion은 성능이 서서히 떨어지고, 구조적으로 약한 쪽인데도 그 이유로 선택되는 경우가 많다.
 
@@ -84,7 +84,7 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 
 **(d) 정렬에는 짝지어진 데이터가 필요하고, 정작 희소한 게 그것이다.** 각 모달리티의 짝 없는 데이터는 보통 넘친다. 한 대상에서 둘 다 측정된 샘플은 그렇지 않다. 생물 쪽 멀티모달 연구의 규모를 제한하는 것은 구조보다 이쪽인 경우가 많다.
 
-**(e) baseline을 제대로 학습시켜야 한다.** multimodal 모델이 단일 모달리티 모델을 이긴 결과가 의미 있는 건, 단일 모달리티 모델도 같은 하이퍼파라미터 탐색, 같은 seed 수, 같은 split을 받았을 때뿐이다. 덜 학습된 baseline은 어떤 구조든 좋아 보이게 만들고, [허술한 split](../data-splitting-ko/)은 두 숫자를 모두 무의미하게 만든다.
+**(e) 베이스라인을 제대로 학습시켜야 한다.** 멀티모달 모델이 단일 모달리티 모델을 이긴 결과가 의미 있는 건, 단일 모달리티 모델도 같은 하이퍼파라미터 탐색, 같은 seed 수, 같은 split을 받았을 때뿐이다. 덜 학습된 베이스라인은 어떤 구조든 좋아 보이게 만들고, [허술한 split](../data-splitting-ko/)은 두 숫자를 모두 무의미하게 만든다.
 
 ## 정리
 
@@ -95,8 +95,8 @@ tags: [multimodal, fusion, cross-attention, representation learning]
 - 합치는 기제: 이어붙이기, gating, bilinear pooling, 그리고 **cross-attention** — $Q$는 한 view에서, $K$와 $V$는 다른 view에서. 입력 둘을 넣은 self-attention과 같은 연산이다
 - cross-attention은 비대칭이고, 요약끼리가 아니라 **원소 대 원소**로 작동한다
 - **contrastive 정렬**은 라벨 없이 공유 공간을 주고, 한 분자의 두 view면 positive pair가 공짜다
-- 실패 양상: 모달리티 하나의 지배, 테스트 시점의 결측, 상관만 있고 상보적이지 않은 view, 희소한 짝 데이터, 덜 학습된 단일 모달리티 baseline
-- **단일 모달리티 baseline 없이는 multimodal 점수를 해석할 수 없다**
+- 실패 양상: 모달리티 하나의 지배, 테스트 시점의 결측, 상관만 있고 상보적이지 않은 view, 희소한 짝 데이터, 덜 학습된 단일 모달리티 베이스라인
+- **단일 모달리티 베이스라인 없이는 멀티모달 점수를 해석할 수 없다**
 
 ## 참고
 

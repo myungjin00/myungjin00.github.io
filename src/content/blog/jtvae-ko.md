@@ -30,7 +30,7 @@ tags: [review, generative models, junction tree, molecular representation]
 ## 분자를 트리로 다시 쓰기
 
 <figure>
-<img src="/assets/fig/jtvae-treedecomp.png" alt="A molecule decomposed into clusters and the junction tree over them" width="2362" height="700">
+<img src="/assets/fig/jtvae-treedecomp.png" alt="클러스터로 분해한 분자와 그 위에 올린 junction tree" width="2362" height="700">
 <figcaption><b>트리 분해.</b> 고리와 결합이 클러스터가 되고, 원자를 공유하는 클러스터끼리 잇고, 그 클러스터 그래프의 spanning tree가 junction tree다. 분자는 바뀌지 않았다. 고리가 없는 형태로 다시 쓰였을 뿐이다.
 <br><span class="credit">Jin, Barzilay &amp; Jaakkola, <a href="https://arxiv.org/abs/1802.04364">Junction Tree Variational Autoencoder for Molecular Graph Generation</a>, ICML 2018 &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
@@ -49,14 +49,14 @@ tags: [review, generative models, junction tree, molecular representation]
 ## 잠재 벡터 둘, 디코더 둘
 
 <figure>
-<img src="/assets/fig/jtvae-paradigm.png" alt="The JT-VAE pipeline: decompose, encode tree and graph, decode tree, assemble" width="1146" height="1300">
+<img src="/assets/fig/jtvae-paradigm.png" alt="JT-VAE 전체 흐름: 분해, 트리와 그래프 인코딩, 트리 디코딩, 조립" width="1146" height="1300">
 <figcaption><b>전체 흐름.</b> 분자를 junction tree로 분해하고, 트리와 그래프를 각각 잠재 벡터 <i>z</i><sub>T</sub>·<i>z</i><sub>G</sub>로 인코딩한다. 디코딩은 <i>z</i><sub>T</sub>에서 트리를 복원한 뒤 <i>z</i><sub>G</sub>를 써서 node들을 다시 분자로 조립한다.
 <br><span class="credit">Jin, Barzilay &amp; Jaakkola, <a href="https://arxiv.org/abs/1802.04364">Junction Tree Variational Autoencoder for Molecular Graph Generation</a>, ICML 2018 &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
 
 **$z_T$는** *어떤 조각들이 어떻게 배치되는지*를 말하고, **$z_G$는** *실제로 어떻게 융합되는지* — 치환기가 고리의 어느 원자에 붙는지 — 를 말한다. 성격이 다른 정보이고, 둘을 분리해 둔 덕분에 디코더가 두 단계로 작동할 수 있다.
 
-**1단계, 트리 디코딩.** junction tree를 node 하나씩 생성한다. 각 node의 라벨은 학습 데이터에서 추출한 화학적으로 유효한 구성 요소(고리·결합·원자)의 고정된 vocabulary에서 고른다.
+**1단계, 트리 디코딩.** junction tree를 node 하나씩 생성한다. 각 node의 라벨은 학습 데이터에서 추출한 화학적으로 유효한 구성 요소 (고리·결합·원자)의 고정된 vocabulary에서 고른다.
 
 **2단계, 조립.** 인접한 두 트리 node에 대해 실제로 붙는 방법이 여럿이다. 점수 네트워크가 후보 붙임을 순위 매기고 가장 좋은 것을 고른다.
 
@@ -64,7 +64,7 @@ tags: [review, generative models, junction tree, molecular representation]
 
 ## 무엇에 쓰나
 
-생성 외에, 벌점 logP에 대한 잠재 공간 Bayesian 최적화와 제약 최적화를 한다. 벌점 logP는 이 분야에서 흔히 쓰는 벤치마크 목표값으로, 친유성에서 합성 난이도만큼을 깎은 값이다. 제약 최적화는 분자를 받아 Tanimoto 유사도(두 분자의 지문이 겹치는 정도) 한계 안에 머물면서 잠재 공간에서 움직인 뒤 디코딩하는 것이다. 두 번째는 약화학에서 흔한 작업 형태와 같다. *알아볼 수 없을 만큼 바꾸지는 말고 이 분자를 개선하라.*
+생성 외에, 벌점 logP에 대한 잠재 공간 Bayesian 최적화와 제약 최적화를 한다. 벌점 logP는 이 분야에서 흔히 쓰는 벤치마크 목표값으로, 친유성에서 합성 난이도만큼을 깎은 값이다. 제약 최적화는 분자를 받아 Tanimoto 유사도 (두 분자의 지문이 겹치는 정도) 한계 안에 머물면서 잠재 공간에서 움직인 뒤 디코딩하는 것이다. 두 번째는 약화학에서 흔한 작업 형태와 같다. *알아볼 수 없을 만큼 바꾸지는 말고 이 분자를 개선하라.*
 
 ## 무엇으로, 무엇과 비교해 시험했나
 

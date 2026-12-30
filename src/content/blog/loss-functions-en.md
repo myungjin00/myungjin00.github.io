@@ -135,7 +135,7 @@ The temperature therefore changes which negatives the model is trained on, and s
 
 ### Negatives come from the batch
 
-In the NT-Xent form there is no negative sampler: the negatives are simply the other items in the batch. Batch 256 gives 510 negatives per anchor, batch 32 gives 62, and a denominator with 62 candidates is an easy task — even a weak encoder picks the positive, the loss falls, and little is learned. **The loss and the batch size are not independent hyperparameters**, which is why contrastive methods ask for batches far larger than supervised training needs, and why variants that keep a queue of past embeddings exist at all. It also means the batch-size and learning-rate coupling from [the training loop](../training-basics-en/) is doing double duty here.
+In the NT-Xent form there is no negative sampler: the negatives are simply the other items in the batch. Batch 256 gives 510 negatives per anchor, batch 32 gives 62, and a denominator with 62 negatives is an easy task — even a weak encoder picks the positive, the loss falls, and little is learned. **The loss and the batch size are not independent hyperparameters**, which is why contrastive methods ask for batches far larger than supervised training needs, and why variants that keep a queue of past embeddings exist at all. It also means the batch-size and learning-rate coupling from [the training loop](../training-basics-en/) is doing double duty here.
 
 ### Two views, not two augmentations
 

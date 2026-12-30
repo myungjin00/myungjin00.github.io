@@ -34,7 +34,7 @@ Read the last column again. <mark class="blue">Four of these **cut** the molecul
 
 After BRICS you hold seven disconnected pieces, and whatever the whole molecule was doing is gone — a model given the pieces cannot recover how they were arranged. That is the cost [HDN-DDI](../hdn-ddi-en/) is written against, and its answer is to keep the levels in one graph.
 
-A junction tree does something different: each ring and each bond becomes a node, overlapping atoms become the edges, and the result is a **tree covering the same molecule**. Nothing is thrown away, and the cycles are gone — the motivation in the junction-tree VAE, since a tree is easier to generate one node at a time than a graph with rings in it.
+A junction tree does something different: each ring and each non-ring bond becomes a node, overlapping atoms become the edges, and the result is a **tree covering the same molecule**. Nothing is thrown away, and the cycles are gone — the motivation in the junction-tree VAE, since a tree is easier to generate one node at a time than a graph with rings in it.
 
 ## Typical uses
 

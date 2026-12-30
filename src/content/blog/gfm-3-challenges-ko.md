@@ -20,7 +20,7 @@ tags: [review, graph foundation models, heterogeneity, over-smoothing, transfer 
 3장은 천 단어쯤이다. 세 문제와 지금 쓰이는 해법을 짚고, 방법 자체는 5·6·7장으로 넘긴다. 뒤의 세 방법 목록이 답하려는 질문이 이 장에서 세워진다.
 
 <figure>
-<img src="/assets/fig/gfm-challenges.png" alt="Feature, structure and task heterogeneity across graph domains" width="1880" height="1471" loading="lazy">
+<img src="/assets/fig/gfm-challenges.png" alt="그래프 도메인 사이의 feature·structure·task 이질성" width="1880" height="1471" loading="lazy">
 <figcaption><b>그래프가 하나로 묶이지 않는 세 가지 방식.</b> <b>(a)</b> node feature는 데이터셋마다 길이조차 다르다. 분자와 인용 네트워크가 다른 건 물론이고 인용 네트워크 둘끼리도 다르다. <b>(b)</b> 벤젠 고리와 triadic closure는 둘 다 반복되는 motif지만 뜻이 전혀 다르다. <b>(c)</b> node·link·graph task는 각각 다른 지식을 요구한다.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 3</span></figcaption>
 </figure>
@@ -61,7 +61,7 @@ node classifier는 국소성에 기대고 graph classifier는 전역 요약이 �
 
 <mark class="blue">각 절은 지금의 해법이 문제를 완화할 뿐 풀지는 못한다는 평가로 끝난다.</mark> 이 장이 직접 적은 평가는 다음과 같다.
 
-- feature 이질성 — 해법들이 도메인 지식이나 손으로 만든 대응 규칙에 기대거나 확장성 병목을 들여오는 경우가 많다. 절대값 대신 상대적 정보로 inductive feature를 만드는 GraphAny를 유망한 방향으로 들지만, 범용적이고 적응적인 해법은 아직 열려 있다
+- feature 이질성 — 해법들이 도메인 지식이나 손으로 만든 대응 규칙에 기대거나 확장성 병목을 들여오는 경우가 많다. 절대적 정보 대신 상대적 정보로 inductive feature를 만드는 GraphAny를 유망한 방향으로 들지만, 범용적이고 적응적인 해법은 아직 열려 있다
 - structure 이질성 — 구조를 고려한 augmentation, graph prompt tuning, 구조 codebook도 실제 그래프 구조 전체를 감당하는 데는 아직 힘겨워한다
 - task 이질성 — explicit·implicit alignment가 있어도, task 종류를 자유롭게 넘나드는 universal GFM은 여전히 어렵고 대체로 안 풀린 목표다
 

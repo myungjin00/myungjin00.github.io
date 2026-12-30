@@ -22,7 +22,7 @@ The imbalance from [the last part](../learning-paradigms-en/) is the starting po
 It splits into two stages.
 
 <figure>
-<svg viewBox="0 0 540 196" role="img" aria-label="Pre-training on a large unlabeled corpus, then fine-tuning the same encoder on small labeled tasks.">
+<svg viewBox="0 0 540 196" role="img" aria-label="Pre-training on a large unlabelled corpus, then fine-tuning the same encoder on small labelled tasks.">
   <g fill="none" stroke="#D3D8CE"><rect x="16" y="24" width="228" height="148" rx="6"/><rect x="296" y="24" width="228" height="148" rx="6"/></g>
   <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E4A39"><text x="30" y="46">1. pre-training</text><text x="310" y="46">2. fine-tuning</text></g>
   <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#6E7873">

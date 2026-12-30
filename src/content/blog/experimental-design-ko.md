@@ -70,7 +70,7 @@ single-cell에서 중요한 숫자는 **세포 수가 아니라 개체 수**다.
 ~ batch + condition
 ```
 
-design matrix에 항 하나가 더 붙고, 조건 추정치는 이제 batch *안에서의* 조건 효과가 된다. 이 공식이 실제로 어디에 들어가는지는 [차등 발현 도구 글](../de-tools-ko/)에서 다룬다. 무작위화는 블록으로 묶을 생각조차 못 한 것들(plate 위의 샘플 순서, 어느 날 해부했는지)을 조건과 나란히 가지 않고 무관하게 흩어지도록 만들어 처리한다.
+design matrix에 항 하나가 더 붙고, 조건 추정치는 이제 batch *안에서의* 조건 효과가 된다. 이 공식이 실제로 어디에 들어가는지는 [차등 발현 도구 글](../de-tools-ko/)에서 다룬다. 무작위화는 블록으로 묶을 생각조차 못 한 것들 (plate 위의 샘플 순서, 어느 날 해부했는지)을 조건과 나란히 가지 않고 무관하게 흩어지도록 만들어 처리한다.
 
 블록 설계는 샘플을 처리하기 전에 계획하면 추가 비용이 거의 없다. 비용은 계획 단계에 있다.
 
@@ -86,12 +86,12 @@ design matrix에 항 하나가 더 붙고, 조건 추정치는 이제 batch *안
 
 <figure>
 <img src="/assets/fig/confounding.svg" alt="샘플을 batch에 나누는 세 가지 방식과, 각각에서 2,000번 시뮬레이션해 추정한 조건 효과" loading="lazy" />
-<figcaption><b>복구 불가능한 건 완전 confounding뿐이고, 운이 나빠서가 아니라 산수 때문에 불가능하다.</b> 샘플 24개를 batch 4개에 나누고, 참 조건 효과는 1.0, batch 이동은 ±2 정도로 두고 배열마다 2,000번씩 돌렸다. balanced block에서는 batch를 모델에 넣든 말든 추정값이 1.00 ± 0.21이다. 부분 confounding에서는 batch를 무시하면 1.01 ± 1.07이고 <code>~ batch + condition</code>을 넣으면 1.01 ± 0.24로 좁아진다. 모델이 정밀도를 되찾는다. 완전 confounding에서는 조건 칸이 batch 칸들의 조합이라 design matrix의 rank가 5여야 하는데 4다. 추정값은 0.71 ± 1.60으로 돌아오고, 참값의 20% 안에 들어오는 실험은 열 번에 한 번이다.</figcaption>
+<figcaption><b>복구 불가능한 건 완전 confounding뿐이고, 운이 나빠서가 아니라 산수 때문에 불가능하다.</b> 샘플 24개를 batch 4개에 나누고, 참 조건 효과는 1.0, batch 이동은 ±2 정도로 두고 배열마다 2,000번씩 돌렸다. 균형 블록에서는 batch를 모델에 넣든 말든 추정값이 1.00 ± 0.21이다. 부분 confounding에서는 batch를 무시하면 1.01 ± 1.07이고 <code>~ batch + condition</code>을 넣으면 1.01 ± 0.24로 좁아진다. 모델이 정밀도를 되찾는다. 완전 confounding에서는 조건 칸이 batch 칸들의 조합이라 design matrix의 rank가 5여야 하는데 4다. 추정값은 0.71 ± 1.60으로 돌아오고, 참값의 20% 안에 들어오는 실험은 열 번에 한 번이다.</figcaption>
 </figure>
 
 batch 보정 도구로 이 경우가 해결되지는 않는다. <mark>완전히 confounding된 설계에 batch 보정을 걸면 batch와 함께 생물학도 지워진다. 보정이 하는 일 자체가 batch들을 똑같아 보이게 만드는 것이고, 여기서 batch가 곧 조건이기 때문이다.</mark> 돌아오는 건 보고 싶던 효과가 의도적으로 지워진 행렬이고, 겉보기는 전보다 깔끔하다.
 
-Nygaard et al. (2016)은 부분적으로 confounding된 설계에 대해 이와 맞닿은 지적을 했다. batch를 모델에 넣는 대신 전처리 단계에서 batch effect를 제거하고 나서 검정하면 거짓 양성이 늘어난다. 자유도를 이미 썼다는 사실을 검정이 모르기 때문이다. batch는 모델에 넣을 것. 데이터를 손봐 놓고 손봤다는 걸 잊지 말 것.
+Nygaard et al. (2016)은 부분적으로 confounding된 설계에 대해 이와 맞닿은 지적을 했다. batch를 모델에 넣는 대신 전처리 단계에서 배치 효과를 제거하고 나서 검정하면 거짓 양성이 늘어난다. 자유도를 이미 썼다는 사실을 검정이 모르기 때문이다. batch는 모델에 넣을 것. 데이터를 손봐 놓고 손봤다는 걸 잊지 말 것.
 
 ## 남이 만든 설계를 읽기
 
@@ -118,7 +118,7 @@ Nygaard et al. (2016)은 부분적으로 confounding된 설계에 대해 이와 
 ~ subject + condition
 ```
 
-주의할 점은 늘 보던 것들이다. 짝 정보는 기록되어 있어야 쓸 수 있는데 공개 데이터에서는 빠져 있는 일이 잦다. 그리고 자유도를 쓰기 때문에 짝이 아주 적을 때는 손해를 보지만, 개체 간 효과가 큰 데이터라면 대개 짝을 써서 얻는 것이 더 크다.
+주의할 점은 늘 보던 것들이다. 짝 정보는 기록되어 있어야 쓸 수 있는데 공개 데이터에서는 빠져 있는 일이 잦다. 그리고 자유도를 쓰기 때문에 짝이 아주 적을 때는 얻는 것보다 잃는 것이 클 수 있지만, 개체 간 효과가 큰 데이터라면 대개 짝을 써서 얻는 것이 더 크다.
 
 ## 정리
 
@@ -137,6 +137,6 @@ Nygaard et al. (2016)은 부분적으로 confounding된 설계에 대해 이와 
 
 - Schurch et al., [How many biological replicates are needed in an RNA-seq experiment and which differential expression tool should you use?](https://doi.org/10.1261/rna.053959.115), *RNA* (2016) — 조건당 반복 48개로 반복 개수 문제를 실측으로 따진 연구
 - Liu, Zhou & White, [RNA-seq differential expression studies: more sequence or more replication?](https://doi.org/10.1093/bioinformatics/btt688), *Bioinformatics* (2014) — DE에서는 반복이 깊이를 이긴다
-- Leek et al., [Tackling the widespread and critical impact of batch effects in high-throughput data](https://doi.org/10.1038/nrg2825), *Nat. Rev. Genet.* (2010) — batch effect가 무엇을 하고 왜 설계가 먼저인가
+- Leek et al., [Tackling the widespread and critical impact of batch effects in high-throughput data](https://doi.org/10.1038/nrg2825), *Nat. Rev. Genet.* (2010) — 배치 효과가 무엇을 하고 왜 설계가 먼저인가
 - Nygaard, Rødland & Hovig, [Methods that remove batch effects while retaining group differences may lead to exaggerated confidence in downstream analyses](https://doi.org/10.1093/biostatistics/kxv027), *Biostatistics* (2016) — 검정 전에 batch를 제거하면 거짓 양성이 늘어나는 이유
 - Johnson, Li & Rabinovic, [Adjusting batch effects in microarray expression data using empirical Bayes methods](https://doi.org/10.1093/biostatistics/kxj037), *Biostatistics* (2007) — `ComBat`과 그것이 요구하는 가정

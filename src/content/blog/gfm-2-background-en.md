@@ -39,7 +39,7 @@ In the chapter's account, each era addresses limits of the one before it, and th
 
 ## What a foundation model is, as this chapter defines it
 
-The term was popularised by Stanford's institute for human-centred artificial intelligence, and the usual architecture is the transformer: self-attention to capture long-range dependencies, scaled to billions of parameters. GPT, BERT, PaLM and LLaMA on the language side; CLIP and DALL·E for vision-language.
+The term was popularised by Stanford's Institute for Human-Centered Artificial Intelligence, and the usual architecture is the transformer: self-attention to capture long-range dependencies, scaled to billions of parameters. GPT, BERT, PaLM and LLaMA on the language side; CLIP and DALL·E for vision-language.
 
 The capability claim has three parts. Pretraining on large, diverse data yields semantic, syntactic and structural knowledge that transfers through fine-tuning, prompting or instruction tuning. In-context learning lets a model take on a new task from the input prompt alone, with no gradient update. And as models scale in size and data, they begin to show **emergent behaviours** — capabilities neither programmed nor visible in smaller models, with logical reasoning, chain-of-thought generation and tool use given as the examples.
 

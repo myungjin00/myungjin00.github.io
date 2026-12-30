@@ -33,7 +33,7 @@ Three mice, one library each, is **n = 3**. One mouse, sequenced three times, is
 | --- | --- | --- |
 | what differs | a different individual, animal, donor, culture | the same material, measured again |
 | what it estimates | biological variation in the population | measurement error of the protocol |
-| counts toward n | yes | no |
+| counts towards n | yes | no |
 | example | 3 mice, 1 library each | 1 mouse, 3 libraries |
 | more of them buys | a defensible inference about the group | a tighter estimate for that one sample |
 

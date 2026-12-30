@@ -39,11 +39,11 @@ single-cell은 둘이 정면으로 겹치는 거의 유일한 영역이다.
 | 자료 구조 (data structure) | `Seurat` 객체 | `AnnData` |
 | 스타일 | 각 단계가 객체를 반환 | 객체를 제자리에서 수정 |
 | 그림 | ggplot2 기반, 손보기 쉬움 | matplotlib 기반 |
-| 큰 데이터 | 기본은 메모리, Seurat v5부터 BPCells로 디스크에 둘 수 있음 | 행렬을 디스크에 둘 수 있음(`backed` 모드) |
+| 큰 데이터 | 기본은 메모리, Seurat v5부터 BPCells로 디스크에 둘 수 있음 | 행렬을 디스크에 둘 수 있음 (`backed` 모드) |
 | 배치 통합 (batch integration) | Seurat anchors, Harmony | Harmony, scVI, BBKNN |
 | 생태계 | Bioconductor와 자연스럽게 연결 | 딥러닝 도구와 자연스럽게 연결 |
 
-표준 single-cell 파이프라인 — 정규화, 변동 큰 유전자 선택, PCA (principal component analysis), 이웃 그래프, 클러스터링 — 은 양쪽이 거의 같은 모양으로 읽힌다.
+표준 single-cell 파이프라인 — 정규화, 변동 큰 유전자 선택, PCA (principal component analysis), 이웃 그래프, 군집화 — 은 양쪽이 거의 같은 모양으로 읽힌다.
 
 ```r
 # Seurat
@@ -53,9 +53,9 @@ obj <- FindNeighbors(obj, dims = 1:30) |> FindClusters(resolution = 0.5)
 
 ```python
 # Scanpy — 같은 흐름
-sc.pp.normalize_total(ad); sc.pp.log1p(ad)
-sc.pp.highly_variable_genes(ad); sc.pp.pca(ad)
-sc.pp.neighbors(ad, n_pcs=30); sc.tl.leiden(ad, resolution=0.5)
+sc.pp.normalize_total(adata); sc.pp.log1p(adata)
+sc.pp.highly_variable_genes(adata); sc.pp.pca(adata)
+sc.pp.neighbors(adata, n_pcs=30); sc.tl.leiden(adata, resolution=0.5)
 ```
 
 ## 객체 안을 열어 보면
@@ -137,11 +137,11 @@ library(reticulate)
 sc <- import("scanpy")
 ```
 
-R에서 Python을, Python에서 R을(`rpy2`) 부를 수 있다. 편하지만 **환경이 꼬이기 쉽다.** 특히 conda와 섞이면 충돌을 디버깅하기 어렵다.
+R에서 Python을, Python에서 R을 (`rpy2`) 부를 수 있다. 편하지만 **환경이 꼬이기 쉽다.** 특히 conda와 섞이면 충돌을 디버깅하기 어렵다.
 
 **3. 한쪽 구현으로 통일**
 
-PyDESeq2처럼 재구현이 있으면 언어를 넘지 않아도 된다. 다만 [앞 글](../de-tools-ko/)에서 말했듯 기능이 완전히 같지는 않다.
+PyDESeq2처럼 재구현이 있으면 언어를 넘지 않아도 된다. 다만 [차등 발현 도구 글](../de-tools-ko/)에서 말했듯 기능이 완전히 같지는 않다.
 
 > 파이프라인이 길어질수록 파일 교환이 안전하다. 중간 파일마다 어느 단계의 결과인지가 그대로 남기 때문이다.
 

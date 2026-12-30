@@ -1,7 +1,7 @@
 ---
 title: "학습 루프: learning rate, 스케줄, 그리고 멈추는 시점"
 date: 2024-10-18
-description: "한 step에서 실제로 벌어지는 일 · epoch·batch·iteration을 제대로 세는 법 · learning rate를 어디서 출발할까 · optimiser·스케줄·batch 크기 · early stopping, seed, 그리고 알아둘 만한 고장 다섯 가지"
+description: "한 step에서 실제로 벌어지는 일 · 에폭 (epoch)·batch·iteration을 제대로 세는 법 · learning rate를 어디서 출발할까 · optimiser·스케줄·batch 크기 · early stopping, seed, 그리고 알아둘 만한 고장 다섯 가지"
 category: concept
 updated: 2026-12
 lang: ko
@@ -48,9 +48,9 @@ for x, target in loader:                                  # loader를 한 바퀴
 | --- | --- |
 | **batch** | gradient를 평균해서 업데이트 **한 번**을 만드는 표본 집합 |
 | **iteration** (step) | optimiser 업데이트 한 번 — batch 하나가 들어가고 `opt.step()` 하나가 나온다 |
-| **epoch** (에폭) | 학습셋을 한 바퀴 전부 도는 것 |
+| **에폭** (epoch) | 학습셋을 한 바퀴 전부 도는 것 |
 
-그래서 산수는 이렇다. epoch당 iteration 수 = ⌈N / B⌉, N은 학습셋 크기, B는 batch 크기.
+그래서 산수는 이렇다. 에폭당 iteration 수 = ⌈N / B⌉, N은 학습셋 크기, B는 batch 크기.
 
 ```python
 import math, torch
@@ -64,14 +64,14 @@ print("ceil(10000/32) =", math.ceil(10_000 / 32))      # 313
 print("iterations in 50 epochs:", 50 * len(loader))    # 15650
 ```
 
-표본 10,000개에 batch 32면 312가 아니라 **313**이다. 마지막 batch는 16개만 든 짧은 것이다 (`drop_last=True`로 버리면 312가 된다). <mark>50 epoch을 돌리면 모델이 50번 업데이트되는 게 아니라 15,650번 업데이트된다.</mark>
+표본 10,000개에 batch 32면 312가 아니라 **313**이다. 마지막 batch는 16개만 든 짧은 것이다 (`drop_last=True`로 버리면 312가 된다). <mark>50 에폭을 돌리면 모델이 50번 업데이트되는 게 아니라 15,650번 업데이트된다.</mark>
 
 <figure>
-<img src="/assets/fig/epoch-batch-iteration.svg" alt="Batches, iterations and epochs counted for 10,000 samples at batch size 32" loading="lazy" />
-<figcaption><b>epoch 하나를 세어 보면.</b> batch는 312개가 아니라 313개이고 마지막 하나는 절반만 찼다. scheduler나 patience를 어느 단위로 세느냐에 따라 같은 학습이 50번이 되기도 하고 15,650번이 되기도 한다.</figcaption>
+<img src="/assets/fig/epoch-batch-iteration.svg" alt="표본 10,000개를 batch 크기 32로 돌릴 때 세어 본 batch, iteration, 에폭" loading="lazy" />
+<figcaption><b>에폭 하나를 세어 보면.</b> batch는 312개가 아니라 313개이고 마지막 하나는 절반만 찼다. scheduler나 patience를 어느 단위로 세느냐에 따라 같은 학습이 50번이 되기도 하고 15,650번이 되기도 한다.</figcaption>
 </figure>
 
-scheduler와 early stopping은 둘 중 한 단위로 세므로 이 구분이 그대로 결과를 바꾼다. epoch마다 한 번 밟을 생각으로 만든 scheduler를 iteration마다 밟으면 313배 빠르게 감쇠한다.
+scheduler와 early stopping은 둘 중 한 단위로 세므로 이 구분이 그대로 결과를 바꾼다. 에폭마다 한 번 밟을 생각으로 만든 scheduler를 iteration마다 밟으면 313배 빠르게 감쇠한다.
 
 ## learning rate
 
@@ -175,24 +175,24 @@ plt.xlabel("epoch"); plt.ylabel("learning rate"); plt.legend()
 # warmup  epoch 0/5/30/50/99: 2.00e-04 1.00e-03 1.00e-03 1.00e-03 1.00e-03
 ```
 
-찍힌 숫자가 곧 모양이다. step은 1e-3을 평평하게 유지하다 epoch 30·60·90에서 10배씩 떨어져 1e-6으로 끝난다. cosine은 기준값에서 서서히 벗어나고 (5 epoch 뒤 9.94e-4), 중간 지점에서 정확히 절반이며, 2.47e-7로 끝난다. warmup은 기준값의 1/5에서 시작해 epoch 4에 기준값에 닿고, 실제 학습이라면 거기서 cosine으로 넘긴다.
+찍힌 숫자가 곧 모양이다. step은 1e-3을 평평하게 유지하다 에폭 30·60·90에서 10배씩 떨어져 1e-6으로 끝난다. cosine은 기준값에서 서서히 벗어나고 (5 에폭 뒤 9.94e-4), 중간 지점에서 정확히 절반이며, 2.47e-7로 끝난다. warmup은 기준값의 1/5에서 시작해 에폭 4에 기준값에 닿고, 실제 학습이라면 거기서 cosine으로 넘긴다.
 
 **warmup이 있는 이유는 첫 수백 번의 업데이트가 가장 위험하기 때문이다.** weight가 무작위라 초기 gradient가 크고, Adam이 들고 있는 gradient 평균·제곱 크기 추정치는 batch 몇 개로 만든 것이라 그것이 지시하는 파라미터별 스케일링은 noise다. 크고 스케일도 엉망인 gradient에 전속력 step을 밟으면 weight가 회복 불가능한 자리로 튕겨 나갈 수 있다. 수백 iteration 동안 올려 주는 비용은 작고, 이 고장 유형을 막아 준다. 그리고 batch가 클수록 더 필요해진다.
 
-**cosine 감쇠가 흔한 기본값인 이유**는 경계 지점을 고를 필요가 없고, optimiser가 떨어질 절벽이 없고, 마지막 epoch들이 해를 가다듬을 만큼 충분히 작게 끝나기 때문이다.
+**cosine 감쇠가 흔한 기본값인 이유**는 경계 지점을 고를 필요가 없고, optimiser가 떨어질 절벽이 없고, 마지막 에폭들이 해를 가다듬을 만큼 충분히 작게 끝나기 때문이다.
 
-실전에서 자주 틀리는 것 하나. 위 코드는 `sched.step()`을 epoch마다 한 번 밟는다. warmup은 단위가 iteration이므로 보통 iteration마다 밟는다.
+실전에서 자주 틀리는 것 하나. 위 코드는 `sched.step()`을 에폭마다 한 번 밟는다. warmup은 단위가 iteration이므로 보통 iteration마다 밟는다.
 
 ## batch 크기
 
-batch 크기는 gradient의 noise를 메모리와 실제 걸리는 시간과 맞바꾼다. batch 크기가 처리량에 무엇을 하는지, 그리고 epoch을 더 빨리 끝내는 방법은 [학습을 빠르게 돌리기](../training-speed-ko/)에 있다.
+batch 크기는 gradient의 noise를 메모리와 실제 걸리는 시간과 맞바꾼다. batch 크기가 처리량에 무엇을 하는지, 그리고 에폭을 더 빨리 끝내는 방법은 [학습을 빠르게 돌리기](../training-speed-ko/)에 있다.
 
 | batch가 클 때 | batch가 작을 때 |
 | --- | --- |
-| gradient 추정이 덜 흔들린다 | 추정이 더 흔들리고, 그게 약한 정규화 (regularization)가 된다 |
-| GPU를 잘 채워서 epoch당 빠르다 | GPU가 비고 느리다 |
+| gradient 추정이 덜 흔들린다 | 추정이 더 흔들리고, 그게 약한 정규화 (regularisation)가 된다 |
+| GPU를 잘 채워서 에폭당 빠르다 | GPU가 비고 느리다 |
 | 메모리를 많이 쓴다 — 한계는 보통 여기서 온다 | 어디서든 돌아간다 |
-| epoch당 업데이트 수가 적다 | epoch당 업데이트 수가 많다 |
+| 에폭당 업데이트 수가 적다 | 에폭당 업데이트 수가 많다 |
 
 batch가 크면 gradient가 더 믿을 만하므로 그만큼 큰 step을 밟을 여유가 생긴다. 대략의 규칙은 **선형 스케일링, 즉 batch 크기를 k배 하면 learning rate도 k배 하는 것**이다 (이 규칙이 확인된 조건대로 warmup과 함께 쓴다). SGD에서는 꽤 넓은 범위에서 성립하고, Adam에서는 √k를 쓰는 사람이 많다. 어느 쪽이든 법칙이 아니라 확인해 볼 출발점이다.
 
@@ -219,9 +219,9 @@ print("micro-batches:", i + 1, "| optimiser steps:", steps)   # 8 | 1
 
 ## 언제 멈추나
 
-training loss는 사실상 끝없이 떨어진다. 표현력이 충분한 모델은 epoch만 넉넉하면 [학습셋을 통째로 외운다](../ml-and-dl-ko/). 그래서 언제 멈출지는 training loss가 알려주지 못한다. validation loss는 알려준다. 떨어지다 바닥을 치고 다시 올라가는데, 그 바닥의 weight를 쓰면 된다.
+training loss는 사실상 끝없이 떨어진다. 표현력이 충분한 모델은 에폭만 넉넉하면 [학습셋을 통째로 외운다](../ml-and-dl-ko/). 그래서 언제 멈출지는 training loss가 알려주지 못한다. validation loss는 알려준다. 떨어지다 바닥을 치고 다시 올라가는데, 그 바닥의 weight를 쓰면 된다.
 
-**early stopping with patience**가 그걸 자동으로 한다. `patience`는 새 최저값이 안 나와도 참아 주는 연속 validation 횟수다. epoch마다 한 번 검증한다면 patience 5는 개선 없는 epoch 다섯 번을 뜻한다.
+**early stopping with patience**가 그걸 자동으로 한다. `patience`는 새 최저값이 안 나와도 참아 주는 연속 validation 횟수다. 에폭마다 한 번 검증한다면 patience 5는 개선 없는 에폭 다섯 번을 뜻한다.
 
 ```python
 val_loss = [0.70, 0.52, 0.41, 0.38, 0.39, 0.37, 0.40, 0.41, 0.43, 0.44, 0.46]
@@ -241,9 +241,9 @@ print(f"restore epoch {best_epoch} (val {best}), not epoch {epoch} (val {val_los
 # restore epoch 5 (val 0.37), not epoch 10 (val 0.46)
 ```
 
-주석 처리된 `torch.save`가 핵심이다. **마지막 checkpoint가 아니라 가장 좋았던 checkpoint를 되살린다.** 구조상 멈추는 시점은 최적 모델이 나오고 `patience` epoch이 지난 뒤이므로, 루프가 끝난 순간 메모리에 있는 weight는 최적 모델보다 `patience` epoch 뒤의 것이고, 그 사이 어느 epoch도 최적을 넘지 못했다. 위 예에서 마지막 모델은 0.46, 실제로 써야 할 모델은 0.37이다.
+주석 처리된 `torch.save`가 핵심이다. **마지막 checkpoint가 아니라 가장 좋았던 checkpoint를 되살린다.** 구조상 멈추는 시점은 최적 모델이 나오고 `patience` 에폭이 지난 뒤이므로, 루프가 끝난 순간 메모리에 있는 weight는 최적 모델보다 `patience` 에폭 뒤의 것이고, 그 사이 어느 에폭도 최적을 넘지 못했다. 위 예에서 마지막 모델은 0.46, 실제로 써야 할 모델은 0.37이다.
 
-두 가지 더. `patience`는 스케줄과 상호작용한다. cosine 스케줄에서 일찍 멈추면 learning rate가 감쇠하기 전에 멈춘 것이므로, 스케줄 길이는 실제로 쓸 epoch 예산에 맞춰야 한다. 그리고 epoch을 고르는 세트는 validation set이고 test set이 아니다. [test set이 epoch을 고르는 순간 그것은 더 이상 test set이 아니다](../evaluation-protocol-ko/).
+두 가지 더. `patience`는 스케줄과 상호작용한다. cosine 스케줄에서 일찍 멈추면 learning rate가 감쇠하기 전에 멈춘 것이므로, 스케줄 길이는 실제로 쓸 에폭 예산에 맞춰야 한다. 그리고 에폭을 고르는 세트는 validation set이고 test set이 아니다. [test set이 에폭을 고르는 순간 그것은 더 이상 test set이 아니다](../evaluation-protocol-ko/).
 
 ## 정규화, 짧게
 
@@ -271,7 +271,7 @@ seed를 심어야 하는 생성기가 하나가 아니라 세 개다. Python의 
 - **손실이 NaN이다.** 가장 흔한 원인은 너무 높은 learning rate다. 10으로 나눠서 다시 돌려 본다. 아니면 손실 어딘가의 `log(0)`이나 0으로 나누기인데, 확률을 기대하는 함수에 raw logit을 넣었을 때가 많다.
 - **손실이 첫 step부터 평평하다.** learning rate가 한참 낮거나, 아무것도 연결이 안 된 것이다. `opt.zero_grad()`와 `loss.backward()` 순서가 뒤바뀜, optimiser에 안 들어간 파라미터, 풀어 줄 생각이었는데 동결된 encoder. 라벨이 섞였거나 어긋난 경우도 똑같이 보인다. 손실이 우연 수준에 앉아서 움직이지 않는다.
 - **training loss가 validation loss보다 훨씬 낮다.** 과적합이다. 데이터 늘리기, 증강, weight decay, dropout, 더 일찍 멈추기, 표현력 줄이기 — [과적합에 흔히 쓰는 처방이다](../ml-and-dl-ko/).
-- **validation loss가 training loss보다 낮다.** 보통 버그가 아니다. dropout은 학습 중에만 켜져 있어서 training 숫자가 불리하고, training loss는 epoch 내내 평균 낸 값인데 validation은 그 epoch이 끝난 뒤 더 좋아진 weight로 재기 때문이다.
+- **validation loss가 training loss보다 낮다.** 보통 버그가 아니다. dropout은 학습 중에만 켜져 있어서 training 숫자가 불리하고, training loss는 에폭 내내 평균 낸 값인데 validation은 그 에폭이 끝난 뒤 더 좋아진 weight로 재기 때문이다.
 - **메모리 부족** (OOM, out of memory). batch 크기를 줄이고, 실효 batch는 gradient accumulation으로 되찾고, 아니면 [mixed precision](../training-speed-ko/)으로 바꾼다. AMP (automatic mixed precision)는 활성값을 16비트로 들고 있어서 보통 활성값 메모리가 절반 가까이 준다.
 
 여기까지는 손실이 맞다는 가정 위에 있다. [모델에게 실제로 무엇을 시키고 있는가](../loss-functions-ko/)는 별개의 선택이고, 과제를 규정하는 것이 그쪽이다.
@@ -279,7 +279,7 @@ seed를 심어야 하는 생성기가 하나가 아니라 세 개다. Python의 
 ## 정리
 
 - 한 step은 forward → 손실 → backward → 업데이트, 그리고 그 앞에 `opt.zero_grad()`
-- epoch당 iteration = ⌈N / B⌉. 표본 10,000개에 batch 32면 313 iteration, 50 epoch이면 15,650번 업데이트
+- 에폭당 iteration = ⌈N / B⌉. 표본 10,000개에 batch 32면 313 iteration, 50 에폭이면 15,650번 업데이트
 - learning rate는 gradient에 곱하는 수. 너무 크면 튀거나 NaN, 너무 작으면 도착하지 못한다
 - 처음부터 학습은 1e-3, 파인튜닝은 1e-4에서 출발하고, batch 크기가 다른 논문의 값은 그대로 옮겨 쓸 수 없다
 - 흔한 기본값은 AdamW. warmup이 첫 수백 step을 보호하고, 나머지는 cosine 감쇠가 맡는다

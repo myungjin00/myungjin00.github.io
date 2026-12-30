@@ -80,7 +80,7 @@ The paper's rationale is stated as a hypothesis: the degree to which *different*
 
 ## Scale, and the rationale
 
-Applied to **321,605 unannotated compounds**, of which **321,596** came back with something: roughly **2.89 million** predicted category assignments in total. Each prediction comes with its **most similar compound (MSC)** — the annotated molecule that drove it — so each prediction can be traced back to the compound behind it.
+The framework was applied to **321,605 unannotated compounds**, and **321,596** of them came back with something: roughly **2.89 million** predicted category assignments in total. Each prediction comes with its **most similar compound (MSC)** — the annotated molecule that drove it — so each prediction can be traced back to the compound behind it.
 
 ## What it was measured against
 
@@ -108,7 +108,7 @@ The paper's stated claim is superiority in the *balance* of the two.
 
 Two details of the comparison. iSEA has no entry for the two harder tasks because it averages three fingerprints over
 a thousand permutations for every drug–class pair and the authors judged it infeasible for a label space of
-this size; its one number was **quoted from the original paper rather than re-run**. And the
+this size; its one result was **quoted from the original paper rather than re-run**. And the
 single-representation control is EC1024, chosen as representative because ECFP performed comparably to most other representations in the paper's single-representation analysis.
 
 ## Limitations noted by the authors

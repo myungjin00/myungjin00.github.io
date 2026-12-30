@@ -27,7 +27,7 @@ tags: [linux, shell]
 정상 출력과 오류가 **따로** 흐른다는 점이 중요하다. <mark>그래서 출력을 파일로 보내도 오류는 여전히 화면에 뜬다.</mark>
 
 <figure>
-<img src="/assets/fig/linux-streams.svg" alt="One input stream and two output streams, and a chain of commands joined by pipes" loading="lazy" />
+<img src="/assets/fig/linux-streams.svg" alt="들어가는 통로 하나와 나오는 통로 둘, 그리고 pipe로 이어 붙인 명령들" loading="lazy" />
 <figcaption><b>들어가는 길 하나, 나오는 길 둘.</b> 결과는 stdout으로, 불평은 stderr로 나가고 둘은 별개의 통로다. pipe는 앞 명령의 stdout을 다음 명령의 stdin에 꽂는 것이고, 요령은 그게 전부다.</figcaption>
 </figure>
 

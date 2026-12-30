@@ -14,7 +14,7 @@ tags: [drug repurposing, knowledge graph, link prediction]
 
 새 약 하나를 시장에 내놓는 데 10년이 넘고 비용은 수십억 달러에 이른다. 그런데 **이미 승인된 약은 안전성 자료가 쌓여 있다.** 그 약이 다른 병에도 듣는다면 임상 1상을 건너뛰거나 대폭 줄일 수 있다.
 
-가장 유명한 예가 실데나필이다. 협심증 약으로 개발됐다가 다른 적응증으로 쓰이게 됐고, 탈리도마이드는 오명을 뒤집고 다발골수종 치료제로 돌아왔다. 둘 다 **우연히** 발견됐다. 재창출 연구의 목표는 이걸 **체계적으로** 하는 것이다.
+유명한 예가 실데나필과 탈리도마이드다. 실데나필은 협심증 약으로 개발됐다가 다른 적응증으로 쓰이게 됐고, 탈리도마이드는 오명을 뒤집고 다발골수종 치료제로 돌아왔다. 둘 다 **우연히** 발견됐다. 재창출 연구의 목표는 이걸 **체계적으로** 하는 것이다.
 
 ## 세 가지 접근
 
@@ -38,7 +38,7 @@ drug ──inhibits──▶ protein ──associated──▶ disease
 ```
 
 <figure>
-<img src="/assets/fig/knowledge-graph.svg" alt="A biomedical knowledge graph with one missing drug-disease edge" loading="lazy" />
+<img src="/assets/fig/knowledge-graph.svg" alt="약과 질병 사이 edge 하나가 빠져 있는 생의학 지식 그래프" loading="lazy" />
 <figcaption><b>재창출을 그래프 문제로 옮기면.</b> 약·단백질·질병이 node이고, 알려진 관계가 종류를 가진 edge다. 메트포민에는 이미 2형 당뇨로 가는 <code>indicated_for</code> edge가 있다. 점선이 질문이다 — PCOS (polycystic ovary syndrome)로 가는 edge가 있어야 하는가? 근거는 약 자체의 성질이 아니라 PRKAB1을 지나는 경로다.</figcaption>
 </figure>
 
@@ -72,7 +72,7 @@ node와 edge에 종류가 여럿이라 **이종 그래프** (heterogeneous graph
 - **음성 샘플링 (negative sampling) 방식을 명시.** 무작위인지, 화학적으로 먼 쌍인지, 임상 실패 기록인지에 따라 난이도가 전혀 다르다.
 - **상위 K개 (top-K)를 사람이 본다.** 결국 실험으로 검증할 건 상위 몇십 개다. 전체 ROC-AUC보다 상위 구간의 정밀도 (precision)가 더 의미 있는 경우가 많다.
 
-> 이 분야에서 보고된 숫자를 서로 비교하기 어려운 주된 이유는 음성 샘플링 방식과 split 방식의 차이다. 같은 지식 그래프를 쓴 두 논문이 서로 다른 것을 뜻하는 숫자를 보고할 수 있다. 그래서 공정하게 비교하려면 같은 그래프·split·지표로 모델들을 다시 돌려야 한다.
+> 이 분야에서 보고된 숫자를 서로 비교하기 어려운 주된 이유는 음성 샘플링 방식과 분할 방식의 차이다. 같은 지식 그래프를 쓴 두 논문이 서로 다른 것을 뜻하는 숫자를 보고할 수 있다. 그래서 공정하게 비교하려면 같은 그래프·분할·지표로 모델들을 다시 돌려야 한다.
 
 ## 정리
 

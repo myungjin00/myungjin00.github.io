@@ -22,7 +22,7 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 ## 그래프 학습의 네 시대
 
 <figure>
-<img src="/assets/fig/gfm-development.png" alt="The evolution of graph learning paradigms, from graph kernels to graph foundation models" width="2400" height="1011" loading="lazy">
+<img src="/assets/fig/gfm-development.png" alt="graph kernel에서 graph foundation model까지 그래프 학습 패러다임의 변화" width="2400" height="1011" loading="lazy">
 <figcaption><b>그래프 학습이 여기까지 온 과정.</b> 사람이 설계한 kernel에서 학습된 node embedding으로, 다시 end-to-end GNN으로, 그리고 큰 그래프 말뭉치에 pretraining한 뒤 downstream에 적응시키는 모델로 왔다. 논문은 이 흐름을 손으로 만든 과제 전용 해법에서 확장 가능하고 일반화되는 해법으로의 이동으로 읽고, <i>도메인</i>을 넘는 전이를 겨누는 건 마지막 단계뿐이다.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
@@ -31,7 +31,7 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 
 **graph embedding** (2010년 무렵)이 representation learning을 들여왔다. DeepWalk, node2vec, LINE은 random walk나 이웃 표집으로 node를 낮은 차원의 연속 공간에 대응시키고, 그렇게 나온 벡터가 node classification, clustering, link prediction에 통했다. 뒤에서 계속 걸리는 한계가 둘이다. 대체로 transductive라서 학습 때 못 본 node에는 embedding이 없고, 구조는 담지만 node·edge 속성은 받지 못한다.
 
-**graph neural network** (GNN, 2016년 이후)는 [message passing](../gnn-ko/)으로 딥러닝을 비유클리드 구조에 적용했고, 기준점은 GCN (graph convolutional network), GAT (graph attention network), GraphSAGE다. embedding 시대의 두 한계를 둘 다 풀었다. 학습 때 못 본 node에도 추론이 되고, 속성을 입력으로 바로 받는다. 그리고 자기 한계를 새로 들여왔다. over-smoothing, 좁은 receptive field, 그리고 과제마다 구조를 많이 손봐야 한다는 점이다.
+**graph neural network** (GNN, 2016년 이후)는 [message passing](../gnn-ko/)으로 딥러닝을 비유클리드 구조에 적용했고, 기준점은 GCN (graph convolutional network), GAT (graph attention network), GraphSAGE다. embedding 시대의 두 한계를 둘 다 풀었다. 학습 때 못 본 node에도 추론이 되고, 속성을 입력으로 바로 받는다. 그리고 자기 한계를 새로 들여왔다. over-smoothing, 좁은 receptive field, 그리고 과제마다 아키텍처를 많이 손봐야 한다는 점이다.
 
 **graph foundation model** (2023년 이후)은 self-supervised 목적함수로 큰 그래프에 pretraining해서 과제와 도메인을 넘어 옮겨지는 범용 representation을 겨눈다. 내세우는 이득은 모델 학습을 특정 과제에서 떼어 놓으면 label과 도메인 전용 heuristic에 덜 의지하게 된다는 것이다.
 
@@ -39,7 +39,7 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 
 ## 이 장이 쓰는 foundation model의 정의
 
-용어는 스탠퍼드의 human-centered AI 연구소에서 퍼뜨렸고, 구조는 대개 transformer다. 먼 거리 의존성을 담는 self-attention을 파라미터 수십억 규모까지 키운 것이다. 언어 쪽으로 GPT, BERT, PaLM, LLaMA가, vision-language로 CLIP과 DALL·E가 예로 나온다.
+용어는 스탠퍼드의 human-centered AI 연구소에서 퍼뜨렸고, 아키텍처는 대개 transformer다. 먼 거리 의존성을 담는 self-attention을 파라미터 수십억 규모까지 키운 것이다. 언어 쪽으로 GPT, BERT, PaLM, LLaMA가, vision-language로 CLIP과 DALL·E가 예로 나온다.
 
 능력에 대한 주장은 세 갈래다. 크고 다양한 데이터로 pretraining하면 의미·구문·구조 지식이 쌓이고 그것이 파인튜닝·prompting·instruction tuning으로 옮겨진다. in-context learning은 gradient 갱신 없이 입력 prompt만으로 새 과제를 받게 해 준다. 그리고 모델과 데이터가 커지면 작은 모델에서는 프로그래밍되지도 관찰되지도 않던 능력, 즉 **emergent behavior**가 나타난다. 예로 드는 것은 논리적 추론, chain-of-thought 생성, 도구 사용이다.
 
@@ -57,7 +57,7 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 
 ## 정의들
 
-정의가 여섯 개 나온다. 그래프는 node 집합과 edge 집합에 adjacency matrix가 딸린 것, attributed graph는 거기에 node feature 행렬이 붙은 것, GNN은 국소 이웃 위에서 재귀적으로 정보를 모으는 구조, LLM (large language model)은 글 말뭉치로 pretraining한 transformer이며 그래프에 딸린 글 정보를 통해 그래프 위에서도 돌 수 있다는 것이다. 그리고 둘이 더 있다.
+정의가 여섯 개 나온다. 그래프는 node 집합과 edge 집합에 adjacency matrix가 딸린 것, attributed graph는 거기에 node feature 행렬이 붙은 것, GNN은 국소 이웃 위에서 재귀적으로 정보를 모으는 아키텍처, LLM (large language model)은 글 말뭉치로 pretraining한 transformer이며 그래프에 딸린 글 정보를 통해 그래프 위에서도 돌 수 있다는 것이다. 그리고 둘이 더 있다.
 
 **text-attributed graph** (TAG)는 node, edge, 또는 그래프 전체에 서술문이 붙은 그래프로 정의된다. 5~7장에서 다루는 방법 상당수가 이런 그래프 위에서 돈다.
 
@@ -72,7 +72,7 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 ## 정리
 
 - 패러다임 넷이다. 통계적 방법, 얕은 graph embedding, end-to-end GNN, pretraining된 graph foundation model
-- graph embedding은 transductive였고 속성을 받지 못했다. GNN이 둘 다 풀고 대신 over-smoothing과 구조 손보기를 들여왔다
+- graph embedding은 transductive였고 속성을 받지 못했다. GNN이 둘 다 풀고 대신 over-smoothing과 아키텍처 손보기를 들여왔다
 - foundation model은 규모 + 범용 pretraining + adaptation이고, transformer 위에 서며, in-context learning이 유연한 인터페이스다
 - foundation model은 커지면서 emergent behavior를 보이고, 이 장은 그와 함께 편향·해석 가능성·안전성·환경 비용이라는 새 과제를 든다
 - GFM의 요구 성질 다섯: 대규모 pretraining, 범용 representation, 구조 인식, 전이 가능성, few-shot·zero-shot
@@ -84,5 +84,5 @@ tags: [review, graph foundation models, graph embeddings, pretraining]
 - Wang et al., [Graph Foundation Models: A Comprehensive Survey](https://arxiv.org/abs/2505.15116), *arXiv* (2025) — 여기서 리뷰한 논문. 2장이 이 편이다
 - Perozzi et al., [DeepWalk: Online Learning of Social Representations](https://arxiv.org/abs/1403.6652), *KDD* (2014) — graph embedding 시대. random walk로 공통 벡터 공간에 넣기
 - Kipf & Welling, [Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907), *ICLR* (2017) — GCN. message passing 시대의 기준점
-- Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762), *NeurIPS* (2017) — 이 장의 모든 foundation model이 올라서 있는 구조
+- Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762), *NeurIPS* (2017) — 이 장의 모든 foundation model이 올라서 있는 아키텍처
 - Wei et al., [Emergent Abilities of Large Language Models](https://arxiv.org/abs/2206.07682), *TMLR* (2022) — GFM 정의가 빌려 온 emergence 결과

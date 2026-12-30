@@ -23,7 +23,7 @@ Chapter 8 covers two theoretical topics: emergence and scaling laws, and transfe
 
 The chapter places current graph scaling studies mainly in well-structured domains such as molecular and atomic systems. Its explanation is that these graphs have "naturally predefined structures where individual components carry intrinsic semantics, akin to the structured nature of language with its grammatical rules", and that this structural consistency facilitates scaling.
 
-The evidence cited: JMP pretrains on about 120 million atomic systems and needs little labelled data for downstream adaptation; DPA-2 uses multi-task pretraining over 10 million atomic structures. Among the studies the chapter describes as attempts "to further quantify emergence", Frey et al. report scaling exponents of **0.17** for the largest dataset and **0.26** for equivariant GNN-based interatomic potentials, measured as gains in pretraining loss. A second analysis finds that molecular scaling depends on modality, data regime, split strategy and model capacity (the four findings are summarised in [part #7](../gfm-7-domain-specific-en/)).
+The evidence cited: JMP pretrains on about 120 million atomic systems and needs little labelled data for downstream adaptation; DPA-2 uses multi-task pretraining over 10 million atomic structures. Among the studies the chapter describes as attempts "to further quantify emergence", Frey et al. report scaling exponents of **0.17** for the largest dataset and **0.26** for equivariant GNN (graph neural network)-based interatomic potentials, measured as gains in pretraining loss. A second analysis finds that molecular scaling depends on modality, data regime, split strategy and model capacity (the four findings are summarised in [part #7](../gfm-7-domain-specific-en/)).
 
 Beyond molecules, the chapter reports scaling on temporal graphs: MiNT pretrains on 64 of 84 dynamic transaction networks, beats per-dataset models zero-shot on the remaining 20, and improves consistently as the number of training networks grows.
 
@@ -37,7 +37,7 @@ The chapter first asks what makes transfer hard within one task type.
 
 | Level | What has to generalise | Why it is hard | What has been proposed |
 | --- | --- | --- | --- |
-| Node | homophily and heterophily — neighbours alike, or neighbours unalike | standard GNNs (graph neural networks) generalise poorly when asked to serve both jointly | textual descriptions for context; learnable prediction aggregation |
+| Node | homophily and heterophily — neighbours alike, or neighbours unalike | standard GNNs generalise poorly when asked to serve both jointly | textual descriptions for context; learnable prediction aggregation |
 | Link | local and global proximity | message passing lacks the expressiveness to capture link isomorphism | labelling tricks, positional embeddings |
 | Graph | motif distributions | motif sets differ across graphs, and 1-WL (one-dimensional Weisfeiler-Leman) bounds what a GNN can encode | disentangled representation learning, invariance learning, expressive GNNs |
 
@@ -62,7 +62,7 @@ Section 8.2 opens with a comparison to other modalities: on text the transferabl
 - **Substructures** — the same motif can carry different meanings in different domains, and motifs are not always learnable by message-passing GNNs
 - **Subtrees** — tree-based representations inherently discard certain structural dependencies, which can lead to information loss
 
-Chapter 10.5 returns to the topic: graphs "encode complex, often manually defined relationships", which makes their transferable knowledge less intuitive than in text or images, and a comprehensive theoretical framework to define and quantify transferable knowledge within and across graph domains is still needed.
+Section 10.5 returns to the topic: graphs "encode complex, often manually defined relationships", which makes their transferable knowledge less intuitive than in text or images, and a comprehensive theoretical framework to define and quantify transferable knowledge within and across graph domains is still needed.
 
 ## Summary
 

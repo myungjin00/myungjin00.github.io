@@ -39,7 +39,7 @@ node 수준 연구는 어떤 이질성을 겨냥하는지에 따라 깔끔하게
 
 **구조.** GPT-GNN은 generative pretraining을 node 속성 생성과 edge 생성으로 분해한다. GPPT는 입력 node를 쌍으로 바꿔 고정된 pretraining GNN에 넣는 prompt 기제를 붙인다. SimMLP는 맥락을 보는 GNN과 이웃을 보지 않는 MLP의 표현을 정렬해 구조 정보를 MLP 안으로 넣는다. 추론 지연이 중요한 상황에 쓸 만하다.
 
-**도메인 간 정렬.** GCOPE는 여러 데이터셋에 모델 하나를 학습시킨다("all in one and one for all"). GraphControl은 ControlNet 방식으로 target 그래프 자체의 특성을 조건 입력으로 쓴다. GraphLoRA는 structure-aware maximum mean discrepancy (MMD)로 source와 target의 feature 분포를 맞추고, 파인튜닝 단계에 작은 GNN을 하나 더 넣어 catastrophic forgetting 없이 구조 차이를 메운다. MDGFM은 정렬 전에 graph structure learning으로 각 source 도메인을 다듬는다.
+**도메인 간 정렬.** GCOPE는 여러 데이터셋에 모델 하나를 학습시킨다 ("all in one and one for all"). GraphControl은 ControlNet 방식으로 target 그래프 자체의 특성을 조건 입력으로 쓴다. GraphLoRA는 structure-aware maximum mean discrepancy (MMD)로 source와 target의 feature 분포를 맞추고, 파인튜닝 단계에 작은 GNN을 하나 더 넣어 catastrophic forgetting 없이 구조 차이를 메운다. MDGFM은 정렬 전에 graph structure learning으로 각 source 도메인을 다듬는다.
 
 **LLM을 끼우는 쪽.** LLM (large language model)을 예측기가 아니라 labeler나 feature 공급원으로 쓰는 계열이 따로 있다. LLM-GNN은 일부 node만 annotation하고 나머지는 GNN으로 예측하며, LOGIN은 확신이 낮은 node에 대해서만 LLM에 묻고, Cella는 label 불일치도와 entropy로 대표 node를 골라낸다. 논문이 인용한 벤치마크 LLMNodeBed는 도메인 일반화는 LLM이, 과제 적응은 GNN이 낫다고 보고한다. LangTopo와 Dr.E는 vector quantization으로 둘을 정렬한다.
 

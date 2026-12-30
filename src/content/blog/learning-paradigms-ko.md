@@ -16,7 +16,7 @@ tags: [machine learning, self-supervised learning]
 <mark class="blue">학습 방식을 나누는 기준은 알고리즘이 아니라 **정답 (label)이 어디서 오느냐**이다.</mark>
 
 <figure>
-<svg viewBox="0 0 540 190" role="img" aria-label="Three paradigms compared by where the label comes from.">
+<svg viewBox="0 0 540 190" role="img" aria-label="정답이 어디서 오는가를 기준으로 비교한 세 가지 학습 방식.">
   <g fill="none" stroke="#D3D8CE"><rect x="16" y="16" width="162" height="158" rx="6"/><rect x="190" y="16" width="162" height="158" rx="6"/><rect x="364" y="16" width="160" height="158" rx="6"/></g>
   <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E4A39">
     <text x="30" y="38">supervised</text><text x="204" y="38">unsupervised</text><text x="378" y="38">self-supervised</text>

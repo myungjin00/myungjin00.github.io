@@ -38,7 +38,7 @@ where $K_{ij}$ is the count for gene $i$ in sample $j$ and $\alpha_i$ is that ge
 
 A widely used tool for bulk. Two ideas account for most of why it works.
 
-**Dispersion shrinkage.** With three replicates, a per-gene variance estimate is wildly unstable. DESeq2 first fits the overall mean–variance relationship across all genes, then pulls each gene's estimate toward that curve, so no single gene's noise runs away with the result.
+**Dispersion shrinkage.** With three replicates, a per-gene dispersion estimate is wildly unstable. DESeq2 first fits the overall mean–dispersion relationship across all genes, then pulls each gene's estimate toward that curve, so no single gene's noise runs away with the result.
 
 **Log2 fold change shrinkage.** The fold change is the ratio of a gene's expression between the two conditions, reported as a log2. Low-expression genes produce exaggerated ones, because you are dividing by something near zero. Shrinking those too stops the top of the list filling up with barely expressed genes. Since DESeq2 1.16 this is a separate `lfcShrink()` call; `results()` alone returns unshrunken fold changes.
 

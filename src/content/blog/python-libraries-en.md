@@ -149,7 +149,7 @@ Each replaces a piece of code that would otherwise be written by hand.
 | pathlib (stdlib) | `os.path.join` chains |
 | ruff | flake8 + isort + black, in one fast tool |
 | pytest | `assert` scripts you run by hand |
-| pyarrow / Parquet | CSV for anything you write more than once |
+| pyarrow / Parquet | CSV for anything you read more than once |
 
 Two of these change habits rather than code. **Parquet instead of CSV** for intermediate files: typed, compressed, and usually much faster to read, which matters because intermediate files get read many times. ruff replaces three tools with one and is fast enough to run on save.
 

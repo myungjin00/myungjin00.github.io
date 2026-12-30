@@ -23,7 +23,7 @@ tags: [review, graph foundation models, evaluation, scaling, pattern conflict]
 
 10.1절은 언어 모델이 scaling law를 통해 규모를 키운 반면 기존 GFM (graph foundation model)에서는 "그런 흐름이 아직" 나타나지 않았다는 말로 시작하고, GFM이 그런 흐름을 얻기 위한 요구 조건 셋을 든다.
 
-**backbone.** GNN (graph neural network)에는 over-smoothing, over-squashing, 약한 장거리 의존성 모델링, 제한된 substructure 표현력이 따라온다. 이 장은 그것들이 모델 확장과 효율적인 multi-GPU 학습을 둘 다 가로막는다고 쓴다. 후보로 드는 것은 transformer 기반 구조인데, 기본형 graph transformer는 그래프를 node 서열로 쪼개 넣고 비용이 서열 길이의 이차라서 작은 그래프에 묶인다. 제안된 길은 node 대신 substructure를 graph token으로 쓰는 것이고, 인코딩 복잡도를 줄이고 확장성을 높인다.
+**backbone.** GNN (graph neural network)에는 over-smoothing, over-squashing, 약한 장거리 의존성 모델링, 제한된 substructure 표현력이 따라온다. 이 장은 그것들이 모델의 scalability와 효율적인 multi-GPU 학습을 둘 다 가로막는다고 쓴다. 후보로 드는 것은 transformer 기반 아키텍처인데, 기본형 graph transformer는 그래프를 node 서열로 쪼개 넣고 비용이 서열 길이의 이차라서 작은 그래프에 묶인다. 제안된 길은 node 대신 substructure를 graph token으로 쓰는 것이고, 인코딩 복잡도를 줄이고 scalability를 높인다.
 
 **pretraining 목적함수.** NLP (natural language processing)와 비전의 foundation model은 주로 generative pretraining을 쓴다. graph self-supervision은 대체로 contrastive이고, 그래프 복원 목적함수가 있는 경우엔 node와 edge 같은 낮은 수준의 의미를 겨눈다. 반면 언어 모델은 단어 token을, 비전 모델은 image patch를 복원하는데 둘 다 더 높은 수준의 의미를 보존한다. 이 장의 결론은 그래서 기존 generative 그래프 방법이 contrastive를 앞서지 못하고, pretraining이 높은 수준의 의미 구조를 복원하는 쪽으로 옮겨 가야 한다는 것이다.
 
@@ -73,7 +73,7 @@ tags: [review, graph foundation models, evaluation, scaling, pattern conflict]
 
 ## 11장: 결론
 
-GFM은 "자연어 처리와 컴퓨터 비전에서 foundation model이 이룬 성공을 재현하고자 한다"고 서술되고, 꼽는 미해결 과제는 거대 그래프로의 확장, 멀티모달 결합, 원칙 있는 평가 프로토콜, 이론적 토대다. 마지막 문단은 앞으로의 연구가 확장 가능하고 해석 가능하고 적응력 있는 구조, 실제 도메인에 걸친 더 큰 pretraining 말뭉치, 더 나은 이론에 "집중해야 한다"고 쓰고, GFM이 "막대한 전망을 품고 있다"고 쓴다.
+GFM은 "자연어 처리와 컴퓨터 비전에서 foundation model이 이룬 성공을 재현하고자 한다"고 서술되고, 꼽는 미해결 과제는 거대 그래프로의 확장, 멀티모달 결합, 원칙 있는 평가 프로토콜, 이론적 토대다. 마지막 문단은 앞으로의 연구가 확장 가능하고 해석 가능하고 적응력 있는 아키텍처, 실제 도메인에 걸친 더 큰 pretraining 말뭉치, 더 나은 이론에 "집중해야 한다"고 쓰고, GFM이 "막대한 전망을 품고 있다"고 쓴다.
 
 ## 정리
 
@@ -95,5 +95,5 @@ GFM은 "자연어 처리와 컴퓨터 비전에서 foundation model이 이룬 �
 
 - Wang et al., [Graph Foundation Models: A Comprehensive Survey](https://arxiv.org/abs/2505.15116), *arXiv* (2025) — 여기서 리뷰한 논문. 10장과 11장이 이 편이다
 - Ma et al., [Do Neural Scaling Laws Exist on Graph Self-Supervised Learning?](https://arxiv.org/abs/2408.11243), *arXiv* (2024) — 뚜렷한 scaling 경향이 없는 그래프 self-supervised learning. 8장에서 보고된다
-- Wang et al., [Towards Graph Foundation Models: Learning Generalities Across Graphs via Task-Trees](https://arxiv.org/abs/2412.16441), *ICML* (2025) — task-tree. 10.5절이 pattern conflict를 부분적으로 완화하는 방법이자 subtree 기반 단위의 일반화 상한으로 인용한다
+- Wang et al., [Towards Graph Foundation Models: Learning Generalities Across Graphs via Task-Trees](https://arxiv.org/abs/2412.16441), *ICML* (2025) — task-tree. 10.5절이 pattern conflict를 부분적으로 완화하는 방법이자 subtree 기반 단위의 일반화 상한을 세운 연구로 인용한다
 - Sun et al., [All in One: Multi-task Prompting for Graph Neural Networks](https://arxiv.org/abs/2307.01504), *KDD* (2023) — 10.1절이 인용하는 통합 학습 단위로서의 subgraph

@@ -10,7 +10,7 @@ topic: Graphs
 tags: [attention, transformer, cross-attention, interpretability]
 ---
 
-[message passing](../gnn-ko/)은 node가 이웃에게서 정보를 모으게 하지만, 이웃을 전부 같은 방식으로 가중한다. attention은 쌍마다 얼마나 들을지를 모델이 정하게 하는 작은 변경이고, GAT부터 transformer까지가 전부 이 연산으로 만들어진다.
+[message passing](../gnn-ko/)은 node가 이웃에게서 정보를 모으게 하지만, 이웃을 전부 같은 방식으로 가중한다. attention은 쌍마다 얼마나 들을지를 모델이 정하게 하는 작은 변경이고, GAT (graph attention network)부터 transformer까지가 전부 이 연산으로 만들어진다.
 
 ## attention을 한 줄로
 
@@ -35,7 +35,7 @@ $$
 $$
 
 <figure>
-<img src="/assets/fig/attention-matrix.svg" alt="A raw score matrix and the same matrix after softmax, over eight atoms" loading="lazy" />
+<img src="/assets/fig/attention-matrix.svg" alt="원자 여덟 개에 대한 원래 점수 행렬과, softmax를 건 뒤의 같은 행렬" loading="lazy" />
 <figcaption><b>두 단계를 실제로 계산한 것.</b> 위치 8개, 16차원, 무작위 projection. 이 글을 쓰면서 PyTorch로 돌렸다. <b>(A)</b> 모든 query를 모든 key와 점수화한다. 부호가 있고 범위도 열려 있다. <b>(B)</b> 행마다 softmax를 걸면 음수가 없고 합이 1인 가중치가 된다. 그 한 행이 value를 섞는 배합표다.</figcaption>
 </figure>
 
@@ -47,7 +47,7 @@ $$
 ## self와 cross
 
 <figure>
-<img src="/assets/fig/attention-self-cross.svg" alt="Self-attention within one set of atoms, and cross-attention from one view to another" loading="lazy" />
+<img src="/assets/fig/attention-self-cross.svg" alt="한 원자 집합 안의 self-attention과, 한 view에서 다른 view로 가는 cross-attention" loading="lazy" />
 <figcaption><b>차이는 K와 V가 어디서 오느냐뿐이다.</b> self-attention은 셋 다 같은 집합에서 온다. cross-attention은 query가 한 view에서, key와 value가 다른 view에서 와서 두 표현이 서로에게 질문할 수 있다.</figcaption>
 </figure>
 
@@ -70,8 +70,8 @@ head마다 위치 사이의 서로 다른 관계를 맡을 수 있다. 추가 �
 transformer 블록은 attention**만**이 아니다. attention이 위치 *사이*를 섞는다면, feed-forward network (FFN)은 *각 위치를 따로* 변환하고, 파라미터의 대부분을 들고 있다. 각 하위층은 **residual connection**으로 감싼다. 하위층의 출력이 입력을 대체하지 않고 입력에 더해진다는 뜻이고, 그래서 깊이 쌓아도 gradient가 앞쪽 층까지 닿는다.
 
 <figure>
-<img src="/assets/fig/transformer-block.svg" alt="A transformer block: multi-head attention, add and norm, feed-forward network, add and norm" loading="lazy" />
-<figcaption><b>블록 하나.</b> 입력과 출력의 모양이 같고, 그 성질 덕분에 블록을 쌓을 수 있다. 각 하위층은 residual 연결과 정규화로 감싸여 있다. residual이 없으면 깊이 쌓은 것은 학습되지 않는다.</figcaption>
+<img src="/assets/fig/transformer-block.svg" alt="transformer 블록: multi-head attention, add와 norm, feed-forward network, add와 norm" loading="lazy" />
+<figcaption><b>블록 하나.</b> 입력과 출력의 모양이 같고, 그 성질 덕분에 블록을 쌓을 수 있다. 각 하위층은 residual connection과 정규화로 감싸여 있다. residual이 없으면 깊이 쌓은 것은 학습되지 않는다.</figcaption>
 </figure>
 
 $$
@@ -84,7 +84,7 @@ $$
 
 지금 적은 attention에는 **순서 개념이 없다.** 입력을 섞으면 출력도 같이 섞인다. self-attention은 **순열 등변** (permutation-equivariant)이고, 그 출력을 순서와 무관하게 pooling하면 순열 불변이 된다. 단어 순서가 의미를 갖는 text에서는 위치 인코딩 (positional encoding)으로 순서를 다시 넣는다. 분자는 결합으로 이어진 원자의 집합이지 시퀀스가 아니므로 이 대칭이 데이터와 맞는다. 원자별 출력은 원자를 따라 섞이고 분자 단위 출력은 변하지 않아야 한다 ([불변성과 등변성](../graph-data-ko/)).
 
-그러면 결합 정보는 어떻게 넣는가. 세 가지가 쓰인다. attention을 결합한 이웃으로 제한하거나 (이게 **GAT** (graph attention network)다 — 전체가 아니라 이웃에 건 attention), 점수에 edge 항을 더하거나, 그래프 거리로 점수에 편향을 주거나.
+그러면 결합 정보는 어떻게 넣는가. 세 가지가 쓰인다. attention을 결합한 이웃으로 제한하거나 (이게 **GAT**다 — 전체가 아니라 이웃에 건 attention), 점수에 edge 항을 더하거나, 그래프 거리로 점수에 편향을 주거나.
 
 | | 무엇을 섞나 | 비용 | 순서 |
 | --- | --- | --- | --- |

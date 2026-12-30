@@ -114,7 +114,7 @@ Starting points, assuming AdamW:
 | Situation | Typical starting learning rate |
 | --- | --- |
 | training from scratch | 1e-3 |
-| fine-tuning a pretrained encoder | 1e-4 — about ten times lower, so the [pre-trained weights](../transfer-learning-en/) are not overwritten |
+| fine-tuning a pre-trained encoder | 1e-4 — about ten times lower, so the [pre-trained weights](../transfer-learning-en/) are not overwritten |
 | linear probe (encoder frozen, head only) | 1e-3 to 1e-2 — nothing fragile is being updated |
 | from scratch with SGD and momentum | 1e-2 to 1e-1, an order of magnitude or two above the Adam numbers |
 

@@ -72,7 +72,7 @@ def embed(texts, tok, mod):
 
 빠뜨리기 쉬운 것이 `attention_mask` 항이다. 이게 없으면 padding까지 평균에 들어가고, 결과가 batch 안의 가장 긴 문자열에 좌우된다. 같은 입력이 batch가 달라지면 다른 embedding이 된다.
 
-`seyonec/ChemBERTa-zinc-base-v1`에서 입력 셋으로 측정했다. **A**와 **A′**, 이 둘은 *같은* 분자(4-chloronitrobenzene)의 유효한 SMILES (simplified molecular-input line-entry system) 문자열 두 개이고, **B**는 아스피린이다.
+`seyonec/ChemBERTa-zinc-base-v1`에서 입력 세 개로 측정했다. **A**와 **A′**, 이 둘은 *같은* 분자 (4-chloronitrobenzene)의 유효한 SMILES (simplified molecular-input line-entry system) 문자열 두 개이고, **B**는 아스피린이다.
 
 | 코사인 | mean pooling | CLS |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ def embed(texts, tok, mod):
 
 오류도 경고도 없이 일어나는 실패를 잡는 점검이다.
 
-`DeepChem/ChemBERTa-77M-MLM`은 많이 쓰이는 checkpoint다. 함께 공개된 `vocab.json`은 591개 항목짜리 원자 단위 어휘이고 그중 558개가 두 글자 이상이다. `Cl`이 토큰 28번, `Br`이 37번, `[N+]`이 41번, `[C@H]`이 33번이다. 그런데 저장소에는 byte 단위 BPE (byte-pair encoding) `tokenizer.json`도 함께 올라와 있고, `AutoTokenizer`가 고르는 건 그쪽이다. 그 문자 집합에는 `l`이 없고, merge 목록도 **비어 있다** — `merges.txt`에 헤더 한 줄뿐이다 — 그래서 조각을 합쳐 `Cl`을 되만들 방법도 없다.
+`DeepChem/ChemBERTa-77M-MLM`은 많이 쓰이는 checkpoint다. 함께 공개된 `vocab.json`은 591개 항목짜리 원자 단위 어휘이고 그중 558개가 두 글자 이상이다. `Cl`이 토큰 28번, `Br`이 37번, `[N+]`이 41번, `[C@H]`이 33번이다. 그런데 저장소에는 byte 단위 BPE (byte-pair encoding) `tokenizer.json`도 함께 올라와 있고, `AutoTokenizer`가 고르는 건 그쪽이다. 그 문자 집합에는 `l`이 없고, merge 목록도 **비어 있다** — `merges.txt`에 헤더 한 줄뿐이다 — 그래서 `C`와 `l`을 합쳐 `Cl`을 다시 만들 방법도 없다.
 
 ```python
 tok = AutoTokenizer.from_pretrained("DeepChem/ChemBERTa-77M-MLM")

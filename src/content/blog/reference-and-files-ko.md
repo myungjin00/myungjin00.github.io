@@ -30,9 +30,9 @@ tags: [reference genome, annotation, GTF, BAM, file formats]
 
 ## annotation: 유전자가 어디 있는지 알려주는 파일
 
-참조 유전체는 글자를 알려준다. 어느 구간이 유전자인지는 알려주지 않는다. 그건 **따로 있는 파일**, annotation이고 보통 **GTF**(또는 가까운 친척인 GFF)다.
+참조 유전체는 글자를 알려준다. 어느 구간이 유전자인지는 알려주지 않는다. 그건 **따로 있는 파일**, annotation이고 보통 **GTF** (또는 가까운 친척인 GFF)다.
 
-GTF는 표다. feature 하나당 한 줄이고, 염색체·시작·끝 좌표 (coordinate)·strand·feature 종류(gene, transcript, exon), 그리고 마지막 열에 유전자 ID와 이름이 담긴 속성들이 들어간다.
+GTF는 표다. feature 하나당 한 줄이고, 염색체·시작·끝 좌표 (coordinate)·strand·feature 종류 (gene, transcript, exon), 그리고 마지막 열에 유전자 ID와 이름이 담긴 속성들이 들어간다.
 
 세려면 두 파일이 다 필요하다. 정렬 (alignment) 도구는 참조 유전체로 read가 어디서 왔는지 찾고, 세는 도구는 annotation으로 그 위치가 어느 유전자인지 정한다. <mark class="blue">annotation을 바꾸면 read가 똑같아도 count가 바뀐다. assembly와 마찬가지로 annotation의 **출처와 버전**도 method의 일부다.</mark>
 
@@ -70,7 +70,7 @@ MAPQ에는 주의가 하나 붙는다. 정렬 도구마다 척도가 다르다. 
 
 read가 정렬을 통과하고도 matrix에 아무것도 기여하지 못할 수 있다.
 
-- **Multi-mapping** — 여러 곳에 똑같이 잘 맞는다. 보통 반복서열 (repeat)이나 유전자 가족 (gene family)이다. 세는 도구 대부분은 추측하지 않고 버린다
+- **Multi-mapping** — 여러 곳에 똑같이 잘 맞는다. 보통 반복서열 (repeat)이나 유전자군 (gene family)이다. 세는 도구 대부분은 추측하지 않고 버린다
 - **Ambiguous** — annotation된 두 유전자가 겹치는 자리에 떨어져서 어느 쪽인지 정해지지 않는다
 - **No feature** — 유전체에는 붙었는데 annotation된 유전자에는 안 붙는다. 인트론, 유전자 사이, 또는 이 annotation에 없는 전사체
 - **Unmapped** — 참조 유전체에 아예 안 붙는다. 오염 (contamination), 어댑터 (adapter), 품질 나쁜 read
@@ -80,10 +80,10 @@ read가 정렬을 통과하고도 matrix에 아무것도 기여하지 못할 수
 ## 정리
 
 - **참조 유전체**는 FASTA에 든 반수체 모자이크 서열이다. **assembly 버전**은 결과의 일부이고 좌표는 버전 간에 통하지 않는다
-- 참조 유전체는 유전자 위치를 말해주지 않는다. 그건 별도의 **annotation** 파일(보통 GTF)이고, 그 출처와 버전이 count를 바꾼다
+- 참조 유전체는 유전자 위치를 말해주지 않는다. 그건 별도의 **annotation** 파일 (보통 GTF)이고, 그 출처와 버전이 count를 바꾼다
 - GENCODE와 Ensembl은 같은 유전자 집합이고 RefSeq은 따로 큐레이션된다. RefSeq ID는 Ensembl ID와 달라서, 변환하면 유전자가 조용히 사라진다
 - **BED는 0-based·끝 제외, GTF는 1-based·끝 포함**
-- 정렬은 read에 위치, **CIGAR**(RNA-seq에서 `N`은 splice junction), **MAPQ**, flag를 붙인다
+- 정렬은 read에 위치, **CIGAR** (RNA-seq에서 `N`은 splice junction), **MAPQ**, flag를 붙인다
 - MAPQ 척도는 도구마다 다르다. STAR의 고유 매핑은 255, BWA의 최대는 60
 - read는 multi-mapping·ambiguous·no feature·unmapped로 버려질 수 있고, 그 네 숫자가 샘플을 진단한다
 

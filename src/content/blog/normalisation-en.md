@@ -76,7 +76,7 @@ A gene at 10 counts and a gene at 10,000 counts can both normalise to the same v
 
 - Two non-biological things inflate a count: **library size** and **gene length**
 - Comparing the same gene across samples needs only the depth correction; length cancels
-- **CPM** corrects depth; **RPKM/FPKM** and **TPM** correct both and differ in what the per-million step divides by — TPMs sum to a million, FPKMs do not, so TPM is the one that is commensurable between samples. Neither corrects composition
+- **CPM** corrects depth; **RPKM/FPKM** and **TPM** correct both and differ in what the per-million step divides by — TPMs sum to a million, FPKMs do not, so TPM is the one that is commensurable between samples. None of the three corrects composition
 - Dividing by total counts fails when a few genes dominate the library, making everything else look lower
 - **Size factors** (DESeq2 median of ratios, edgeR TMM) use the *median* so that a loud gene cannot set the scale
 - They assume most genes are unchanged; when that is false, use spike-ins

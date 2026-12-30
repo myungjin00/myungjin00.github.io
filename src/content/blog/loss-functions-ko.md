@@ -135,13 +135,13 @@ for tau in (0.05, 0.2, 1.0):
 
 ### Negative는 batch에서 나온다
 
-NT-Xent 형태에는 negative 샘플러가 없다. negative는 그냥 batch에 같이 들어온 나머지다. batch 256이면 기준당 negative가 510개, batch 32면 62개다. 후보가 62개인 분모는 쉬운 과제다. 약한 encoder도 positive를 골라내고, loss는 떨어지고, 배우는 건 거의 없다. **loss와 batch 크기는 독립적인 hyperparameter가 아니다.** contrastive 방법이 지도학습보다 훨씬 큰 batch를 요구하는 이유이고, 지난 embedding을 queue에 쌓아 두는 변형들이 있는 이유다. [학습 루프](../training-basics-ko/)에서 본 batch 크기와 learning rate의 얽힘이 여기서는 이중으로 작용한다.
+NT-Xent 형태에는 negative 샘플러가 없다. negative는 그냥 batch에 같이 들어온 나머지다. batch 256이면 기준당 negative가 510개, batch 32면 62개다. negative가 62개인 분모는 쉬운 과제다. 약한 encoder도 positive를 골라내고, loss는 떨어지고, 배우는 건 거의 없다. **loss와 batch 크기는 독립적인 hyperparameter가 아니다.** contrastive 방법이 지도학습보다 훨씬 큰 batch를 요구하는 이유이고, 지난 embedding을 queue에 쌓아 두는 변형들이 있는 이유다. [학습 루프](../training-basics-ko/)에서 본 batch 크기와 learning rate의 얽힘이 여기서는 이중으로 작용한다.
 
 ### 증강 두 번이 아니라 view 두 개
 
 positive pair를 어디서 가져오느냐는 loss보다 앞단에 있는 별도의 설계 판단이다. 이미지에서는 같은 이미지를 두 번 증강한다. 분자에서는 증강이 덜 안전하다. 원자를 지우면 다른 화합물이 되고, 그게 [증강 기반 positive pair의 주된 문제](../augmentation-ko/)다.
 
-multi-view 방식은 쌍을 다르게 만든다. 한 분자를 두 가지 표현(예를 들어 SMILES 문자열과 그래프, 또는 2D 그래프와 3D conformer)으로 encoding하면 그 둘은 애초에 같은 분자에 대한 두 가지 서술이다. positive pair가 공짜로 생기고, 아무것도 변형하지 않았고, 라벨이 보존된다는 가정을 할 필요가 없다. loss 자체는 손대지 않은 NT-Xent이고, 분수 위쪽이 어디서 오는지만 달라진다.
+multi-view 방식은 쌍을 다르게 만든다. 한 분자를 두 가지 표현 (예를 들어 SMILES 문자열과 그래프, 또는 2D 그래프와 3D conformer)으로 encoding하면 그 둘은 애초에 같은 분자에 대한 두 가지 서술이다. positive pair가 공짜로 생기고, 아무것도 변형하지 않았고, 라벨이 보존된다는 가정을 할 필요가 없다. loss 자체는 손대지 않은 NT-Xent이고, 분수 위쪽이 어디서 오는지만 달라진다.
 
 이건 분수 위쪽을 고치는 것이고 분모는 그대로다. 같은 batch에 들어온 서로 다른 분자 둘이 준중복일 수 있고, loss는 그래도 둘을 떼어 놓는다. loss 안에는 그 둘이 닮았다는 정보가 없다.
 

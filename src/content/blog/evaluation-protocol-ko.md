@@ -46,7 +46,7 @@ GPU에서는 seed를 고정해도 deterministic kernel까지 켜지 않으면 �
 <mark class="blue">test set을 보고 무언가를 바꾸는 순간 test set은 두 번째 validation set이 되고, 더 이상 편향 없는 추정치가 아니다.</mark>
 
 <figure>
-<img src="/assets/fig/cv-sklearn.png" alt="All data split into training and test; the training part further split into five folds" loading="lazy"  width="885" height="613" />
+<img src="/assets/fig/cv-sklearn.png" alt="전체 데이터를 train과 test로 나누고, train 부분을 다시 다섯 fold로 나눈 그림" loading="lazy"  width="885" height="613" />
 <figcaption>hold-out과 교차검증은 둘 중 하나를 고르는 것이 아니라 겹쳐 쓰는 것이다. test set을 맨 먼저 떼어 두고 건드리지 않으며, fold는 train <em>안쪽</em>에 있고 하이퍼파라미터는 거기서 고른다. test set은 마지막에 한 번만 쓴다.
 <br><span class="credit"><a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn 사용자 가이드</a> &#183; 공식 문서 그림</span></figcaption>
 </figure>
@@ -54,7 +54,7 @@ GPU에서는 seed를 고정해도 deterministic kernel까지 켜지 않으면 �
 **k-fold 교차검증** (cross-validation)은 데이터를 k조각으로 나눠 k번 학습하고, 각 조각을 한 번씩 test로 쓴다.
 
 <figure>
-<svg viewBox="0 0 640 170" role="img" aria-label="Five-fold cross-validation layout">
+<svg viewBox="0 0 640 170" role="img" aria-label="5-fold 교차검증 배치">
 <text x="12" y="16" font-family="ui-monospace,monospace" font-size="11" fill="#8a918c">5-fold cross-validation</text>
 <g font-family="ui-monospace,monospace" font-size="10" fill="#8a918c">
 <text x="12" y="42">fold 1</text><text x="12" y="68">fold 2</text><text x="12" y="94">fold 3</text><text x="12" y="120">fold 4</text><text x="12" y="146">fold 5</text>
@@ -91,7 +91,7 @@ k-fold는 모델을 k번 학습하고, 안쪽 fold가 m개인 nested CV는 시�
 분자에서는 이 선택이 모델을 바꾸는 것만큼 점수를 움직일 수 있다.
 
 <figure>
-<svg viewBox="0 0 640 190" role="img" aria-label="Random split versus scaffold split">
+<svg viewBox="0 0 640 190" role="img" aria-label="random split과 scaffold split 비교">
 <text x="12" y="16" font-family="ui-monospace,monospace" font-size="11" fill="#5b6b63">random split</text>
 <text x="12" y="112" font-family="ui-monospace,monospace" font-size="11" fill="#8c4a32">scaffold split</text>
 <g font-family="ui-monospace,monospace" font-size="9" fill="#8a918c">
@@ -103,13 +103,13 @@ k-fold는 모델을 k번 학습하고, 안쪽 fold가 m개인 nested CV는 시�
 <circle cx="76" cy="57" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="100" cy="57" r="6" fill="#c08a4a" opacity=".8"/><circle cx="124" cy="57" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="148" cy="57" r="6" fill="#4a7a9c" opacity=".8"/><circle cx="172" cy="57" r="6" fill="#c08a4a" opacity=".8"/><circle cx="196" cy="57" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="220" cy="57" r="6" fill="#4a7a9c" opacity=".8"/><circle cx="244" cy="57" r="6" fill="#c08a4a" opacity=".8"/><circle cx="268" cy="57" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="292" cy="57" r="6" fill="#4a7a9c" opacity=".8"/><circle cx="316" cy="57" r="6" fill="#c08a4a" opacity=".8"/><circle cx="340" cy="57" r="6" fill="#4a6b5c" opacity=".8"/>
 <circle cx="436" cy="57" r="6" fill="#4a7a9c" opacity=".8"/><circle cx="460" cy="57" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="484" cy="57" r="6" fill="#c08a4a" opacity=".8"/><circle cx="508" cy="57" r="6" fill="#4a7a9c" opacity=".8"/>
 </g>
-<text x="56" y="88" font-family="ui-monospace,monospace" font-size="10" fill="#5b6b63">every scaffold appears on both sides &mdash; the test set is not new chemistry</text>
+<text x="56" y="88" font-family="ui-monospace,monospace" font-size="10" fill="#5b6b63">모든 scaffold가 양쪽에 나온다 &mdash; test set은 새로운 화학이 아니다</text>
 <g>
 <rect x="56" y="140" width="330" height="26" fill="none" stroke="#c9cfca"/><rect x="416" y="140" width="150" height="26" fill="none" stroke="#c9cfca"/>
 <circle cx="76" cy="153" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="100" cy="153" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="124" cy="153" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="148" cy="153" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="172" cy="153" r="6" fill="#4a6b5c" opacity=".8"/><circle cx="196" cy="153" r="6" fill="#c08a4a" opacity=".8"/><circle cx="220" cy="153" r="6" fill="#c08a4a" opacity=".8"/><circle cx="244" cy="153" r="6" fill="#c08a4a" opacity=".8"/><circle cx="268" cy="153" r="6" fill="#c08a4a" opacity=".8"/><circle cx="292" cy="153" r="6" fill="#c08a4a" opacity=".8"/><circle cx="316" cy="153" r="6" fill="#c08a4a" opacity=".8"/><circle cx="340" cy="153" r="6" fill="#c08a4a" opacity=".8"/>
 <circle cx="436" cy="153" r="6" fill="#4a7a9c" opacity=".8"/><circle cx="460" cy="153" r="6" fill="#4a7a9c" opacity=".8"/><circle cx="484" cy="153" r="6" fill="#4a7a9c" opacity=".8"/><circle cx="508" cy="153" r="6" fill="#4a7a9c" opacity=".8"/>
 </g>
-<text x="56" y="184" font-family="ui-monospace,monospace" font-size="10" fill="#8c4a32">a scaffold lives on one side only &mdash; the test set is genuinely unseen</text>
+<text x="56" y="184" font-family="ui-monospace,monospace" font-size="10" fill="#8c4a32">scaffold는 한쪽에만 있다 &mdash; test set은 정말로 처음 보는 것이다</text>
 </svg>
 <figcaption>색은 Bemis&ndash;Murcko scaffold. random split에서는 같은 scaffold가 train과 test 양쪽에 모두 들어가므로, 모델은 일반화하지 않고 이미 본 것을 알아보기만 해도 맞힐 수 있다.</figcaption>
 </figure>
@@ -134,7 +134,7 @@ MoleculeNet 과제에서 같은 모델은 대개 scaffold split보다 **random s
 
 - **중복.** 같은 분자가 다른 SMILES (simplified molecular-input line-entry system) 문자열로 두 번, 또는 같은 환자가 두 번. 표준화와 중복 제거는 **split 전에** 한다.
 - **전처리를 전체 데이터에 fit.** 스케일러·PCA (principal component analysis)·특징 선택·정규화를 전체 데이터로 fit했다면 이미 test set을 본 것이다. train에 fit하고 test에 적용한다. 이걸 강제하려고 `sklearn`의 `Pipeline`이 존재한다.
-- **test set으로 early stopping.** test가 epoch을 고르면 그건 validation set이다.
+- **test set으로 early stopping.** test가 에폭을 고르면 그건 validation set이다.
 - **test set으로 하이퍼파라미터 튜닝.** 같은 문제인데 효과는 더 크다.
 - **묶인 표본이 split을 가로지르는 경우.** 환자, 반복 측정, 같은 계열 분자.
 - **라벨에서 나온 특징.** 라벨로 계산한 디스크립터, 또는 화합물이 어느 assay에서 왔는지를 암시하는 라벨.

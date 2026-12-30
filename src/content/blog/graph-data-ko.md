@@ -25,7 +25,7 @@ message passing은 **GNN** (graph neural network)에 대한 두 번째 질문이
 | **global** | 그래프 전체에 벡터 하나 | 예측 대상 물성, 또는 학습된 그래프 embedding |
 | **연결 관계** | 어느 node끼리 이어졌는가 | 결합 목록 |
 
-여기에 두 가지를 더 명시해야 한다. 코드가 둘 다 조용히 기본값을 쓰기 때문이다. edge는 **방향이 있을 수도 없을 수도** 있다. 인용은 한 방향이지만 공유 결합은 아니다. 그리고 **self-loop**가 있을 수도 없을 수도 있는데, 이웃을 모을 때 node가 자기 직전 상태를 보는지 여부가 여기서 갈린다.
+여기에 두 가지를 더 명시해야 한다. 코드가 둘 다 조용히 기본값을 쓰기 때문이다. edge는 **방향이 있을 수도 없을 수도** 있다. 인용은 한 방향이지만 공유 결합은 그렇지 않다. 그리고 **self-loop**가 있을 수도 없을 수도 있는데, 이웃을 모을 때 node가 자기 직전 상태를 보는지 여부가 여기서 갈린다.
 
 연결 관계는 네 번째 종류의 정보이고, 앞의 세 가지를 담는 그릇이 아니다. 같은 대상을 고정 크기 벡터로 바꾼 표현이 유일하게 잃는 것이 이것이다.
 
@@ -43,11 +43,11 @@ message passing은 **GNN** (graph neural network)에 대한 두 번째 질문이
 
 마지막 두 줄은 이견이 있을 수 있다. 부분이 있고 부분 사이에 관계가 있는 대상은 전부 그래프로 그릴 수 있고, 이미지와 문장도 당연히 그릴 수 있다. <mark>거의 모든 대상을 그래프로 그릴 수 있다. 중요한 질문은 더 싼 표현이 잃어버리는 관계 정보를 그래프 구조가 담고 있느냐다.</mark>
 
-이미지는 담고 있지 않다. 픽셀 격자는 이웃이 고정되어 있고 알려져 있고 어디서나 같다. 모든 픽셀이 같은 상대 위치에 네 이웃을 갖는다. convolution은 바로 이 규칙성을 이용해 고정 offset으로 가중치를 공유한다. 격자를 edge list로 바꿔 쓰면 정보는 그대로지만 싸게 계산할 수 있게 해준 규칙성이 사라진다. 문장도 같다. 위치는 완전한 순서이고, transformer는 그 순서를 encoding한 채로 모든 쌍을 본다. 두 분야 모두 표준 구조(이미지의 convolution, 위치 인코딩을 쓰는 text transformer)는 입력을 일반 그래프로 다루지 않고 이 규칙성을 직접 이용한다.
+이미지는 담고 있지 않다. 픽셀 격자는 이웃이 고정되어 있고 알려져 있고 어디서나 같다. 모든 픽셀이 같은 상대 위치에 네 이웃을 갖는다. convolution은 바로 이 규칙성을 이용해 고정 offset으로 가중치를 공유한다. 격자를 edge list로 바꿔 쓰면 정보는 그대로지만 싸게 계산할 수 있게 해준 규칙성이 사라진다. 문장도 같다. 위치는 완전한 순서이고, transformer는 그 순서를 인코딩한 채로 모든 쌍을 본다. 두 분야 모두 표준 구조 (이미지의 convolution, 위치 인코딩을 쓰는 text transformer)는 입력을 일반 그래프로 다루지 않고 이 규칙성을 직접 이용한다.
 
 분자는 반대다. 고정된 이웃이라는 것이 없다. 탄소는 결합이 네 개, 산소는 두 개이고, 그 패턴 자체가 예측하려는 대상이다. fingerprint는 분자를 사람이 미리 정해둔 부분 구조들의 집합으로 줄인다. 그 대가는 [디스크립터와 fingerprint](../descriptors-fingerprints-ko/)에서 다뤘다. SMILES (simplified molecular-input line-entry system) 문자열은 연결 관계를 보존하지만 글자 순서 안에 숨긴다. 고리 닫힘 하나가 스무 글자 떨어진 숫자 두 개로 나타난다. 그래프는 "어느 원자가 어느 원자와 붙어 있는가"가 일급 정보로 다뤄지는 표현이다.
 
-그래서 쓸 만한 기준은 "이걸 그래프로 그릴 수 있나"가 아니라 "다른 표현을 쓰면 과제에 필요한 관계가 사라지나"다. 분자, 단백질, 그리고 애초에 관계로 정의된 것들(지식 그래프, 상호작용 네트워크)은 사라진다.
+그래서 쓸 만한 기준은 "이걸 그래프로 그릴 수 있나"가 아니라 "다른 표현을 쓰면 과제에 필요한 관계가 사라지나"다. 분자, 단백질, 그리고 애초에 관계로 정의된 것들 (지식 그래프, 상호작용 네트워크)은 사라진다.
 
 ## 왜 MLP에 그냥 넣을 수 없는가
 
@@ -102,12 +102,12 @@ print("MLP  max |difference|:", (mlp(dense(edge_index)) - mlp(dense(ei2))).abs()
 
 ## 그래프는 실제로 어떻게 저장되는가
 
-밀집 인접 행렬은 $O(n^2)$인데 거의 전부 0이다. 1-프로판올이면 숫자 16개 중 1이 6개다. 원자 50개에 결합 52개짜리 분자면 숫자 2,500개 중 0이 아닌 것이 104개다. 분자 그래프는 화학적으로 희소하다. 원자 하나가 갖는 결합 수는 적고(탄소는 보통 넷, 황이나 인은 여섯까지) 분자가 커져도 그 수는 늘지 않는다. 그래서 edge 개수는 $n$에 비례해 늘지만 밀집 행렬은 $n^2$에 비례해 늘어난다.
+밀집 인접 행렬은 $O(n^2)$인데 거의 전부 0이다. 1-프로판올이면 숫자 16개 중 1이 6개다. 원자 50개에 결합 52개짜리 분자면 숫자 2,500개 중 0이 아닌 것이 104개다. 분자 그래프는 화학적으로 희소하다. 원자 하나가 갖는 결합 수는 적고 (탄소는 보통 넷, 황이나 인은 여섯까지) 분자가 커져도 그 수는 늘지 않는다. 그래서 edge 개수는 $n$에 비례해 늘지만 밀집 행렬은 $n^2$에 비례해 늘어난다.
 
 그래서 아무도 밀집으로 저장하지 않는다. 실제 형식은 **COO** (coordinate format)로 적은 **edge list**다. source node 배열과 target node 배열 두 개를 자리마다 짝지어 둔다. 특징은 별도 행렬에 둔다. node마다 한 행, edge마다 한 행이다. 네 단계 정보를 자연스럽게 들고 다닐 수 있는 이유도 이 분리 때문이다.
 
 <figure>
-<img src="/assets/fig/edge-index.svg" alt="A dense adjacency matrix and a COO edge index for 1-propanol, with the same bond highlighted in both" loading="lazy" />
+<img src="/assets/fig/edge-index.svg" alt="1-프로판올의 밀집 인접 행렬과 COO edge index. 같은 결합을 양쪽에 강조해 표시했다" loading="lazy" />
 <figcaption><b>같은 결합 셋, 두 가지 저장.</b> 원자 넷에서는 16 대 12라 차이가 작지만, 한쪽은 원자 수의 제곱으로 늘고 한쪽은 그렇지 않아서 원자 50개면 차이가 커진다. C1&#8211;C2 결합은 양쪽의 주황 한 쌍이다. 행렬에서는 대칭인 두 칸, edge list에서는 이웃한 두 column.</figcaption>
 </figure>
 
@@ -175,7 +175,7 @@ readout 때만이 아니라 message passing이 돌아가는 동안에도 그래�
 
 얻는 것이 두 가지다. 거리가 줄어든다. 어느 두 원자든 이 node를 거쳐 두 [홉](../gnn-ko/)이면 닿으므로, 얕은 층으로는 멀리 떨어진 작용기가 서로 보이지 않는 over-squashing을 우회하는 지름길이 된다. 그리고 마지막 층 뒤에 이 가상 node 자신의 벡터가 그래프 단위 표현이 되는데, 끝에서 평균을 내 만든 것이 아니라 학습으로 쌓아올린 표현이다.
 
-대가는 같은 기제를 반대로 읽은 것이다. 모든 node가 가상 node의 이웃이므로 가상 node의 상태는 사실상 그래프 전체의 요약이고, 매 층마다 그 요약을 다시 모든 node에 밀어 넣는다. 국소 구조가 그래프 평균 쪽으로 씻겨 나간다. over-smoothing 문제가 여섯 층이 아니라 한 층 만에 오는 셈이다. 분자 벤치마크에서 보고된 효과는 엇갈린다. Open Graph Benchmark의 ogbg-molhiv baseline에서 가상 node는 GIN을 ROC-AUC 0.756에서 0.771로 올리지만 GCN은 그대로 둔다 (0.761 대 0.760). 그래서 가상 node는 보통 기본값이 아니라 ablation, 즉 넣은 것과 뺀 것을 각각 학습해 비교하는 실험의 대상으로 둔다.
+대가는 같은 기제를 반대로 읽은 것이다. 모든 node가 가상 node의 이웃이므로 가상 node의 상태는 사실상 그래프 전체의 요약이고, 매 층마다 그 요약을 다시 모든 node에 밀어 넣는다. 국소 구조가 그래프 평균 쪽으로 씻겨 나간다. over-smoothing 문제가 여섯 층이 아니라 한 층 만에 오는 셈이다. 분자 벤치마크에서 보고된 효과는 엇갈린다. Open Graph Benchmark의 ogbg-molhiv 베이스라인에서 가상 node는 GIN을 ROC-AUC 0.756에서 0.771로 올리지만 GCN은 그대로 둔다 (0.761 대 0.760). 그래서 가상 node는 보통 기본값이 아니라 ablation, 즉 넣은 것과 뺀 것을 각각 학습해 비교하는 실험의 대상으로 둔다.
 
 ## 모델을 짜기 전에 확인할 것
 
@@ -183,14 +183,14 @@ readout 때만이 아니라 message passing이 돌아가는 동안에도 그래�
 
 | 확인 | 왜 중요한가 |
 | --- | --- |
-| **구조가 정말 정보를 담고 있나?** | fingerprint나 표 형태 baseline이 GNN과 비슷하게 나오면 그 과제에서 그래프 구조가 더하는 것이 적다. baseline을 먼저 돌린다. |
+| **구조가 정말 정보를 담고 있나?** | fingerprint나 표 형태 베이스라인이 GNN과 비슷하게 나오면 그 과제에서 그래프 구조가 더하는 것이 적다. 베이스라인을 먼저 돌린다. |
 | **방향이 있나 없나?** | 방향 없는 edge를 한 번만 저장하면 그래프 절반에 닿지 못한다. 방향 있는 edge를 두 번 저장하면 방향을 지운 것이다. |
 | **self-loop가 있나?** | node가 자기 상태를 유지하는지가 여기서 갈린다. 내부에서 알아서 넣는 층도 있고 안 넣는 층도 있어서, 두 번 넣으면 중복 계산된다. |
-| **edge feature가 있고, 쓰이고 있나?** | 분자에서 결합 차수는 핵심 정보인데, 기본 GCN·GAT·GIN 층은 `edge_attr`를 아무 말 없이 무시한다. |
+| **edge 특징이 있고, 쓰이고 있나?** | 분자에서 결합 차수는 핵심 정보인데, 기본 GCN·GAT·GIN 층은 `edge_attr`를 아무 말 없이 무시한다. |
 | **가장 큰 그래프가 얼마나 큰가?** | batch 메모리는 평균이 아니라 가장 큰 쪽이 정한다. 원자 400개짜리 하나가 batch size를 결정할 수 있다. |
-| **node feature가 그래프끼리 비교 가능한가?** | 어긋나면 transfer가 조용히 망가진다. |
+| **node 특징이 그래프끼리 비교 가능한가?** | 어긋나면 transfer가 조용히 망가진다. |
 
-node feature는 같은 방식으로 만들었을 때만 비교 가능한데, 데이터셋이 다르면 보통 그렇지 않다. 원자 종류 vocabulary가 다르고, 한쪽은 수소를 명시하고 다른 쪽은 암시하고, one-hot 열 순서가 다르고, 전하 특징을 다른 평균으로 표준화했다. 이 전부가 오류 없이 로드된다. 모양은 여전히 맞으니까. 그러면 모델은 7번 열을 사전학습에서는 "방향족"으로 읽고 downstream에서는 "형식 전하 +1"로 읽는데, 증상은 transfer가 도움이 안 된다는 것뿐이다. 라벨 데이터가 수천 개뿐인 [분자 물성 예측](../mpp-ko/)에서는 한 corpus로 [사전학습](../transfer-learning-ko/)하고 다른 데이터로 파인튜닝하는 것이 사전학습의 요점이다. 그렇게 한다면 featurizer는 같은 코드여야 한다. 코드에 대한 같은 설명이 아니라 같은 코드다.
+node 특징은 같은 방식으로 만들었을 때만 비교 가능한데, 데이터셋이 다르면 보통 그렇지 않다. 원자 종류 vocabulary가 다르고, 한쪽은 수소를 명시하고 다른 쪽은 암시하고, one-hot 열 순서가 다르고, 전하 특징을 다른 평균으로 표준화했다. 이 전부가 오류 없이 로드된다. 모양은 여전히 맞으니까. 그러면 모델은 7번 열을 사전학습에서는 "방향족"으로 읽고 downstream에서는 "형식 전하 +1"로 읽는데, 증상은 transfer가 도움이 안 된다는 것뿐이다. 라벨 데이터가 수천 개뿐인 [분자 물성 예측](../mpp-ko/)에서는 한 corpus로 [사전학습](../transfer-learning-ko/)하고 다른 데이터로 파인튜닝하는 것이 사전학습의 요점이다. 그렇게 한다면 featurizer는 같은 코드여야 한다. 코드에 대한 같은 설명이 아니라 같은 코드다.
 
 ## 정리
 
@@ -200,7 +200,7 @@ node feature는 같은 방식으로 만들었을 때만 비교 가능한데, 데
 - 그래서 그래프 단위 출력에는 순열 불변성, node 단위 출력에는 등변성이 강제되고, 이것이 GNN이 존재하는 이유다
 - 저장 형식은 COO 형태의 edge list이고 모양은 `[2, num_edges]`, 방향 없는 edge는 두 번 저장한다
 - batch는 그래프들을 서로 연결되지 않은 큰 그래프 하나로 합치고 `batch` 벡터를 함께 든다. message passing이 블록을 넘지 않으므로 그래프들은 독립으로 남는다
-- 그래프끼리 비교 불가능한 node feature는 오류 없이 로드되고 transfer를 조용히 망친다
+- 그래프끼리 비교 불가능한 node 특징은 오류 없이 로드되고 transfer를 조용히 망친다
 
 ## 참고
 
@@ -208,4 +208,4 @@ node feature는 같은 방식으로 만들었을 때만 비교 가능한데, 데
 - Gilmer et al., [Neural Message Passing for Quantum Chemistry](https://arxiv.org/abs/1704.01212) (ICML 2017) — message passing neural network 틀, 그리고 master node 변형
 - Xu et al., [How Powerful are Graph Neural Networks?](https://arxiv.org/abs/1810.00826) (ICLR 2019) — 합·평균·최대 aggregation이 각각 무엇을 구분하고 못 구분하는지
 - Fey & Lenssen, [Fast Graph Representation Learning with PyTorch Geometric](https://arxiv.org/abs/1903.02428) (ICLR 2019 workshop) — `Data`·`Batch` 객체의 출처. 규약이 실제로 적혀 있는 곳은 [문서](https://pytorch-geometric.readthedocs.io/)다
-- Hu et al., [Open Graph Benchmark: Datasets for Machine Learning on Graphs](https://arxiv.org/abs/2005.00687) (NeurIPS 2020) — 가상 node baseline
+- Hu et al., [Open Graph Benchmark: Datasets for Machine Learning on Graphs](https://arxiv.org/abs/2005.00687) (NeurIPS 2020) — 가상 node 베이스라인

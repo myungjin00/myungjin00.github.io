@@ -22,7 +22,7 @@ Counted from the released MoleculeNet files, the two standard examples:
 | HIV | 41,127 | 1,443 | **3.5%** |
 | Tox21, 12 tasks | 7,831 | 186–942 per task | **2.9% to 16.2%**, 7.5% pooled |
 
-A model that answers "inactive" for every molecule in HIV is 96.5% accurate and has found nothing. Tox21 is worse than it looks, because 17% of its label cells are missing — the scarce task (NR-PPAR-gamma, 186 positives in 6,450 labelled molecules) is both imbalanced and small.
+A model that answers "inactive" for every molecule in HIV is 96.5% accurate and has found nothing. Tox21 is worse than it looks, because 17% of its label cells are missing — the scarcest task (NR-PPAR-gamma, 186 positives in 6,450 labelled molecules) is both imbalanced and small.
 
 Loss curves do not announce this. Training converges, the accuracy is high, and what the model learned is the prior.
 

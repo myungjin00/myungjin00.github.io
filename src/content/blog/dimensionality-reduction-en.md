@@ -80,7 +80,7 @@ UMAP is often said to preserve global structure better than t-SNE. **That claim 
 
 <figure>
 <img src="/assets/fig/dimred-digits.svg" alt="PCA, t-SNE and UMAP of the handwritten digits dataset, with a bar panel scoring what each one preserves" loading="lazy" />
-<figcaption><b>The ten digits stay ten groups in all three; where those groups sit does not.</b> Digit 0 sits at the bottom in PCA, at the bottom centre in t-SNE and far off to the right in UMAP, and the gaps between groups move with it. The fourth panel scores each embedding against the original 64 dimensions: PCA keeps the most of the pairwise distances (&rho; = 0.58, against 0.51 and 0.36), while t-SNE and UMAP keep far more of each point&rsquo;s neighbourhood (trustworthiness 0.99 and 0.98, against 0.83). Two PCs also lose the digit itself &mdash; 61% of points get the right label from a 10-NN vote, against 97% for the other two &mdash; which is why a pipeline computes on 50 PCs and never on two.</figcaption>
+<figcaption><b>The ten digits stay ten groups in all three; where those groups sit does not.</b> Digit 0 sits at the bottom in PCA, at the bottom centre in t-SNE and far off to the right in UMAP, and the gaps between groups move with it. The fourth panel scores each embedding against the original 64 dimensions: PCA preserves the pairwise distances best (&rho; = 0.58, against 0.51 and 0.36), while t-SNE and UMAP keep far more of each point&rsquo;s neighbourhood (trustworthiness 0.99 and 0.98, against 0.83). Two PCs also lose the digit itself &mdash; 61% of points get the right label from a 10-NN vote, against 97% for the other two &mdash; which is why a pipeline computes on 50 PCs and never on two.</figcaption>
 </figure>
 
 ## What you cannot read off an embedding

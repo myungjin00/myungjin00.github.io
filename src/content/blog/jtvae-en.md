@@ -44,7 +44,7 @@ The construction, as the paper states it:
 
 Two formal conditions have to hold: the clusters must cover the whole molecule, and the **running intersection property** — if cluster $C_k$ lies on the path from $C_i$ to $C_j$, then $V_i \cap V_j \subseteq V_k$. That second one says any atom two clusters share also sits in every cluster between them, which is what makes it safe to attach a piece using only its neighbours in the tree.
 
-<mark class="blue">A tree can be generated one node at a time, and a graph with rings cannot.</mark> The cycles are not deleted; they are moved inside the node labels, where they are atomic and always valid.
+<mark class="blue">A tree can be generated one node at a time, and a graph with rings cannot.</mark> The cycles are not deleted; they are moved inside the node labels, where they are indivisible and always valid.
 
 ## Two latent vectors, two decoders
 

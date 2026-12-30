@@ -97,7 +97,7 @@ drwxr-xr-x  2 user  lab  4096 Nov 11 18:00 results/
 디렉터리의 `w`가 특히 중요하다. 파일 자체가 읽기 전용이어도, <mark>그 파일이 든 디렉터리에 쓰기 권한이 있으면 파일을 지울 수 있다.</mark>
 
 <figure>
-<img src="/assets/fig/linux-permissions.svg" alt="The ten permission characters split into type, user, group and other, with their octal values" loading="lazy" />
+<img src="/assets/fig/linux-permissions.svg" alt="권한 열 글자를 종류·소유자·그룹·그 외로 끊어 8진수 값과 함께 보여 주는 그림" loading="lazy" />
 <figcaption><b>열 글자 읽는 법.</b> 맨 앞 하나가 종류, 그다음 세 글자씩 셋 &mdash; 소유자, 그룹, 나머지 전부. 각 세 글자는 읽기 4 + 쓰기 2 + 실행 1로 읽고, <code>754</code>가 거기서 나온다. 디렉터리에서는 글자의 뜻이 달라진다. <code>x</code>는 들어갈 수 있다는 뜻이고, 안의 파일을 지울 수 있게 하는 것은 디렉터리의 <code>w</code>다.</figcaption>
 </figure>
 

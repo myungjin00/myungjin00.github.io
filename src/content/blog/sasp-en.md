@@ -64,7 +64,7 @@ The sets in use:
 | --- | --- |
 | SenMayo | 125 genes from a literature screen, weighted toward the SASP, validated across bulk and single-cell data |
 | SHGS (senescent hepatocyte gene signature) | 100 genes, obtained by inducing senescence in hepatocytes rather than curating the literature — liver-specific. The paper scores it with [GSVA (gene set variation analysis)](../gene-sets-en/) on bulk data and with AUCell on single-nucleus data |
-| CellAge | 279 curated genes, each shown to drive or block senescence — a causal list, not an expression signature |
+| CellAge | 279 curated genes in its first build (866 entries in build 3), each shown to drive or block senescence — a causal list, not an expression signature |
 | Reactome / MSigDB senescence sets | pathway-derived, broader and noisier |
 
 SenMayo was built for transcriptomic data and consists largely of secreted factors. Its authors note that *CDKN2A* is expressed at low levels even in senescent cells and may not be reliably detected in scRNA-seq data, and present the gene set as a way around that limitation at the single-cell level.

@@ -34,7 +34,7 @@ Table 14 lists roughly forty-five datasets across eight domains, with columns fo
 | Brain graph | 1 | link | no | ogbl-vessel (3.5M nodes) |
 | Images | 1 | graph | no | Fingerprint |
 
-Molecules are the largest block, and knowledge bases are the largest of the link-only domains (with temporal and brain graphs).
+Molecules are the largest block, and knowledge bases are the largest of the link-only domains (the others being temporal and brain graphs).
 
 ## Three tasks
 
@@ -65,7 +65,7 @@ Six collections supply almost everything in the table.
 
 - **Text-space graph foundation models** — 13 text-attributed benchmarks, from Products at 316K nodes down to Cora, for node and link prediction
 - **Knowledge base benchmarks** — text-enhanced versions of WN18RR and FB15K237 for semantic link prediction
-- **Temporal graph benchmarks** — evolving datasets such as ICEWS1819
+- **Temporal graph benchmarks** — evolving datasets such as ICEWS1819, which the survey’s table files under the knowledge base domain
 - **TAGLAS** — text-attributed molecular datasets, Chemblpre and PCBA among them, with hundreds of thousands of graphs
 - **Graph pattern recognition** — structure-only benchmarks such as ENZYMES and MUTAG, for topology comprehension without text
 - **Special-purpose sets** — brain connectivity (ogbl-vessel), recommendation (MovieLens), social networks (Reddit, Flickr)

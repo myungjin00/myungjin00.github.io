@@ -134,7 +134,7 @@ key
 CC(=O)Oc1ccccc1C(=O)O      2  7.1  7.5    0.4
 ```
 
-The first two rows are aspirin written two ways. Exact string matching finds neither.
+The first two rows are aspirin written two ways. Exact string matching does not see them as duplicates.
 
 For stereochemistry-insensitive matching, use the **InChIKey** — the hashed form of the InChI (International Chemical Identifier) — and compare **the first block only**. The first 14 characters encode the skeletal connectivity; the second block carries stereochemistry and isotopes.
 
@@ -237,7 +237,7 @@ print(m.HasSubstructMatch(Chem.MolFromSmarts("C1=CC=CC=C1")))   # False
 print(m.HasSubstructMatch(Chem.MolFromSmarts("c1ccccc1")))      # True
 ```
 
-The same benzene, two SMARTS for it, one answer each way. The kekulé pattern — the ring written out with alternating single and double bonds — asks for aliphatic carbons with alternating double bonds, and RDKit has already perceived those atoms as aromatic. Borderline rings — pyranones, some five-membered heterocycles, bridged systems — are where the models actually disagree, and `Chem.SetAromaticity(mol, Chem.AromaticityModel.AROMATICITY_SIMPLE)` lets you switch RDKit's model if you need to match another toolkit's behaviour. The practical rule: write patterns with explicit `a`/`A` or lowercase/uppercase atoms deliberately, and test every pattern against molecules you know should and should not match.
+The same benzene, two SMARTS for it, one answer each way. The Kekulé pattern — the ring written out with alternating single and double bonds — asks for aliphatic carbons with alternating double bonds, and RDKit has already perceived those atoms as aromatic. Borderline rings — pyranones, some five-membered heterocycles, bridged systems — are where the models actually disagree, and `Chem.SetAromaticity(mol, Chem.AromaticityModel.AROMATICITY_SIMPLE)` lets you switch RDKit's model if you need to match another toolkit's behaviour. The practical rule: write patterns with explicit `a`/`A` or lowercase/uppercase atoms deliberately, and test every pattern against molecules you know should and should not match.
 
 ## Descriptors and fingerprints in bulk
 

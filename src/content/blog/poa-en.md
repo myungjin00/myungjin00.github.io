@@ -49,7 +49,7 @@ $$
 S(n, m) = \max \begin{cases} \max_{p \to n} \; S(p, m-1) + s(n, m) & \text{align node } n \text{ with letter } m \\ \max_{p \to n} \; S(p, m) + g & \text{node } n \text{ left unaligned} \\ S(n, m-1) + g & \text{letter } m \text{ left unaligned} \end{cases}
 $$
 
-Here $s$ is a substitution score and $g$ a gap penalty. Nodes are processed in topological order, so every predecessor is finished before it is needed. With $n_p$ predecessors there are $2n_p + 1$ moves instead of three, so aligning a sequence of length $M$ to a graph of $N$ nodes takes $O((2\bar{n}_p + 1)NM)$ time — linear in the average number of predecessors $\bar{n}_p$. The paper uses the local (Smith–Waterman) form and notes that, in principle, any of the common variants (global, overlap, repeat) could be used.
+Here $s$ is a substitution score and $g$ a gap penalty. Nodes are processed in topological order, so every predecessor is finished before it is needed. With $n_p$ predecessors there are $2n_p + 1$ moves instead of three, so aligning a sequence of length $M$ to a graph of $N$ nodes takes $O((2\bar{n}_p + 1)NM)$ time — linear in the average number of predecessors $\bar{n}_p$. The paper uses the local (Smith-Waterman) form and notes that, in principle, any of the common variants (global, overlap, repeat) could be used.
 
 After traceback the new sequence is merged in:
 
@@ -83,7 +83,7 @@ The paper's Future work section says the simple POA algorithm has "a number of f
 
 - **Order dependence.** Sequences are added in the order given, and the method is not immune to order effects: the authors observed differences in large PO-MSAs, particularly in regions of marginal alignment score. They propose a CLUSTAL-like guide-tree version, which requires aligning two PO-MSAs to each other, to be described elsewhere.
 - **Pairwise scoring matrix.** POA uses a pairwise substitution matrix rather than profile scoring statistics, which becomes a problem with large numbers of highly variable sequences. Because recombination lets the alignment pick the best-scoring residue at each position, a random sequence no longer scores near zero, and non-homologous regions can be aligned. The proposed fix is to adjust scoring for statistical significance so that shuffled sequences score zero.
-- **Worst-case cost.** When the sequences share no homology, the graph grows to the total number of letters and the time becomes $O(N^2L^2)$, equivalent to CLUSTAL.
+- **Worst-case cost.** When the sequences share no homology, the graph grows to the total number of letters and the time becomes $O(N^2L^2)$ for $N$ sequences of length $L$, equivalent to CLUSTAL.
 
 ## Summary
 

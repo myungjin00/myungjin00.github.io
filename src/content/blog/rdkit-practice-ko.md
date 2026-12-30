@@ -40,7 +40,7 @@ parsed 2/4, dropped 2
 failed: ['CN(C)(C)C', 'C1CCCCC']
 ```
 
-두 개가 실패한 이유는 다르다. 하나는 전하 없이 단일 결합 네 개를 가진 질소이고, 하나는 닫히지 않은 고리 결합이다. 둘 다 업체에서 받은 파일에 흔하다. 한 줄 필터는 `if m is not None`이고, 그 뒤쪽도 그만큼 중요하다. **몇 개를 버렸는지 세고, 그 숫자를 보고해야 한다.** "화합물 3,214개"라고 적은 데이터셋에서 3,180개만 파싱됐다면 그건 다른 데이터셋이다. 게다가 실패가 무작위가 아니라면(예를 들어 유기금속만 걸렸다면) 실제로 다루는 화학 공간이 밝힌 것과 달라진다.
+두 개가 실패한 이유는 다르다. 하나는 전하 없이 단일 결합 네 개를 가진 질소이고, 하나는 닫히지 않은 고리 결합이다. 둘 다 업체에서 받은 파일에 흔하다. 한 줄 필터는 `if m is not None`이고, 그 뒤쪽도 그만큼 중요하다. **몇 개를 버렸는지 세고, 그 숫자를 보고해야 한다.** "화합물 3,214개"라고 적은 데이터셋에서 3,180개만 파싱됐다면 그건 다른 데이터셋이다. 게다가 실패가 무작위가 아니라면 (예를 들어 유기금속만 걸렸다면) 실제로 다루는 화학 공간이 밝힌 것과 달라진다.
 
 `sanitize=False`는 뒤에서 분자를 직접 손볼 생각일 때만 쓴다. sanitize를 건너뛴 Mol은 고리 정보도, 방향족 인식도 없어서 그 상태로 계산한 디스크립터는 근사치가 아니라 그냥 틀린 값이다.
 
@@ -71,7 +71,7 @@ CC(=O)Nc1ccc(O)cc1
 ```
 
 <figure>
-<img src="/assets/fig/standardisation-steps.svg" alt="Diclofenac sodium after each of the three standardisation calls, in order" loading="lazy" />
+<img src="/assets/fig/standardisation-steps.svg" alt="다이클로페낙 나트륨염이 표준화 호출 세 개를 차례로 거친 뒤의 구조" loading="lazy" />
 <figcaption><b>염 하나, 호출 셋.</b> 공급처 파일이 흔히 쓰는 방식대로 금속이 공유 결합으로 붙은 다이클로페낙 나트륨염을 넣고, 호출마다의 결과를 차례로 그렸다. 금속을 먼저 떼야 조각을 비교할 수 있고 짝이온이 사라져야 전하를 중성으로 되돌릴 수 있다. 구조도 숫자도 전부 RDKit이 내놓은 그대로다.</figcaption>
 </figure>
 
@@ -134,7 +134,7 @@ key
 CC(=O)Oc1ccccc1C(=O)O      2  7.1  7.5    0.4
 ```
 
-앞의 두 행은 같은 아스피린을 다르게 쓴 것이다. 문자열 그대로 비교하면 둘 다 못 찾는다.
+앞의 두 행은 같은 아스피린을 다르게 쓴 것이다. 문자열 그대로 비교하면 중복인 줄 모른다.
 
 입체화학을 무시하고 맞추고 싶으면 **InChIKey**를 쓴다. InChI (International Chemical Identifier)를 hash한 형태이고, **앞 블록만** 비교해야 한다. 앞 14자가 골격 연결 정보이고, 뒤 블록이 입체화학과 동위원소를 담는다.
 
@@ -225,7 +225,7 @@ print(m.GetSubstructMatches(PATTERNS["sulfonamide"]))        # ((7, 8, 9, 10),)
 print(m.GetSubstructMatches(PATTERNS["primary amine"]))      # ((0,),)
 ```
 
-대칭인 패턴은 작용기 하나에 대해 겹치는 tuple 여러 개를 돌려준다. `uniquify=True`(기본값)를 유지하고, 매칭 수가 아니라 작용기 수를 세려면 tuple을 관심 있는 원자 집합으로 줄여서 센다.
+대칭인 패턴은 작용기 하나에 대해 겹치는 tuple 여러 개를 돌려준다. `uniquify=True` (기본값)를 유지하고, 매칭 수가 아니라 작용기 수를 세려면 tuple을 관심 있는 원자 집합으로 줄여서 센다.
 
 ## 방향족성은 속성이 아니라 모델이다
 
@@ -326,7 +326,7 @@ worker 수는 물리 코어 수 이하로 둔다. RDKit 호출이 메모리 대�
 ## 정리
 
 - `MolFromSmiles`는 실패하면 `None`을 돌려준다. 걸러 내고, **세고, 그 숫자를 보고한다**
-- 표준화 순서는 `Cleanup` → `FragmentParent` → `Uncharger`, tautomer canonical화는 느리고 규칙 기반이므로 맨 마지막
+- 표준화 순서는 `Cleanup` → `FragmentParent` → `Uncharger`, tautomer canonicalisation은 느리고 규칙 기반이므로 맨 마지막
 - `FragmentParent`는 가장 큰 조각을 남긴다. 공결정이나 두 성분 약물에서는 틀린 동작이다
 - 중복 제거는 canonical SMILES로 **split 전에.** 입체화학을 무시하려면 InChIKey 앞 블록
 - 어긋나는 라벨은 결정 사항이다. 평균, 버리기, 출처 우선 중 하나를 고르고 그 규칙을 methods에 적는다

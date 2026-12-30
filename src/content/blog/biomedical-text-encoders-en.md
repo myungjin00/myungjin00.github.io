@@ -135,7 +135,7 @@ Two of those deserve their numbers.
 
 **Pharmacovigilance.** Across roughly thirty candidate papers there are three admissible comparisons of narrative text against the coded fields of the same reports. The best-measured one classifies possible Guillain–Barré cases: narrative text reaches **AUC 0.777** where the MedDRA-coded approach reaches **0.904**. Text loses by 0.127, and the paper's own conclusion is that signs and symptoms alone are not sufficient for case classification — preferable only when specificity is the priority.
 
-**Target prioritisation.** One study scored its language model's gene rankings against raw PubMed publication frequency: Spearman **ρ = 0.795** with no retrieval at all, against a validation benchmark carrying the same bias at ρ = 0.802. A model that has retrieved nothing ranks genes about as well as counting papers does, judged against a reference built from those papers. That is the literature bias above, measured.
+**Target prioritisation.** One study scored its language model's gene rankings against raw PubMed publication frequency: Spearman **ρ = 0.795** with no retrieval at all, against a validation benchmark carrying the same bias at ρ = 0.802. A model that has retrieved nothing ranks genes about as well as counting papers does, judged against a reference built from those papers. That is the literature bias described below, measured.
 
 For ADMET and pharmacokinetics no prose-as-input work was found, so that use has no precedent and no baseline.
 
@@ -197,7 +197,7 @@ Three cautions before quoting any of it.
 
 | the text you have | reach for | why |
 | --- | --- | --- |
-| abstracts, literature | **BiomedBERT-base**, or BioLinkBERT-large for the best published number | the ordering holds across the papers that report it, not just the leaderboard |
+| abstracts, literature | **BiomedBERT-base** (PubMedBERT under its current checkpoint name), or BioLinkBERT-large for the best published number | the ordering holds across the papers that report it, not just the leaderboard |
 | clinical notes | **BioClinical ModernBERT**, with Bio_ClinicalBERT to reproduce older work | reported to beat both ClinicalBERT and GatorTron on 4 of 5 clinical tasks at 150M parameters with an 8,192-token context — though it is still a preprint |
 | mention string to dictionary entry | **SapBERT** | no fine-tuning needed, and the task is surface-form normalisation |
 | mention plus context to a concept ID | **KRISSBERT** | 77.4 against SapBERT's 66.4 averaged over seven datasets, because it disambiguates |
@@ -250,7 +250,7 @@ And if you plan to run both views, structure and text, the question that decides
 - The mechanism was **named as a validity threat in 2026**, for gene summaries against GO terms and for trial protocols against drug class; no published audit of the drug-description version was found
 - Prose is used mostly for **interactions and repurposing**, and the ablations agree: text pays when structure is missing or the drug is unseen, and the gain shrinks once molecular features are added
 - **Text adds little to property prediction in the published comparisons**, and the one reproducible gain sits on ClinTox, whose negatives are the approved drugs the text describes as approved
-- Text is biased toward well-studied drugs and **absent for a novel compound**, where a prediction would be most useful
+- Text is biased towards well-studied drugs and **absent for a novel compound**, where a prediction would be most useful
 - PubMedBERT showed from-scratch pretraining with an in-domain vocabulary beats continuing from general BERT; LinkBERT showed citation links beat more of the same abstracts
 - **BLURB ranks literature encoders and cannot choose a clinical one** — and its own numbers say full text does not help
 - Outside interactions the record thins fast: **assay-description text is the best-supported case**, pharmacovigilance narratives lose to coded fields by 0.127 AUC, literature-based target scores correlate 0.795 with publication count, and for ADMET no work was found

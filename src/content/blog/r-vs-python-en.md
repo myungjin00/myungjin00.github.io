@@ -53,9 +53,9 @@ obj <- FindNeighbors(obj, dims = 1:30) |> FindClusters(resolution = 0.5)
 
 ```python
 # Scanpy — the same sequence
-sc.pp.normalize_total(ad); sc.pp.log1p(ad)
-sc.pp.highly_variable_genes(ad); sc.pp.pca(ad)
-sc.pp.neighbors(ad, n_pcs=30); sc.tl.leiden(ad, resolution=0.5)
+sc.pp.normalize_total(adata); sc.pp.log1p(adata)
+sc.pp.highly_variable_genes(adata); sc.pp.pca(adata)
+sc.pp.neighbors(adata, n_pcs=30); sc.tl.leiden(adata, resolution=0.5)
 ```
 
 ## What is actually inside the object
@@ -141,7 +141,7 @@ R can call Python and Python can call R (`rpy2`). Convenient, but **environments
 
 **3. Use a reimplementation**
 
-Where one exists, like PyDESeq2, you never cross languages. But as [the previous note](../de-tools-en/) said, it is not feature-identical.
+Where one exists, like PyDESeq2, you never cross languages. But as [the differential expression tools note](../de-tools-en/) said, it is not feature-identical.
 
 > The longer a pipeline gets, the safer the first option is: every intermediate file says plainly which stage produced it.
 

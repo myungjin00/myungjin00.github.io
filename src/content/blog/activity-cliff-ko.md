@@ -16,7 +16,7 @@ tags: [activity cliff, SAR, benchmark]
 **activity cliff**는 그 가정이 깨지는 쌍이다. 구조는 거의 같은데 활성이 자릿수 단위로 다르다.
 
 <figure>
-<svg viewBox="0 0 640 240" role="img" aria-label="Smooth structure-activity landscape versus a cliff">
+<svg viewBox="0 0 640 240" role="img" aria-label="매끄러운 구조–활성 지형과 cliff의 비교">
 <text x="36" y="20" font-family="ui-monospace,monospace" font-size="12" fill="#4a6b5c">similarity principle holds</text>
 <text x="364" y="20" font-family="ui-monospace,monospace" font-size="12" fill="#8c4a32">activity cliff</text>
 <line x1="36" y1="196" x2="300" y2="196" stroke="#c9cfca" stroke-width="1"/>
@@ -44,7 +44,7 @@ tags: [activity cliff, SAR, benchmark]
 </figure>
 
 <figure>
-<img src="/assets/fig/activity-cliff-pair.svg" alt="Two near-identical molecules whose binding affinity differs 1200-fold" loading="lazy" />
+<img src="/assets/fig/activity-cliff-pair.svg" alt="구조는 거의 같은데 결합 친화도가 1,200배 다른 두 분자" loading="lazy" />
 <figcaption><b>실제 cliff 하나.</b> 둘 다 도파민 D3 수용체 MoleculeACE 세트에서 가져온 분자다. tetrahydroquinolinone, piperazine, <i>tert</i>-butyl trifluoromethylpyrimidine을 공유하고, 다른 곳은 강조된 linker뿐이다. methylene이 넷에서 다섯으로 하나 늘었다. ECFP4 Tanimoto가 0.98이라 fingerprint 입장에서는 같은 분자인데, 결합 친화도는 약 1,200배 차이가 난다.</figcaption>
 </figure>
 
@@ -90,10 +90,10 @@ MoleculeACE는 ChEMBL 생리활성 30개 세트에서 이를 측정했다. <mark
 | 접근 | 아이디어 | 한계 |
 | --- | --- | --- |
 | cliff를 따로 보고 | test RMSE (root-mean-square error)를 cliff / non-cliff로 분리 | 진단일 뿐, 해결은 아님 |
-| scaffold split | 테스트셋을 구조적으로 새롭게 강제 | 문제를 옮길 뿐 없애지 못함 |
+| scaffold split | test set을 구조적으로 새롭게 강제 | 문제를 옮길 뿐 없애지 못함 |
 | 쌍 단위 (Siamese) 모델 | 값이 아니라 쌍의 *차이*를 예측 | 쌍 개수가 $n^2$로 늘어남 |
 | 3D·구조 기반 특징 | 필요한 상호작용을 직접 넣어 줌 | 구조가 있어야 하고 비쌈 |
-| 더 국소적인 모델 | 국소성을 키움 (k-nearest neighbours, 정규화 (regularization) 완화) | 다른 영역의 정확도가 떨어질 수 있음 |
+| 더 국소적인 모델 | 국소성을 키움 (k-nearest neighbours, 정규화 (regularisation) 완화) | 다른 영역의 정확도가 떨어질 수 있음 |
 
 첫 줄은 어떤 모델에든 적용할 수 있다. <mark>전체 RMSE 하나로는 cliff 성능이 드러나지 않고</mark>, 모델은 바로 그 쌍에서 더 보수적으로, 즉 더 나쁘게 예측해서 전체 점수를 올릴 수도 있다.
 

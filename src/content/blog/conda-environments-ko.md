@@ -34,7 +34,7 @@ tags: [conda, mamba, uv, reproducibility]
 conda가 `venv`·`uv`와 결정적으로 다른 점은 하나다. **Python이 아닌 의존성을 설치할 수 있다.** CUDA 런타임, 컴파일러, `samtools`, R 자체까지. 이런 의존성이 흔한 생물정보와 딥러닝 쪽에서 conda가 널리 쓰이는 주된 이유다.
 
 <figure>
-<img src="/assets/fig/conda-environments.svg" alt="Three conda environments side by side, each with its own interpreter and packages" loading="lazy" />
+<img src="/assets/fig/conda-environments.svg" alt="나란히 놓인 conda 환경 셋. 각각 자기 인터프리터와 패키지를 가진다" loading="lazy" />
 <figcaption><b>격리가 주는 것.</b> 환경 하나하나가 자기 인터프리터와 자기 패키지를 가진 디렉터리다. 그래서 같은 라이브러리의 호환되지 않는 두 버전이 동시에 존재할 수 있다. <code>base</code>를 일부러 비워 두는 이유는, 그게 깨지면 conda 자체가 깨지기 때문이다.</figcaption>
 </figure>
 
@@ -159,12 +159,12 @@ True
 'NVIDIA A100-SXM4-80GB'
 ```
 
-`is_available()`가 `False`면 순서대로 본다. 드라이버 버전(`nvidia-smi`) → CPU 전용 빌드를 깐 건 아닌지 → 프로세스가 GPU를 볼 수 있는지(`CUDA_VISIBLE_DEVICES`).
+`is_available()`가 `False`면 순서대로 본다. 드라이버 버전 (`nvidia-smi`) → CPU 전용 빌드를 깐 건 아닌지 → 프로세스가 GPU를 볼 수 있는지 (`CUDA_VISIBLE_DEVICES`).
 
 ## 자주 겪는 문제
 
 - **스크립트 안에서 `conda activate`가 실패한다.** 비대화형 셸은 conda 훅을 읽지 않는다. `source "$(conda info --base)/etc/profile.d/conda.sh"`를 먼저 하거나, 인터프리터를 절대 경로로 직접 부른다. 후자가 어차피 더 튼튼하다.
-- **solver가 멈춘다.** 대개 채널 충돌이다. conda-forge만 쓰고 `channel_priority: strict`로 둔다(`conda config --set channel_priority strict`). solver가 두 채널의 빌드를 섞지 않게 막는다.
+- **solver가 멈춘다.** 대개 채널 충돌이다. conda-forge만 쓰고 `channel_priority: strict`로 둔다 (`conda config --set channel_priority strict`). solver가 두 채널의 빌드를 섞지 않게 막는다.
 - **홈 디렉터리에 환경을 만들었다가 용량이 찼다.** 환경은 크다. 여유 있는 볼륨에 둔다: `conda create -p /path/with/space/envs/myproj`.
 - **다른 장비에서 결과가 다르다.** Python 마이너 버전과 수치에 영향을 주는 몇 개를 고정한다. 빌드까지 고정하는 건 lock 파일에서 할 일이지 명세에서 할 일이 아니다.
 
@@ -174,7 +174,7 @@ True
 - 흔히 쓰는 기본값은 **Miniforge** — conda-forge 기본, mamba 포함, 라이선스 조건 없음
 - conda는 Python 아닌 의존성 (CUDA·컴파일러·R)을 설치한다. `venv`·`uv`는 못 한다
 - 순수 Python이면 `uv`, 네이티브가 섞이면 `mamba`/conda
-- 명세는 손으로 쓴 `environment.yml`, 잠금은 export한 파일로 따로
+- 명세는 손으로 쓴 `environment.yml`, lock은 export한 파일로 따로
 - conda 먼저 pip 마지막, `base`는 건드리지 않는다
 - PyTorch는 CUDA 런타임을 들고 다닌다. 최신이어야 하는 건 드라이버뿐
 

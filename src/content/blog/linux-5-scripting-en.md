@@ -100,7 +100,7 @@ Conditions go inside `[ ]` (the `test` builtin) or `[[ ]]` (a bash keyword with 
 | `-gt` | greater than | `\<` | sorts before | `-r` `-w` `-x` | readable, writable, executable |
 | `-ge` | greater or equal | `\>` | sorts after | | |
 
-> **Two details often got wrong.**
+> **Two details that often go wrong.**
 > The manual states that "`=` should be used with the `test` command for POSIX conformance" — POSIX (portable operating system interface) being the standard every Unix shell is expected to follow. `==` works in bash but breaks under `sh`.
 > And `\<` `\>` compare strings, not numbers. Inside `[ ]` they need escaping and compare in byte (ASCII) order; inside `[[ ]]` they need none and follow the **locale**, so the two can disagree.
 

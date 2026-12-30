@@ -19,7 +19,7 @@ $$
 f(\text{molecule}) \rightarrow y
 $$
 
-$y$가 범주면 분류 (classification), 실수면 회귀 (regression)다. 신약 개발에서 가장 많이 다루는 속성군이 **ADMET** — 흡수 (Absorption), 분포 (Distribution), 대사 (Metabolism), 배설 (Excretion), 독성 (Toxicity)이다.
+$y$가 범주면 분류 (classification), 실수면 회귀 (regression)다. 신약 개발에서 가장 많이 다루는 성질 묶음이 **ADMET** — 흡수 (Absorption), 분포 (Distribution), 대사 (Metabolism), 배설 (Excretion), 독성 (Toxicity)이다.
 
 왜 중요한가. 개발 중에 후보가 탈락하는 주된 이유로 효능 부족과 함께 **안전성**이 꼽힌다 ([Waring et al., 2015](https://doi.org/10.1038/nrd4609)). 표적에 잘 결합하는 분자라도 흡수가 안 되거나 간독성이 있으면 약이 되지 못한다. 합성하기 **전에** 거를 수 있다면 비용이 크게 줄어든다.
 
@@ -33,7 +33,7 @@ $y$가 범주면 분류 (classification), 실수면 회귀 (regression)다. 신�
 | BACE | 분류 | 1,513 | BACE-1 저해 |
 | ClinTox | 분류 | 1,478 | 임상 독성 |
 | SIDER | 분류 | 1,427 | 27종 부작용 |
-| Tox21 | 분류 | 7,831 | 12종 독성 경로 |
+| Tox21 | 분류 | 7,831 | 12종 독성 pathway |
 | ToxCast | 분류 | 8,575 | 617종 assay |
 | ESOL | 회귀 | 1,128 | 수용해도 |
 | FreeSolv | 회귀 | 642 | 수화 자유에너지 |
@@ -42,7 +42,7 @@ $y$가 범주면 분류 (classification), 실수면 회귀 (regression)다. 신�
 **규모를 보면 문제가 보인다.** 가장 작은 FreeSolv는 642개다. 딥러닝에는 작은 규모다. [사전학습](../transfer-learning-ko/)이 널리 쓰이는 이유 중 하나가 이것이다.
 
 <figure>
-<img src="/assets/fig/moleculenet-sizes.svg" alt="Molecule counts for the nine MoleculeNet datasets on a log scale" loading="lazy" />
+<img src="/assets/fig/moleculenet-sizes.svg" alt="MoleculeNet 데이터셋 아홉 개의 분자 수를 로그 축으로 그린 그림" loading="lazy" />
 <figcaption><b>MoleculeNet의 실제 규모.</b> 배포된 파일에서 직접 센 수 &mdash; RDKit이 파싱하는 분자 기준이다. 위 표의 공개 수치와는 데이터셋마다 몇 개씩 많거나 적다. 아홉 중 다섯이 2,000개 미만이고 가장 작은 것은 642개다. 이렇게 작은 규모가 사전학습이 널리 쓰이고 지문 베이스라인이 여전히 경쟁력 있는 주된 이유다.</figcaption>
 </figure>
 
@@ -54,7 +54,7 @@ $y$가 범주면 분류 (classification), 실수면 회귀 (regression)다. 신�
 
 **random split**은 분자를 무작위로 나눈다. 그런데 데이터셋 안에는 서로 비슷한 분자가 많다. 같은 scaffold에 치환기만 바꾼 유사체가 train과 test에 나뉘어 들어가면, 모델은 일반화 (generalisation)가 아니라 **암기** (memorisation)로 맞힌다.
 
-**scaffold split**은 Bemis–Murcko scaffold, 즉 곁사슬을 다 떼고 남는 고리와 그 사이 linker로 묶어서 나눈다. test에는 학습 때 보지 못한 scaffold가 들어간다. 새로운 화학종에 모델을 적용하는 실제 상황에 훨씬 가깝다.
+**scaffold split**은 Bemis–Murcko scaffold, 즉 곁사슬을 다 떼고 남는 고리와 그 사이 linker로 묶어서 나눈다. test에는 학습 때 보지 못한 scaffold가 들어간다. 새로운 화학 구조에 모델을 적용하는 실제 상황에 훨씬 가깝다.
 
 같은 모델이라도 두 split에서 점수가 **크게 다를 수 있다** (아래 그림 참고). <mark class="blue">점수는 같은 split에서 얻은 점수끼리만 비교할 수 있다.</mark> split의 종류와 고르는 기준은 [모델 평가](../evaluation-protocol-ko/)에서 따로 다룬다.
 
@@ -73,8 +73,8 @@ $y$가 범주면 분류 (classification), 실수면 회귀 (regression)다. 신�
 > split 문제만 따로 다룬 글로 Walters의 [Some Thoughts on Splitting Chemical Datasets](https://practicalcheminformatics.blogspot.com/2024/11/some-thoughts-on-splitting-chemical.html)가 있다.
 
 <figure>
-<img src="/assets/fig/split-comparison.svg" alt="Test RMSE under a random split and a scaffold split, on three datasets" loading="lazy" />
-<figcaption><b>같은 모델, 같은 데이터, 다른 split.</b> ECFP4 + 랜덤 포레스트, 3 seed 평균 &plusmn; 표준편차. 인용이 아니라 이 글을 쓰면서 직접 돌린 결과다. random split에서 scaffold split으로 바꾸면 Lipophilicity는 20%, ESOL은 46%, FreeSolv는 125% 나빠진다. split 하나만으로 오차가 이만큼 바뀌므로, 점수는 같은 split끼리만 비교할 수 있다.</figcaption>
+<img src="/assets/fig/split-comparison.svg" alt="세 데이터셋에서 random split과 scaffold split의 test RMSE" loading="lazy" />
+<figcaption><b>같은 모델, 같은 데이터, 다른 split.</b> ECFP4 + 랜덤 포레스트, 시드 3개 평균 &plusmn; 표준편차. 인용이 아니라 이 글을 쓰면서 직접 돌린 결과다. random split에서 scaffold split으로 바꾸면 Lipophilicity는 20%, ESOL은 46%, FreeSolv는 125% 나빠진다. split 하나만으로 오차가 이만큼 바뀌므로, 점수는 같은 split끼리만 비교할 수 있다.</figcaption>
 </figure>
 
 ## 지문 베이스라인 (baseline)
@@ -91,7 +91,7 @@ ECFP4 (extended-connectivity fingerprint) + 랜덤 포레스트가 표준 베이
 
 ## 정리
 
-- MPP는 구조 → 숫자 하나. ADMET이 가장 큰 속성군이다
+- MPP는 구조 → 숫자 하나. ADMET이 가장 큰 성질 묶음이다
 - MoleculeNet이 표준이지만 데이터가 작다 (642~8,575)
 - **점수는 같은 split끼리만 비교할 수 있다** — random과 scaffold split은 숫자가 크게 다를 수 있다
 - activity cliff, 불균형 지표, 시드 분산이 나머지 세 요인

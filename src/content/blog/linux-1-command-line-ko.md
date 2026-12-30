@@ -98,7 +98,7 @@ data/zinc250k.csv      # 현재 위치 아래의 data 폴더
 > 스크립트에는 보통 절대 경로를, 터미널에서 직접 입력할 때는 상대 경로를 쓴다. 스크립트는 어느 디렉터리에서든 실행될 수 있고, 그러면 상대 경로가 다른 곳을 가리키게 되기 때문이다.
 
 <figure>
-<img src="/assets/fig/linux-tree.svg" alt="The Linux filesystem as one tree, with an absolute and a relative path to the same file" loading="lazy" />
+<img src="/assets/fig/linux-tree.svg" alt="하나의 트리로 그린 리눅스 파일 시스템, 같은 파일을 가리키는 절대 경로와 상대 경로" loading="lazy" />
 <figcaption><b>하나의 트리, 하나의 루트.</b> 모든 것이 <code>/</code> 아래 달려 있고 두 번째 드라이브 문자 같은 건 없다. 같은 파일에 이름이 두 개다. 어디서든 통하는 절대 경로와, 지금 서 있는 위치에 따라 달라지는 상대 경로.</figcaption>
 </figure>
 
@@ -169,7 +169,7 @@ type cd                # 내장 명령인지 프로그램인지
 ## 정리
 
 - 프롬프트는 "누가, 어디서" 작업 중인지 알려준다
-- 경로는 절대(`/`에서 시작)와 상대(지금 위치에서) 두 가지
+- 경로는 절대 (`/`에서 시작)와 상대 (지금 위치에서) 두 가지
 - `pwd` `ls` `cd`로 돌아다니고, `less`와 `tail -f`로 들여다본다
 - `Tab`과 `Ctrl + R`로 타이핑을 줄인다
 - 막히면 `man`

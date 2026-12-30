@@ -15,7 +15,7 @@ tags: [docker, reproducibility, GPU]
 ## Dockerfile · image · container
 
 <figure>
-<img src="/assets/fig/docker-layers.svg" alt="Dockerfile builds to an image, which runs as a container; and an image as a stack of cached layers" loading="lazy" />
+<img src="/assets/fig/docker-layers.svg" alt="Dockerfile을 빌드하면 image가 되고 image를 실행하면 container가 된다. 그리고 image는 캐시되는 layer를 쌓은 것이다" loading="lazy" />
 <figcaption><b>레시피, 얼어붙은 파일시스템, 돌아가는 프로세스.</b> 공유하는 단위는 image이고 container는 그것을 한 번 실행한 것이다. 아래쪽 절반이 빌드 시간을 정하는 부분이다. image는 캐시되는 layer를 쌓아 올린 것이고, 바뀐 layer 아래는 전부 다시 빌드된다.</figcaption>
 </figure>
 
@@ -60,7 +60,7 @@ CMD ["python", "src/train.py"]
 ## 컨테이너가 공유하는 것
 
 <figure>
-<img src="/assets/fig/docker-host.svg" alt="The host kernel, driver, disk and ports on the left, the container's own filesystem and libraries on the right" loading="lazy" />
+<img src="/assets/fig/docker-host.svg" alt="왼쪽에 host의 kernel·드라이버·디스크·포트, 오른쪽에 컨테이너 자체의 파일시스템과 라이브러리" loading="lazy" />
 <figcaption><b>kernel은 공유되고, 나머지는 플래그로 하나씩 넘겨준다.</b> 가상머신과의 차이가 전부 여기다. 두 번째 kernel이 없고, 그래서 컨테이너는 1초 만에 뜨고 가상머신은 그러지 못한다.</figcaption>
 </figure>
 
@@ -103,7 +103,7 @@ docker run --rm -it \
 - **image가 12 GB다.** CUDA base에 conda를 얹으면 거대해진다. `micromamba clean --all`을 쓰고, `RUN`을 합쳐 중간 산물마다 layer가 생기지 않게 하고, 무언가 컴파일한다면 multi-stage 빌드를 쓴다. 한 image에서 빌드하고 결과물만 깨끗한 image로 복사하는 방식이다.
 - **컨테이너가 쓴 파일이 root 소유다.** `-u $(id -u):$(id -g)`를 쓰되, 첫 실행 전에 넣는다.
 - **한 줄 고쳤는데 빌드가 한참 걸린다.** `COPY src/`가 설치보다 위에 있거나 `.dockerignore`가 없다.
-- **한 장비에선 되는데 다른 장비에선 안 된다.** `:latest` 같은 태그를 받았을 것이다. 그건 버전이 아니다. 빌드 하나를 정확히 가리키는 digest(`image@sha256:…`)를 고정하거나 최소한 정확한 태그를 쓴다.
+- **한 장비에선 되는데 다른 장비에선 안 된다.** `:latest` 같은 태그를 받았을 것이다. 그건 버전이 아니다. 빌드 하나를 정확히 가리키는 digest (`image@sha256:…`)를 고정하거나 최소한 정확한 태그를 쓴다.
 - **디스크가 찬다.** 멈춘 컨테이너와 떠도는 image가 남는다. `docker system df`로 보이고 `docker system prune`으로 회수하는데, 무엇을 지울지 먼저 읽는다.
 
 ## 정리

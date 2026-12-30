@@ -1,7 +1,7 @@
 ---
 title: "MoleSG: non-overlapping masks across two views of a molecule"
 date: 2025-05-21
-description: "SMILES-plus-graph pretraining usually aligns the two views only globally · MoleSG makes the two views' masks disjoint · reconstructing a masked atom in one view is then encouraged to draw on the other · results on 14 MoleculeNet tasks"
+description: "SMILES-plus-graph pre-training usually aligns the two views only globally · MoleSG makes the two views' masks disjoint · reconstructing a masked atom in one view is then encouraged to draw on the other · results on 14 MoleculeNet datasets"
 category: review
 updated: 2026-12
 lang: en
@@ -16,7 +16,7 @@ tags: [review, self-supervised, multimodal, molecular representation]
 > Shen, Ao, et al. "Complementary multi-modality molecular self-supervised learning via non-overlapping masking for property prediction." *Briefings in Bioinformatics*, vol. 25, no. 4, 2024, article bbae256, [doi.org/10.1093/bib/bbae256](https://doi.org/10.1093/bib/bbae256).
 > [PMC11129775](https://pmc.ncbi.nlm.nih.gov/articles/PMC11129775/)
 
-## The limits of existing multimodal pretraining
+## The limits of existing multimodal pre-training
 
 Molecular labels are expensive, so [self-supervised pre-training](../transfer-learning-en/) is often used to get around having only a few thousand labelled molecules. The question is what to pre-train on.
 
@@ -66,7 +66,7 @@ Mask ratios: 15% on SMILES, 25% on the graph. Both were tuned, and the sweep is 
 | metrics | ROC-AUC (area under the receiver operating characteristic curve) for classification; RMSE (root mean squared error) or MAE (mean absolute error) for regression |
 | baselines | supervised (MPNN, DMPNN, CMPNN, CoMPT) and pre-trained (GROVER, GraphMVP, MolCLR, GEM, DVMP, SMICLR) |
 
-The paper reports state-of-the-art results on all 14 tasks, and the ablations test the mechanism directly: performance against SMILES mask ratio, against graph mask ratio, and **against the overlap ratio between the two masks** (0%, 25%, 50%, 75%, 100%, on all benchmarks). Downstream performance is best at 0% overlap, i.e. with non-overlapping masks.
+The paper reports state-of-the-art results on all 14 datasets, and the ablations test the mechanism directly: performance against SMILES mask ratio, against graph mask ratio, and **against the overlap ratio between the two masks** (0%, 25%, 50%, 75%, 100%, on all benchmarks). Downstream performance is best at 0% overlap, i.e. with non-overlapping masks.
 
 For a fair comparison the authors also re-implement MolCLR and DVMP with the same encoder networks MoleSG uses.
 
@@ -82,7 +82,7 @@ The paper states no limitations. It names two directions for future work: applyi
 - MoleSG swaps contrastive alignment for **masked reconstruction** through a shared Transformer
 - The mechanism is **non-overlapping masking**: atom tokens are indexed against graph nodes, then the masks are made disjoint
 - So every atom masked in one view is visible in the other, which encourages atom-level cross-modal interaction
-- 250K ZINC15 for pre-training, 14 MoleculeNet tasks with scaffold splits, 3 seeds
+- 250K ZINC15 for pre-training, 14 MoleculeNet datasets with scaffold splits, 3 seeds
 - Overlap ablation: downstream performance is best at 0% overlap
 - **Fine-tuning uses only the pre-trained graph encoder**; the SMILES branch and the shared backbone are not used downstream
 

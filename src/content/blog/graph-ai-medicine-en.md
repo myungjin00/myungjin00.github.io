@@ -19,7 +19,7 @@ The review starts one step before architecture: the argument for *why* a graph a
 
 ## Why clinical data resists a grid
 
-An electronic health record is a mixture of structured fields, semi-structured notes and unstructured free text, with missing values at rates that are themselves informative. Images, text, video and lab values arrive on different clocks and at different granularities.
+An electronic health record (EHR) is a mixture of structured fields, semi-structured notes and unstructured free text, with missing values at rates that are themselves informative. Images, text, video and lab values arrive on different clocks and at different granularities.
 
 A grid assumes every sample has the same shape. Clinical data does not, and forcing it into one discards information. A graph makes no such assumption: nodes can be of different types, edges can be of different types, and a patient with three visits and a patient with forty are both representable without padding either.
 
@@ -54,19 +54,21 @@ Saying a graph *can* hold prior knowledge is not the same as putting it there. T
 
 <figure>
 <img src="/assets/fig/graphai-f2.jpg" alt="Biologically informed architectures, patient graphs on knowledge graphs, and fine-tuning pretrained models" width="965" height="1050">
-<figcaption><b>Figure 2.</b> Three ways prior knowledge enters: architectures whose layers <em>are</em> the biology (P-NET, BINN), patient data attached to a biomedical knowledge graph, and fine-tuning a large pre-trained model for a clinical task.
+<figcaption><b>Figure 2.</b> Three ways prior knowledge enters: architectures whose layers <em>are</em> the biology (P-NET, BINN), patient data attached to a biomedical knowledge graph, and fine-tuning a large pretrained model for a clinical task.
 <br><span class="credit">Johnson et al., <a href="https://doi.org/10.1146/annurev-biodatasci-110723-024625"><i>Annu. Rev. Biomed. Data Sci.</i> <b>7</b>, 345&ndash;368 (2024)</a> &#183; paper figure, Figure 2</span></figcaption>
 </figure>
 
 In **P-NET** the hidden layers are not arbitrary — genes, then pathways, then biological processes, wired by the known parent–child relationships between them; **BINN** is the same idea with proteins as the input layer and one biological process as the output. The weights are then readable: a large weight on a pathway node is a statement about that pathway, not about neuron 412.
 
-The second route is to attach patients to an existing knowledge graph, and the review distinguishes three ways of doing it, which are easy to conflate:
+The second route is to attach patients to an existing knowledge graph, and the review describes three ways of doing it, which are easy to conflate:
 
 1. **Alter the base graph** — add a node per patient and connect it in.
 2. **Extract a patient subgraph** — pull the relevant region out of the base graph.
 3. **Build a personalised graph per patient** — processed independently of the base graph.
 
 These differ in what can be shared. In (1) patients influence each other's representations; in (3) they cannot. Which is wanted depends on whether similar patients should inform each other — and on what the privacy constraints allow.
+
+The third route is pretraining and fine-tuning: a model is pretrained on a large unlabelled dataset and then fine-tuned on a small labelled one for a specific task. On graphs, TxGNN pretrains on a knowledge graph by link prediction and fine-tunes on predicting indications and contraindications, and SHEPHERD pretrains on a rare-disease knowledge graph and fine-tunes on simulated rare-disease patients.
 
 ## Where to fuse the modalities
 
@@ -80,7 +82,7 @@ A patient arrives as images, notes and lab values at once, so the modalities hav
 
 The review does not declare one of them best. <mark>It concludes that integration methods should be developed around the characteristics of the data and the clinical use case.</mark>
 
-## Explainability: the two things the survey separates
+## Explainability: the two things the review separates
 
 A clinical prediction nobody can justify does not get acted on, so explanation is part of the deliverable rather than an extra. The review points out that the word covers two different jobs.
 

@@ -1,7 +1,7 @@
 ---
 title: "그래프 신경망 (GNN)"
 date: 2025-03-21
-description: "분자가 행렬로 바뀌는 모습 · message passing 한 층의 구조 · GCN·GraphSAGE·GAT·GATv2·GIN의 차이 · over-smoothing과 edge feature 함정"
+description: "분자가 행렬로 바뀌는 모습 · message passing 한 층의 구조 · GCN·GraphSAGE·GAT·GATv2·GIN의 차이 · over-smoothing과 edge 특징 함정"
 category: concept
 updated: 2026-12
 lang: ko
@@ -33,7 +33,7 @@ tags: [graph neural networks, molecular ML]
 <mark class="blue">GNN의 한 층이 하는 일은 하나다. **모든 node가 이웃에게서 정보를 받아 자신을 갱신한다.**</mark>
 
 <figure>
-<svg viewBox="0 0 540 200" role="img" aria-label="One round of message passing: a node collects vectors from its neighbours, aggregates them, and updates itself.">
+<svg viewBox="0 0 540 200" role="img" aria-label="message passing 한 번: node가 이웃에게서 벡터를 받아 모으고 자신을 갱신한다.">
   <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E4A39">
     <text x="28" y="26">1. neighbours send</text><text x="212" y="26">2. aggregate</text><text x="372" y="26">3. update</text>
   </g>
@@ -82,7 +82,7 @@ $\bigoplus$가 순서에 영향받지 않아야 순열 불변성이 성립한다
 
 | | 모으는 방식 | 얻는 것 |
 | --- | --- | --- |
-| **GCN** | 차수 (degree)로 정규화한 합 $\frac{1}{\sqrt{d_i d_j}}$ | 가장 단순한 베이스라인 |
+| **GCN** | 차수 (degree)로 정규화한 합 $\frac{1}{\sqrt{d_v d_u}}$ | 가장 단순한 베이스라인 |
 | **GraphSAGE** | 이웃을 샘플링한 뒤 평균·최대, 자기 자신과 이어붙임 | 큰 그래프, 처음 보는 node |
 | **GAT** | attention 가중합 | 이웃마다 다른 비중을 학습 |
 | **GATv2** | $a$를 비선형 뒤에 적용 | GAT의 정적 attention 문제 해결 |
@@ -122,7 +122,7 @@ $$
 \alpha_{vu} = \mathrm{softmax}_u\big(a^\top \mathrm{LeakyReLU}(W [h_v \,\|\, h_u])\big)
 $$
 
-$a$를 비선형 **바깥쪽**으로 옮기면 node마다 다른 순위가 가능해진다 (dynamic attention). 구현 차이는 한 줄이고 비용도 비슷하므로, **GATv2는 GAT를 그대로 대체할 수 있다.** 추가 비용 없이 static attention의 한계를 없애기 때문이다.
+$a$를 비선형 **바깥쪽**으로 옮기면 node마다 다른 순위가 가능해진다 (dynamic attention). 구현 차이는 한 줄이고 비용도 비슷하므로, **GATv2는 GAT를 그대로 대체할 수 있다.** 추가 비용 없이 정적 attention의 한계를 없애기 때문이다.
 
 ### GIN (graph isomorphism network)
 
@@ -139,11 +139,11 @@ GIN이 분자 사전학습 백본으로 흔히 쓰이는 이유가 이것이다.
 | 상황 | 흔한 선택 | 이유 |
 | --- | --- | --- |
 | 베이스라인 | GCN 또는 GraphSAGE | 단순하고 빠르다 |
-| 사전학습 백본 | GIN (+edge feature 버전) | 합 집계로 1-WL 상한에 닿는다 |
+| 사전학습 백본 | GIN (+edge 특징 버전) | 합 집계로 1-WL 상한에 닿는다 |
 | attention을 해석에 쓸 것 | GATv2 | node마다 다른 attention이 가능하다 |
 | 아주 큰 지식 그래프 | GraphSAGE (샘플링) | node마다 이웃 수를 고정해 비용이 묶인다 |
 
-중요한 함정이 하나 있다. <mark>GCN·GAT·GIN의 원래 정의는 **edge feature를 쓰지 않는다.**</mark> 분자에서 결합 차수 (단일·이중·방향족)는 핵심 정보이므로 그냥 쓰면 버려진다. PyTorch Geometric의 `GINEConv`, `NNConv`, 또는 MPNN (message passing neural network) 계열처럼 edge feature를 받는 변형을 써야 한다.
+중요한 함정이 하나 있다. <mark>GCN·GAT·GIN의 원래 정의는 **edge 특징을 쓰지 않는다.**</mark> 분자에서 결합 차수 (단일·이중·방향족)는 핵심 정보이므로 그냥 쓰면 버려진다. PyTorch Geometric의 `GINEConv`, `NNConv`, 또는 MPNN (message passing neural network) 계열처럼 edge 특징을 받는 변형을 써야 한다.
 
 ## 분자 전체를 하나의 벡터로
 
@@ -167,7 +167,7 @@ CNN (convolutional neural network)은 수십 층을 쌓지만 GNN은 보통 **2~
 
 ## 분자에 쓸 때의 실제 문제
 
-- **feature 선택.** node에 무엇을 넣을지는 여전히 사람이 정한다. 원자 번호, 차수, 형식 전하, 방향족 여부, 수소 개수 등. 결합에는 결합 차수와 고리 포함 여부 등.
+- **특징 선택.** node에 무엇을 넣을지는 여전히 사람이 정한다. 원자 번호, 차수, 형식 전하, 방향족 여부, 수소 개수 등. 결합에는 결합 차수와 고리 포함 여부 등.
 - **고리.** BRICS 같은 분해 규칙은 고리를 자르지 않는다. 그래서 융합 고리 하나가 거대한 조각으로 남을 수 있다.
 - **입체화학 (stereochemistry).** 2D 그래프는 거울상 이성질체 (enantiomer)를 구분하지 못한다. 약리 활성이 달라지는 경우가 있으므로, 중요하다면 3D 정보나 별도 특징이 필요하다.
 - **데이터 규모.** 라벨 데이터는 보통 수천 개다. 그래서 [사전학습](../transfer-learning-ko/)이 널리 쓰인다.

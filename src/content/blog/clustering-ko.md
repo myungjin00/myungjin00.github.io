@@ -20,7 +20,7 @@ tags: [clustering, unsupervised, single-cell]
 넷 중 무엇을 쓸지는 사실 군집이 어떤 모양이라고 가정할지를 고르는 일이고, 답을 정하는 것도 그 가정이다.
 
 <figure>
-<img src="/assets/fig/clustering.svg" alt="k-means, hierarchical and DBSCAN on blobs, k-means and DBSCAN on moons, and a silhouette curve" loading="lazy" />
+<img src="/assets/fig/clustering.svg" alt="둥근 덩어리 데이터의 k-means·계층적·DBSCAN 결과, 초승달 데이터의 k-means·DBSCAN 결과, 그리고 silhouette 곡선" loading="lazy" />
 <figcaption><b>같은 데이터, 다른 가정.</b> 윗줄은 둥글고 잘 떨어진 덩어리라 셋 다 같은 답을 낸다. 아랫줄은 맞물린 초승달 둘인데, <b>k-means가 실패한다</b> — 직선 경계로만 공간을 자를 수 있어서 직선 하나가 두 초승달을 가로질러 버린다. DBSCAN (density-based spatial clustering of applications with noise)은 중심까지의 거리가 아니라 밀도를 따라가므로 제대로 찾는다. scikit-learn으로 직접 돌린 결과다.</figcaption>
 </figure>
 
@@ -36,7 +36,7 @@ tags: [clustering, unsupervised, single-cell]
 ## 올바른 k는 없다
 
 <figure>
-<img src="/assets/fig/clustering-k.svg" alt="The same points clustered into 2, 4, 7 and 11 groups" loading="lazy" />
+<img src="/assets/fig/clustering-k.svg" alt="같은 점들을 2, 4, 7, 11개 집단으로 군집화한 결과" loading="lazy" />
 <figcaption><b>같은 420개 점, 네 가지 답.</b> 어느 것이 맞는지는 데이터 안에 적혀 있지 않다. 여기서 silhouette이 k = 4를 고르는 이유는 중심 4개로 만든 데이터이기 때문이고, 실제 데이터에서는 곡선이 평평한 경우가 많아 결국 분석자가 고른다.</figcaption>
 </figure>
 

@@ -43,7 +43,7 @@ GFM (graph foundation model)은 성격이 다른 그래프 데이터셋 모음�
 ## backbone
 
 <figure>
-<img src="/assets/fig/gfm-backbone.png" alt="Three backbone paradigms: graph model, language model, and graph-language co-training" width="2400" height="454" loading="lazy">
+<img src="/assets/fig/gfm-backbone.png" alt="backbone의 세 가지 방식: 그래프 모델, 언어 모델, graph-language co-training" width="2400" height="454" loading="lazy">
 <figcaption><b>encoder를 만드는 세 가지 방식.</b> 그래프 모델, 그래프를 문자열로 바꿔 읽는 언어 모델, 그리고 둘을 함께 학습하는 방식.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 4</span></figcaption>
 </figure>
@@ -67,7 +67,7 @@ GFM (graph foundation model)은 성격이 다른 그래프 데이터셋 모음�
 
 ### 언어 모델이 예측기인 경우
 
-pretraining된 LLM(가려진 부분을 맞히도록 학습한 BERT, 다음에 올 것을 순서대로 맞히도록 학습한 GPT-3)은 in-context learning, chain-of-thought 추론, zero-shot 일반화를 가져온다. 그래프에 쓸 때는 그래프를 텍스트 시퀀스로 바꾼다. LangGFM은 자연어 템플릿을 쓰고, BeyondText는 prompt로 그래프 구조를 복원하게 하고, GLM은 강화학습으로 prompt를 tuning한다. 이 장이 꼽는 한계는 복잡한 topology에 대한 inductive bias가 없다는 점이다. 구조가 텍스트를 통해서만 모델에 전달되기 때문이다.
+pretraining된 LLM (가려진 부분을 맞히도록 학습한 BERT, 다음에 올 것을 순서대로 맞히도록 학습한 GPT-3)은 in-context learning, chain-of-thought 추론, zero-shot 일반화를 가져온다. 그래프에 쓸 때는 그래프를 텍스트 시퀀스로 바꾼다. LangGFM은 자연어 템플릿을 쓰고, BeyondText는 prompt로 그래프 구조를 복원하게 하고, GLM은 강화학습으로 prompt를 tuning한다. 이 장이 꼽는 한계는 복잡한 topology에 대한 inductive bias가 없다는 점이다. 구조가 텍스트를 통해서만 모델에 전달되기 때문이다.
 
 보조 모듈을 붙이는 경우에는 GNN이 뽑은 구조를 언어 모델 입력 공간에 맞춘다. GraphGPT는 instruction tuning에 contrastive alignment를 더하고, GraphTranslator는 구조를 고려한 regularization을 넣고, LLaGA는 task에 관련된 subgraph를 검색해 쓴다.
 
@@ -86,7 +86,7 @@ pretraining된 LLM(가려진 부분을 맞히도록 학습한 BERT, 다음에 �
 ## pretraining
 
 <figure>
-<img src="/assets/fig/gfm-pretrain.png" alt="Supervised, generative and contrastive pretraining strategies" width="2400" height="1092" loading="lazy">
+<img src="/assets/fig/gfm-pretrain.png" alt="supervised·generative·contrastive pretraining 전략" width="2400" height="1092" loading="lazy">
 <figcaption><b>학습 신호가 어디서 오는가.</b> supervised는 label을 쓰고, generative는 데이터를 복원하고, contrastive는 구분하면서 배운다. 이 장은 label에 기대는 점이 supervised pretraining의 확장성을 제한한다고 쓴다.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 5</span></figcaption>
 </figure>
@@ -116,8 +116,8 @@ discussion 절은 승자를 선언하지 않는다.
 ## adaptation
 
 <figure>
-<img src="/assets/fig/gfm-adaptation.png" alt="Six adaptation strategies for a pretrained graph foundation model" width="2400" height="944" loading="lazy">
-<figcaption><b>pretraining한 것을 쓰는 여섯 가지 방법.</b> 차이 하나는 모델을 어디까지 갱신하는가다. 파인튜닝은 모든 parameter를, distillation은 새 student 모델 전체를 학습하고, in-context learning은 하나도 갱신하지 않는다.
+<img src="/assets/fig/gfm-adaptation.png" alt="pretraining된 graph foundation model의 여섯 가지 adaptation 전략" width="2400" height="944" loading="lazy">
+<figcaption><b>pretraining한 것을 쓰는 여섯 가지 방법.</b> 차이 하나는 모델을 어디까지 갱신하는가다. 파인튜닝은 모든 파라미터를, distillation은 새 student 모델 전체를 학습하고, in-context learning은 하나도 갱신하지 않는다.
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 6</span></figcaption>
 </figure>
 
@@ -128,15 +128,15 @@ discussion 절은 승자를 선언하지 않는다.
 | transfer learning | label을 덜 쓰고, pretraining된 초기값으로 빨리 수렴 | full 파인튜닝은 비용이 크고 작은 데이터셋에서 overfitting 위험 |
 | distillation | 큰 모델을 압축, 추론이 싸다 | student가 teacher의 복잡한 그래프 패턴을 놓칠 수 있다 |
 | test-time adaptation | 재학습 없이 추론 시점의 분포 변화에 대응 | 감독 신호가 없고, self-supervised 신호의 noise로 불안정 |
-| graph prompting | backbone 갱신 없음, prompt가 모듈형이고 재사용 가능 | prompt 품질에 민감하고 task별 tuning이 필요할 수 있다 |
+| graph prompting | backbone 갱신 없음, prompt가 모듈형이고 재사용 가능 | prompt 품질에 민감하고 task별 tuning이 필요한 경우가 많다 |
 | in-context learning | 갱신 없이 zero-shot·few-shot | 좋은 예시가 필요하고, 그래프에서는 고르기 어렵다 |
-| prototype learning | 해석 가능, parameter 효율적, few-shot에 강하다 | 군집이 깔끔하다고 가정하고, 복잡한 경계를 놓친다 |
+| prototype learning | 해석 가능, 파라미터 효율적, few-shot에 강하다 | 군집이 깔끔하다고 가정하고, 복잡한 경계를 놓친다 |
 
 몇 개는 풀어 적어 둘 만하다.
 
-**transfer learning**은 무엇을 얼마나 갱신하는지로 등급이 나뉜다. 아무것도 갱신하지 않는 직접 적용 (zero-shot), 모든 parameter를 바꾸는 full 파인튜닝, task 관련성에 따라 일부 layer나 모듈만 고르는 adaptive 파인튜닝, 본체를 동결하고 adapter나 LoRA 같은 작은 모듈만 학습하는 PEFT (parameter-efficient fine-tuning)다.
+**transfer learning**은 무엇을 얼마나 갱신하는지로 등급이 나뉜다. 아무것도 갱신하지 않는 직접 적용 (zero-shot), 모든 파라미터를 바꾸는 full 파인튜닝, task 관련성에 따라 일부 layer나 모듈만 고르는 adaptive 파인튜닝, backbone을 동결하고 adapter나 LoRA 같은 작은 모듈만 학습하는 PEFT (parameter-efficient fine-tuning)다.
 
-**TTA** (test-time adaptation)는 추론 중에 label 없는 test 데이터로 적응한다. 학습 데이터나 label에는 접근하지 않는다. self-supervised TTA는 entropy 최소화나 pseudo-label 일관성으로 parameter를 온라인 갱신한다. GTRANS는 모델 대신 *입력 그래프*를 고친다. node 속성을 더하거나 빼고, edge를 바꾸고, noise를 없앤다. LLM-TTT는 언어 모델로 node 서술에서 pseudo-label을 만든다. transfer learning과의 차이는 구분해 둘 필요가 있다.
+**TTA** (test-time adaptation)는 추론 중에 label 없는 test 데이터로 적응한다. 학습 데이터나 label에는 접근하지 않는다. self-supervised TTA는 entropy 최소화나 pseudo-label 일관성으로 파라미터를 온라인 갱신한다. GTRANS는 모델 대신 *입력 그래프*를 고친다. node 속성을 더하거나 빼고, edge를 바꾸고, noise를 없앤다. LLM-TTT는 언어 모델로 node 서술에서 pseudo-label을 만든다. transfer learning과의 차이는 구분해 둘 필요가 있다.
 
 | | transfer learning | test-time adaptation |
 | --- | --- | --- |
@@ -146,15 +146,15 @@ discussion 절은 승자를 선언하지 않는다.
 
 **graph prompting**은 동결된 모델을 학습 가능한 prompt 벡터로 유도한다. data-level prompting은 입력 그래프 자체를 바꿔서 모델이 읽는 것에 prompt 구조를 덧붙이고, representation-level prompting은 대신 모델 내부 representation에 작용해, 이미 계산된 벡터를 조절하거나 옮긴다. All in One과 IA-GPL이 여기 있다.
 
-**ICL** (in-context learning)은 GPT-3처럼 입력에 예시를 넣고, parameter는 건드리지 않는다. 주로 node와 edge에 서술문이 달린 text-attributed graph에 적용되고, 어려운 부분은 그래프에 고유하다. 데이터가 non-i.i.d.(non-independent and identically distributed)이고 구조적으로 서로 의존하므로 예시를 독립 표본처럼 그냥 뽑아 쓸 수 없다. AskGNN은 GNN 기반 retriever로 구조 유사도와 의미 유사도를 따져 예시를 고르고, RAG (retrieval-augmented generation)는 외부 메모리나 학습 세트에서 관련 표본을 가져온다.
+**ICL** (in-context learning)은 GPT-3처럼 입력에 예시를 넣고, 파라미터는 건드리지 않는다. 주로 node와 edge에 서술문이 달린 text-attributed graph에 적용되고, 어려운 부분은 그래프에 고유하다. 데이터가 non-i.i.d. (non-independent and identically distributed)이고 구조적으로 서로 의존하므로 예시를 독립 표본처럼 그냥 뽑아 쓸 수 없다. AskGNN은 GNN 기반 retriever로 구조 유사도와 의미 유사도를 따져 예시를 고르고, RAG (retrieval-augmented generation)는 외부 메모리나 학습 세트에서 관련 표본을 가져온다.
 
-**prototype learning**은 분류기를 클래스 중심 벡터로 대체하고 가장 가까운 prototype까지의 거리로 분류한다. prototype을 얻는 방법은 둘이다. node representation에서 바로 구하거나(label 있는 node들의 embedding 평균이라 parameter가 없다), 그래프에 **학습 가능한 클래스 node**를 bipartite 구조로 덧붙여 message passing으로 계산한다. PRODIGY가 두 번째를 쓴다.
+**prototype learning**은 분류기를 클래스 중심 벡터로 대체하고 가장 가까운 prototype까지의 거리로 분류한다. prototype을 얻는 방법은 둘이다. node representation에서 바로 구하거나 (label 있는 node들의 embedding 평균이라 파라미터가 없다), 그래프에 **학습 가능한 클래스 node**를 bipartite 구조로 덧붙여 message passing으로 계산한다. PRODIGY가 두 번째를 쓴다.
 
 ## 저자가 밝힌 한계
 
 이 장의 discussion 절 세 개는 각각 비교한 선택지의 비용으로 끝난다. 위 표에 적은 것 말고도 다음이 있다.
 
-- **backbone** — 그래프 backbone은 텍스트나 멀티모달 정보를 넣으려면 보조 encoder나 임시방편의 결합 장치가 필요하다. 언어 backbone은 순차 표현에 기대기 때문에 topology의 미묘한 부분이 가려질 수 있고, 정밀한 관계 추론이 필요한 task에서 성능이 떨어질 수 있다. 혼합 backbone은 메모리와 계산 부담이 늘고, modality collapse나 과적합을 피하려면 pretraining과 정렬을 신중하게 설계해야 한다
+- **backbone** — 그래프 backbone은 텍스트나 멀티모달 정보를 넣으려면 보조 encoder나 임시방편의 결합 장치가 필요하다. 언어 backbone은 순차 표현에 기대기 때문에 topology의 미묘한 부분이 가려질 수 있고, 정밀한 관계 추론이 필요한 task에서 성능이 떨어질 수 있다. 혼합 backbone은 메모리와 계산 부담이 늘고, modality collapse나 overfitting을 피하려면 pretraining과 정렬을 신중하게 설계해야 한다
 - **pretraining** — 크고 질 좋은 label을 구하는 비용이 supervised pretraining의 확장성과 범용성을 제한한다. contrastive 방법은 augmentation, sampling 전략, 쓸 만한 negative 확보에 민감하고, 크거나 조밀한 그래프에서는 loss 계산이 비싸다
 - **adaptation** — adaptive 파인튜닝과 PEFT는 task 분포가 pretraining 환경과 크게 다르면 성능이 떨어질 수 있다. test-time adaptation은 test 데이터가 순차적으로 또는 batch 단위로 들어온다고 가정한다. prompt는 다시 최적화하지 않으면 task나 도메인을 넘어 일반화되지 않을 수 있다. prototype learning은 embedding space에서 클래스 군집이 잘 갈라져 있다고 가정하는데, noise가 많거나 heterophilic한 그래프에서는 이 가정이 깨질 수 있다
 

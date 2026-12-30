@@ -58,7 +58,7 @@ Mouse   M K T A Y I A K Q R Q I - F I K
 
 정렬을 결정하는 선택은 둘이다.
 
-- **치환 행렬** (substitution matrix)은 어떤 아미노산 교체가 더 싼지를 정한다(보통 BLOSUM62를 쓴다). 작은 소수성 (hydrophobic) 잔기 (residue)끼리 바꾸는 건 싸고, 전하를 띤 (charged) 잔기로 바꾸는 건 비싸다
+- **치환 행렬** (substitution matrix)은 어떤 아미노산 교체가 더 싼지를 정한다 (보통 BLOSUM62를 쓴다). 작은 소수성 (hydrophobic) 잔기 (residue)끼리 바꾸는 건 싸고, 전하를 띤 (charged) 잔기로 바꾸는 건 비싸다
 - **갭 페널티**는 갭을 여는 건 비싸고 늘리는 건 싸게 매긴다. 여러 글자가 한 번에 끼어드는 게 따로따로 여러 번 끼어드는 것보다 흔하기 때문이다
 
 결과로 나오는 건 일치율 (percentage identity), 그리고 더 요긴하게는 열 단위의 대응 관계다.

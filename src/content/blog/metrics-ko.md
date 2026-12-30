@@ -25,8 +25,8 @@ tags: [evaluation, ROC-AUC, PR-AUC, RMSE]
 | 지표 | 식 | 읽는 법 |
 | --- | --- | --- |
 | 정확도 (accuracy) | (TP+TN)/전체 | 얼마나 자주 맞히나 |
-| 정밀도 (precision) | TP/(TP+FP) | 양성이라 했을 때 그게 맞을 확률 |
-| 재현율 (recall)·민감도 | TP/(TP+FN) | 실제 양성 중 몇 개를 찾았나 |
+| precision (정밀도) | TP/(TP+FP) | 양성이라 했을 때 그게 맞을 확률 |
+| recall (재현율)·민감도 | TP/(TP+FN) | 실제 양성 중 몇 개를 찾았나 |
 | 특이도 (specificity) | TN/(TN+FP) | 실제 음성 중 몇 개를 걸러냈나 |
 | F1 | precision과 recall의 조화평균 | 숫자 하나. TN을 아예 무시한다 |
 | **MCC** (Matthews correlation coefficient) | 예측과 정답의 상관 | 네 칸을 다 쓰므로 불균형이 값을 부풀리지 않는다 |
@@ -36,13 +36,13 @@ tags: [evaluation, ROC-AUC, PR-AUC, RMSE]
 ## 불균형에서의 정확도, 그리고 ROC-AUC가 경고하지 않는 이유
 
 <figure>
-<img src="/assets/fig/metrics-imbalance.svg" alt="ROC curves, precision-recall curves and the three numbers side by side as the positive rate falls" loading="lazy" />
+<img src="/assets/fig/metrics-imbalance.svg" alt="양성 비율이 낮아질 때의 ROC 곡선, precision–recall 곡선, 그리고 세 수치를 나란히 놓은 그림" loading="lazy" />
 <figcaption><b>같은 분류기, 양성 비율만 셋.</b> 이 글을 쓰면서 계산했다. 모델의 성능은 고정하고 클래스 균형만 바꿨다. <b>(A)</b> ROC 곡선은 거의 움직이지 않는다. <b>(B)</b> precision–recall은 무너진다. <b>(C)</b> 회색 막대는 매번 "음성"이라고 답했을 때의 정확도.</figcaption>
 </figure>
 
-그 실행에서 나온 수치다. ROC-AUC는 receiver operating characteristic 곡선 아래 면적이고, 평균 정밀도는 precision–recall (PR) 곡선을 임계값마다의 precision을 recall 증가분으로 가중 평균해 요약한 값이다. 사다리꼴 면적이 아니며, 그래서 같은 곡선에 `average_precision_score`와 `auc`를 쓰면 값이 다르게 나온다.
+그 실행에서 나온 수치다. ROC-AUC는 receiver operating characteristic 곡선 아래 면적이고, average precision는 precision–recall (PR) 곡선을 임계값마다의 precision을 recall 증가분으로 가중 평균해 요약한 값이다. 사다리꼴 면적이 아니며, 그래서 같은 곡선에 `average_precision_score`와 `auc`를 쓰면 값이 다르게 나온다.
 
-| 양성 비율 | ROC-AUC | 평균 정밀도 | "항상 음성"의 정확도 |
+| 양성 비율 | ROC-AUC | average precision | "항상 음성"의 정확도 |
 | --- | --- | --- | --- |
 | 50% | 0.832 | 0.826 | 0.500 |
 | 9% | 0.846 | 0.416 | 0.909 |
@@ -54,7 +54,7 @@ tags: [evaluation, ROC-AUC, PR-AUC, RMSE]
 
 **ROC-AUC는 떨어지지 않는다.** TPR (true positive rate)과 FPR (false positive rate)로 만들어지는데 둘 다 한 클래스 안에서의 비율이라, 클래스 비율이 바뀌어도 값은 그대로다. 위에서 조금 올라간 것은 양성 50개에서 생긴 표집 noise다. <mark class="blue">ROC-AUC는 클래스 균형에 거의 불변이라, 양성이 드물어질수록 과제가 어려워진다는 점을 드러내지 못한다.</mark>
 
-**평균 정밀도는 0.83 → 0.15로 무너진다.** precision의 분모에는 FP가 있고 희석해 줄 TN이 없어서, 줄어드는 양성 집단을 그대로 느낀다. 그래서 과제가 얼마나 어려워졌는지를 따라간다.
+**average precision는 0.83 → 0.15로 무너진다.** precision의 분모에는 FP가 있고 희석해 줄 TN이 없어서, 줄어드는 양성 집단을 그대로 느낀다. 그래서 과제가 얼마나 어려워졌는지를 따라간다.
 
 정리하면, **양성이 드물면 ROC-AUC와 함께 PR-AUC (precision–recall 곡선 아래 면적)를 보고한다.** 그리고 PR의 기준선은 양성 비율 (여기서는 0.01)이고 ROC의 기준선은 항상 0.5라는 걸 기억한다.
 
@@ -73,7 +73,7 @@ tags: [evaluation, ROC-AUC, PR-AUC, RMSE]
 ## 회귀
 
 <figure>
-<img src="/assets/fig/metrics-regression.svg" alt="One outlier moving RMSE far more than MAE, and Pearson against Spearman on a monotone non-linear relationship" loading="lazy" />
+<img src="/assets/fig/metrics-regression.svg" alt="이상치 하나가 MAE보다 RMSE를 훨씬 크게 움직이는 모습, 그리고 단조이지만 비선형인 관계에서의 Pearson과 Spearman" loading="lazy" />
 <figcaption><b>겉치레가 아닌 두 선택.</b> <b>(A)</b> 나쁜 예측 하나를 더하면 RMSE는 0.36 → 0.65, MAE는 0.29 → 0.33. <b>(B)</b> 단조이지만 비선형인 관계에서 Pearson은 0.86, Spearman은 0.96. 이 글을 쓰면서 계산했다.</figcaption>
 </figure>
 
@@ -110,7 +110,7 @@ Pearson과 Spearman도 같은 종류의 선택이다. 가상 스크리닝에서�
 
 - 지표를 고르기 전에 **오류의 대가**를 정한다. precision과 recall은 맞바꾸는 관계이고, 어느 쪽인지는 문제의 성질이다
 - **불균형에서 정확도는 의미가 없다.** 믿기 전에 다수 클래스 비율과 비교한다
-- **ROC-AUC는 클래스 균형에 거의 불변이다.** 0.83 → 0.88로 올라가는 동안 평균 정밀도는 0.83 → 0.15
+- **ROC-AUC는 클래스 균형에 거의 불변이다.** 0.83 → 0.88로 올라가는 동안 average precision는 0.83 → 0.15
 - 양성이 드물면 **PR-AUC를 ROC-AUC와 함께** 보고한다. PR의 기준선은 0.5가 아니라 양성 비율이다
 - **MCC**는 불균형이 값을 부풀리지 않는 단일 숫자다
 - 임계값 없는 지표는 순위를, 있는 지표는 배포를 기술한다. **보정**은 그와 별개의 세 번째 문제다

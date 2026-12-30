@@ -78,7 +78,7 @@ Five common failure modes.
 
 **(a) One modality dominates.** The model learns to read the strong view and ignore the other, and the number still goes up — because the strong view alone was good. Always train the single-modality baselines on the same split with the same tuning budget. Without them a multimodal score is uninterpretable, and "we added imaging and it improved" may just mean imaging was the only useful input.
 
-**(b) Missing modalities at test time.** Common in clinical data, where the imaging exists for some patients. Early fusion breaks outright; intermediate fusion needs a learned or zero placeholder, which shifts the representation distribution; late fusion degrades gracefully, which is often why it is chosen despite being the weaker architecture.
+**(b) Missing modalities at test time.** Common in clinical data, where the imaging exists only for some patients. Early fusion breaks outright; intermediate fusion needs a learned or zero placeholder, which shifts the representation distribution; late fusion degrades gracefully, which is often why it is chosen despite being the weaker architecture.
 
 **(c) Correlated but not complementary.** Two views can overlap heavily and add nothing. The alignment trains beautifully, the shared space looks clean, and the downstream gain is zero. Checking this costs one experiment: does modality B improve on the residual of a model using only A?
 

@@ -80,7 +80,7 @@ ECFP4   : 2048 bits, 24 on
 | RDKit | 화학정보학 전반 |
 | PyTorch Geometric (PyG) | 그래프 신경망 |
 | DGL | 그래프 신경망, 다른 API |
-| DeepChem | 데이터셋 + split 함수 + 기준 모델 |
+| DeepChem | 데이터셋 + split 함수 + 베이스라인 모델 |
 | Chemprop | 결합 단위 directed message passing. 물성 예측 베이스라인으로 흔히 쓰인다 |
 | TorchDrug | 분자와 지식 그래프용 데이터셋·모델 모음 |
 | MolVS / RDKit standardiser | 다른 작업을 하기 전 구조 정규화 |
@@ -90,7 +90,7 @@ ECFP4   : 2048 bits, 24 on
 
 ## 그래프와 딥러닝
 
-모델은 PyTorch, 그래프 층과 배치는 PyTorch Geometric.
+모델은 PyTorch, 그래프 층과 batch 구성은 PyTorch Geometric.
 
 ```python
 import torch
@@ -113,7 +113,7 @@ nodes 3 | edges 4 | undirected True
 | 라이브러리 | 용도 |
 | --- | --- |
 | PyTorch | 모델과 학습 |
-| PyG / DGL | [그래프 층](../gnn-ko/), 배치, pooling |
+| PyG / DGL | [그래프 층](../gnn-ko/), batch 구성, pooling |
 | Lightning | 학습 루프 보일러플레이트 제거 |
 | Hugging Face Transformers | 사전학습된 SMILES·단백질 언어 모델 |
 | Optuna | [하이퍼파라미터 탐색](../hyperparameter-search-ko/). 나쁜 trial은 중간에 끊는다 |
@@ -159,7 +159,7 @@ Lightning은 평범한 지도학습 훈련에서 보일러플레이트를 없애
 | --- | --- |
 | pandas vs Polars | pandas는 생태계가 넓고, Polars는 큰 파일에서 빠르다 |
 | PyG vs DGL | 다루는 범위는 비슷하다. 주로 API와, 어떤 기존 코드가 그 위에 만들어졌는지가 다르다 |
-| matplotlib vs plotnine | matplotlib(+ seaborn)은 최종 그림을 세밀하게 조정할 수 있고, plotnine은 ggplot2 문법을 따른다 |
+| matplotlib vs plotnine | matplotlib (+ seaborn)은 최종 그림을 세밀하게 조정할 수 있고, plotnine은 ggplot2 문법을 따른다 |
 | argparse vs typer vs Hydra | argparse는 표준 라이브러리, typer는 type hint로 CLI를 만들고, Hydra는 실험용 설정 파일을 조합한다 |
 | pip vs conda vs uv | 네이티브 의존성이 있느냐로 갈린다. [환경 관리](../conda-environments-ko/) 참고 |
 

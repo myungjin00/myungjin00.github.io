@@ -32,7 +32,7 @@ tags: [machine learning, deep learning]
 정답이 붙은 예시를 충분히 주면, 모델이 입력에서 답으로 가는 **함수를 스스로 맞춰간다.** 규칙을 적는 대신 규칙을 찾게 하는 것이다.
 
 <figure>
-<svg viewBox="0 0 540 170" role="img" aria-label="Three nested sets: artificial intelligence contains machine learning, which contains deep learning.">
+<svg viewBox="0 0 540 170" role="img" aria-label="포함 관계인 세 집합: 인공지능이 머신러닝을 포함하고, 머신러닝이 딥러닝을 포함한다.">
   <rect x="20" y="20" width="500" height="130" rx="8" fill="none" stroke="#D3D8CE"/>
   <rect x="50" y="42" width="440" height="92" rx="7" fill="rgba(30,74,57,.05)" stroke="#1E4A39" stroke-opacity=".4"/>
   <rect x="86" y="64" width="368" height="50" rx="6" fill="rgba(30,74,57,.1)" stroke="#1E4A39" stroke-opacity=".7"/>
@@ -93,25 +93,25 @@ $\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지�
 학습 데이터에 완벽히 들어맞는 모델이 무언가를 배웠다는 뜻은 아니다. 원하는 것은 처음 보는 데이터에서 잘하는 모델이고, 그 둘은 같은 목표가 아니다.
 
 <figure>
-<img src="/assets/fig/overfitting.svg" alt="A straight line, a good fit and a wild curve through the same 22 points, with training and test error against model capacity" loading="lazy" />
+<img src="/assets/fig/overfitting.svg" alt="같은 22개 점을 지나는 직선, 잘 맞는 곡선, 심하게 출렁이는 곡선, 그리고 모델 표현력에 따른 training 오차와 test 오차" loading="lazy" />
 <figcaption><b>같은 22개 점에 세 가지로 맞춰 본 결과, 그리고 오차의 움직임.</b> 회색 점선이 데이터가 실제로 나온 함수다. 1차 모델은 충분히 휘지 못해서 따라가지 못한다. <b>과소적합 (underfitting)</b>이고, 학습 데이터에서도 틀린다. 20차 모델은 학습 점마다 아주 가까이 지나가면서 그 사이를 터무니없이 출렁인다. <b>과적합 (overfitting)</b>이다. scikit-learn으로 직접 돌린 결과다.</figcaption>
 </figure>
 
 모델의 표현력이 커질수록,
 
-- **training loss는 떨어지고, 계속 떨어진다.** 파라미터가 충분하면 학습셋을 통째로 외울 수 있다. 20차에서 training RMSE (root mean square error)는 0.03, 사실상 0이다.
-- **test loss는 떨어지다가 바닥을 치고 다시 올라간다.** 여기서는 7차가 가장 낮고, 그 뒤로 폭발해서 test RMSE가 수천 단위가 된다.
+- **training 손실은 떨어지고, 계속 떨어진다.** 파라미터가 충분하면 학습셋을 통째로 외울 수 있다. 20차에서 training RMSE (root mean square error)는 0.03, 사실상 0이다.
+- **test 손실은 떨어지다가 바닥을 치고 다시 올라간다.** 여기서는 7차가 가장 낮고, 그 뒤로 폭발해서 test RMSE가 수천 단위가 된다.
 
 실제로 관리하는 대상은 두 곡선 사이의 간격이다.
 
 | 보이는 것 | 뜻 | 할 일 |
 | --- | --- | --- |
 | 둘 다 높다 | **과소적합** — 모델이 패턴을 표현하지 못한다 | 표현력 키우기, 특징 개선, 더 오래 학습 |
-| training은 낮고 test는 높다 | **과적합** — 외웠다 | 데이터 늘리기, 정규화 (regularization), early stopping, 표현력 줄이기 |
+| training은 낮고 test는 높다 | **과적합** — 외웠다 | 데이터 늘리기, 정규화 (regularisation), early stopping, 표현력 줄이기 |
 | 둘 다 낮고 가깝다 | 적당하다 | 멈춘다 |
-| training loss가 올라간다 | 뭔가 고장났다 — 학습률·데이터·버그 | 튜닝하기 전에 그것부터 고친다 |
+| training 손실이 올라간다 | 뭔가 고장났다 — 학습률·데이터·버그 | 튜닝하기 전에 그것부터 고친다 |
 
-**데이터를 늘리면 곡선이 오른쪽으로 밀린다.** 정규화보다 효과가 큰 경우가 많다. [분자 성질 예측](../mpp-ko/)에서 데이터 크기가 그만큼 많은 것을 좌우하는 이유다. **early stopping**은 손이 적게 가는 정규화다. validation loss를 보다가 돌아서는 지점에서 멈춘다. 그리고 그 지점은 반드시 validation set에서 찾아야 한다. test set이 epoch을 고르는 순간 그것은 더 이상 test set이 아니다.
+**데이터를 늘리면 곡선이 오른쪽으로 밀린다.** 정규화보다 효과가 큰 경우가 많다. [분자 성질 예측](../mpp-ko/)에서 데이터 크기가 그만큼 많은 것을 좌우하는 이유다. **early stopping**은 손이 적게 가는 정규화다. validation 손실을 보다가 돌아서는 지점에서 멈춘다. 그리고 그 지점은 반드시 validation set에서 찾아야 한다. test set이 에폭 (epoch)을 고르는 순간 그것은 더 이상 test set이 아니다.
 
 > 분자 쪽에서는 과적합이 보이는 자리에 있지 않을 때가 많다. 모델이 화학을 배운 게 아니라 학습 때 본 scaffold를 알아보는 것만으로도 점수가 잘 나올 수 있고, random split은 그걸 기꺼이 가려 준다. [split](../evaluation-protocol-ko/)은 진단의 일부다.
 
@@ -127,11 +127,11 @@ $\nabla_\theta L$은 "손잡이를 어느 쪽으로 돌리면 손실이 커지�
 
 ## 해석 가능성 (interpretability)이라는 대가
 
-딥러닝은 표현을 알아서 찾아주지만, **그 표현이 무엇인지 설명해주지는 않는다.** 층이 수백만 개의 가중치를 거쳐 0.83을 내놓았을 때 "왜"를 묻기가 어렵다.
+딥러닝은 표현을 알아서 찾아주지만, **그 표현이 무엇인지 설명해주지는 않는다.** 수백만 개의 가중치가 0.83을 내놓았을 때 "왜"를 묻기가 어렵다.
 
 이것이 분자 성질 예측에서 실제로 문제가 되는 지점이다. 화학자는 점수만으로는 움직이지 않는다. **어느 부분이 그 점수를 만들었는지**를 알아야 다음 분자를 설계할 수 있다. attention 기반 모델이 이 분야에서 많이 쓰이는 이유 하나가 여기에 있다. 예측과 함께 입력의 각 부분에 대한 가중치가 나온다. 다만 이 가중치는 모델이 무엇을 섞었는지를 보여 줄 뿐 그것이 왜 중요했는지는 말하지 않으므로, 설명 자체가 아니라 설명의 출발점이다. 그런 주장을 어떻게 검증하는지는 [해석 가능성](../interpretability-ko/)에서 다룬다.
 
-> **일반적으로 보면.** 같은 이야기가 다른 분야에도 있다. 이미지에서는 SIFT·HOG 같은 수작업 특징 (hand-crafted feature)이 CNN으로, text에서는 TF-IDF (term frequency–inverse document frequency)가 Transformer로 대체됐다. 다만 **표 형식 데이터에서는 트리 기반 모델이 여전히 강하다.** 모델에 반영할 구조가 입력에 별로 없으면 딥러닝의 이점이 줄어든다.
+> **일반적으로 보면.** 같은 이야기가 다른 분야에도 있다. 이미지에서는 SIFT·HOG 같은 수작업 특징 (hand-crafted feature)이 CNN으로, 텍스트에서는 TF-IDF (term frequency–inverse document frequency)가 Transformer로 대체됐다. 다만 **표 형식 데이터에서는 트리 기반 모델이 여전히 강하다.** 모델에 반영할 구조가 입력에 별로 없으면 딥러닝의 이점이 줄어든다.
 
 ## 정리
 

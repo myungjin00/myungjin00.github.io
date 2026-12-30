@@ -35,7 +35,7 @@ pgrep -af train.py     # 이름으로 찾기 (PID와 명령줄까지)
 | `STAT` | 상태 (`R` 실행, `S` 대기, `Z` 좀비) |
 | `COMMAND` | 실제 실행된 명령 |
 
-실시간으로 보려면 `top`을, 설치돼 있다면 `htop`을 쓴다(`q`로 나감). GPU는 따로 본다.
+실시간으로 보려면 `top`을, 설치돼 있다면 `htop`을 쓴다 (`q`로 나감). GPU는 따로 본다.
 
 ```bash
 nvidia-smi                                          # 한 번
@@ -48,7 +48,7 @@ nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=c
 명령을 그냥 실행하면 **포그라운드** (foreground)에서 돈다. 터미널을 붙들고 있고, 터미널이 닫히면 같이 죽는다.
 
 <figure>
-<svg viewBox="0 0 540 210" role="img" aria-label="Three states: foreground holds the terminal, background releases it but still dies on logout, detached survives.">
+<svg viewBox="0 0 540 210" role="img" aria-label="세 가지 상태: 포그라운드는 터미널을 붙들고, 백그라운드는 터미널을 놓아주지만 로그아웃하면 죽고, 분리된 작업은 살아남는다.">
   <g font-family="IBM Plex Mono, monospace" font-size="11">
     <text x="16" y="24" fill="#1E4A39">foreground</text>
     <text x="196" y="24" fill="#1E4A39">background</text>

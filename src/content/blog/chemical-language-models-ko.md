@@ -29,7 +29,7 @@ SMILES (simplified molecular-input line-entry system) 문자열에는 **문법**
 
 **문자 단위**는 가장 단순한 선택이지만, `Cl`을 `C`와 `l`로 쪼개서, 없는 탄소를 하나 만들고 아무 뜻 없는 문자를 하나 남긴다.
 
-**원자 단위 정규식**은 두 글자 원소 기호(`Cl`, `Br`)와 대괄호 원자(`[N+]`, `[O-]`, `[C@@H]`)를 한 단위로 유지한다.
+**원자 단위 정규식**은 두 글자 원소 기호 (`Cl`, `Br`)와 대괄호 원자 (`[N+]`, `[O-]`, `[C@@H]`)를 한 단위로 유지한다.
 
 **BPE** (byte-pair encoding)는 빈번한 쌍을 병합해 코퍼스에서 단위를 학습하므로, 흔한 조각이 한 단위가 된다. 화학적으로 무의미한 단위도 같이 생긴다. `seyonec/ChemBERTa-zinc-base-v1`이 함께 올려 둔 BPE로 4-chloronitrobenzene을 토큰화하면 `['Clc', '1', 'ccc', '(', 'cc', '1', ')[', 'N', '+](=', 'O', ')[', 'O', '-]']`가 나오는데, 여기서 `)[`와 `+](=`가 한 단위다.
 
@@ -101,7 +101,7 @@ MLM (masked language modelling)이 기본 목표이고, 무엇을 배우는지�
 
 [디스크립터와 지문](../descriptors-fingerprints-ko/)과 견주면 득실은 이렇다. 지문은 고정이지만 부분구조의 존재를 직접 말하고, 문자열은 학습 가능하지만 직접 말하는 것이 거의 없다.
 
-표기가 여럿이라는 성질의 실용적인 쓰임 하나가 증강이다. 한 분자에 대해 유효한 문자열 여러 개를 만드는 **SMILES enumeration**은 [넷 중 라벨이 안전한 유일한 변형](../augmentation-ko/)이고, 분자는 그대로이고 직렬화만 바뀌었기 때문에 안전하다.
+표기가 여럿이라는 성질의 실용적인 쓰임 하나가 증강이다. 한 분자에 대해 유효한 문자열 여러 개를 만드는 **SMILES enumeration**은 [그 글이 다루는 네 변형 중 라벨이 안전한 유일한 것](../augmentation-ko/)이고, 분자는 그대로이고 직렬화만 바뀌었기 때문에 안전하다.
 
 ## 그래프를 이기는가
 
@@ -116,7 +116,7 @@ MoLFormer는 그래프 논문들과 공유하는 분류 데이터셋 6개 중 3�
 - **한 논문, 두 split 방식.** MoLFormer의 보충 자료는 분류 표가 scaffold split을, 회귀 표가 random split을 쓴다고 적는다. 그래서 ESOL·FreeSolv의 RMSE 0.28과 0.23은 random split 값이고, 다른 논문의 scaffold split RMSE 0.8–1.0과 1.5–2.2 옆에 나란히 인용된다. 그 간격의 상당 부분이 split 차이다.
 - **같은 checkpoint, 24점 차이.** GROVER는 BBBP ROC-AUC를 0.94 가까이로 발표했다. GEM과 Uni-Mol이 공개된 같은 checkpoint를 카이랄성을 고려한 scaffold split에서 다시 돌려 약 0.70을 얻었다. GEM은 그 격차의 원인을 진단하지 않는다. 공개 구현들이 scaffold 계산에서 카이랄성을 고려하는지에서 갈린다고 적고, 카이랄성을 고려하는 쪽으로 통일하며, 별도로 GROVER의 무작위 scaffold 프로토콜도 함께 돌린다. 0.94와 0.70을 한 표에 놓는 것은 서로 다른 벤치마크를 비교하는 것이다.
 - **리더보드 순위는 재현성이 아니다.** TDC (Therapeutics Data Commons) ADMET 리더보드 22개의 상위 3개 모델을 공개된 산출물만으로 감사한 연구에서, 모든 단계를 통과하고 보고된 숫자를 재현한 모델은 **셋뿐**이었고 나머지 여럿에서 누출이 확인됐다.
-- **데이터셋 이름이 데이터셋이 아니다.** ChemBERTa-2는 multi-task 데이터셋 둘을 단일 과제로 바꿔 썼다. ClinTox 대신 임상 독성 과제, Tox21 대신 p53 스트레스 반응 경로다. 그래서 그 논문의 "ClinTox"와 "Tox21"은 흔히 쓰는 평균이 아니다. 논문은 절차가 달라 GROVER와 비교할 수 없었다고 분명히 적는다.
+- **데이터셋 이름이 데이터셋이 아니다.** ChemBERTa-2는 multi-task 데이터셋 둘을 단일 과제로 바꿔 썼다. ClinTox 대신 임상 독성 과제, Tox21 대신 p53 스트레스 반응 pathway다. 그래서 그 논문의 "ClinTox"와 "Tox21"은 흔히 쓰는 평균이 아니다. 논문은 절차가 달라 GROVER와 비교할 수 없었다고 분명히 적는다.
 
 <mark>두 논문이 BBBP에 대해 보고한 두 숫자는 같은 것을 재고 있지 않은 경우가 많다.</mark> 앞의 세 경우는 원리가 같고, 그 원리가 곧 [split의 선택](../data-splitting-ko/)이 결정적인 이유이자 [발표된 MPP (molecular property prediction) 숫자가 옮겨지지 않는 이유](../mpp-ko/)다.
 

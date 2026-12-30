@@ -20,7 +20,7 @@ tags: [review, evaluation, scaffold split, benchmark]
 <mark class="blue">split이 그 점수가 답하는 질문을 정한다.</mark> train / validation / test는 역할이 하나씩이다. 적합·선택·추정. 그런데 0.85가 "본 것의 유사체에서 작동한다"인지 "새 화학에서 작동한다"인지를 정하는 건 학습 분자와 테스트 분자의 관계다.
 
 <figure>
-<img src="/assets/fig/split-comparison.svg" alt="Test RMSE under random and scaffold splits on three datasets" loading="lazy" />
+<img src="/assets/fig/split-comparison.svg" alt="세 데이터셋에서 random split과 scaffold split의 테스트 RMSE" loading="lazy" />
 <figcaption><b>선택이 겉치레가 아닌 이유.</b> ECFP4 (extended-connectivity fingerprint) + 랜덤 포레스트, 3 seed. 이 논문에서 가져온 게 아니라 <a href="../mpp-ko/">성질 예측 글</a>을 위해 돌린 결과다. random split에서 scaffold split으로 바꾸면 테스트 RMSE가 Lipophilicity 20%, ESOL 46%, FreeSolv 125% 늘어난다.</figcaption>
 </figure>
 
@@ -29,7 +29,7 @@ tags: [review, evaluation, scaffold split, benchmark]
 | 갈래 | 원리 | 쓸 곳 | 조용히 실패하는 지점 |
 | --- | --- | --- | --- |
 | random | 섞어서 나눈다. 필요하면 클래스 비율만 맞춤 | sanity check, 표현 비교, 튜닝 | 유사도 통제가 전혀 없다. 유사체가 양쪽에 함께 들어간다 |
-| temporal | 측정 날짜순으로 과거로 학습 | 실제 과제의 후향적 평가 | 시간 순서 ≠ 구조적 분리 |
+| temporal | 측정 날짜순으로 정렬해 과거 데이터로 학습 | 실제 과제의 후향적 평가 | 시간 순서 ≠ 구조적 분리 |
 | metadata | 과제·assay·실험실·특허·출처로 묶는다 | 실험 맥락 간 전이 평가 | 출처가 달라도 같은 분자가 들어 있다 |
 | scaffold | 코어로 묶고 그 그룹을 통째로 유지 | 구조 계열별 평가, 해석 가능 | 정의가 그룹을 만든다. 다른 scaffold도 여전히 매우 비슷할 수 있다 |
 | 표현 기반 | 표현 공간의 유사도·거리로 나눔 | 두 집합이 얼마나 비슷할지 직접 통제 | 표현·지표·배분 규칙에 의존 |
@@ -46,7 +46,7 @@ tags: [review, evaluation, scaffold split, benchmark]
 
 **scaffold 라벨이 다르다고 구조적 분리가 보장되지는 않는다.** Bemis–Murcko scaffold는 곁사슬을 떼고 고리계와 그 사이를 잇는 linker만 남긴 것이다. 서로 다른 두 scaffold가 여전히 매우 비슷해도 두 그룹으로 나뉘므로, split이 실제로 이루지 못한 분리를 보고할 수 있다.
 
-**표현 기반 split은 배분을 별도 결정으로 만든다.** 군집화가 한 선택이고 그 군집을 어떻게 쓸지가 또 한 선택인데, 두 번째가 질문을 바꾼다.
+**표현 기반 split은 배분을 별도 결정으로 만든다.** 군집화가 한 선택이고 그 군집을 어떻게 배분할지가 또 한 선택인데, 두 번째가 질문을 바꾼다.
 
 | | 하는 일 | 만들어지는 상황 |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ tags: [review, evaluation, scaffold split, benchmark]
 
 ## 마지막 권고
 
-마지막 절을 간추리면,
+마지막 절을 간추리면 다음과 같다.
 
 - **split을 의도한 용도에 맞춘다.** 리드 최적화에는 가까운 화합물이 적절하고, scaffold hopping에는 진짜 구조적 분리가 필요하다.
 - **train–test 유사도가 높다는 것만으로 데이터 누수는 아니다.** 서로 다른 문제이고, 뭉뚱그리면 과잉 교정으로 간다.

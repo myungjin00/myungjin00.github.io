@@ -21,26 +21,26 @@ RNA-seq의 측정값은 **read count**다. 연속값이 아니라 0 이상의 �
 2. **과분산 (overdispersion).** read가 순전히 무작위로 쌓이기만 한다면 푸아송 분포를 따라야 하는데, 생물학적 반복 사이의 변동 때문에 분산이 평균보다 훨씬 크다.
 3. **반복 (replicate)이 적다.** 조건당 3개가 흔하다. 유전자마다 따로 분산을 추정하기에는 턱없이 부족하다.
 
-그래서 RNA-seq 도구들은 **음이항 분포** (negative binomial)를 쓴다. 푸아송에 분산 모수를 하나 더 붙여 과분산을 흡수한다.
+그래서 RNA-seq 도구들은 **음이항 분포** (negative binomial)를 쓴다. 푸아송에 과분산 모수 (dispersion)를 하나 더 붙여 과분산을 흡수한다.
 
 $$
 K_{ij} \sim \mathrm{NB}(\mu_{ij},\ \alpha_i)
 $$
 
-$K_{ij}$는 유전자 $i$, 샘플 $j$의 count, $\alpha_i$가 유전자별 과분산 모수 (dispersion)다.
+$K_{ij}$는 유전자 $i$, 샘플 $j$의 count, $\alpha_i$가 유전자별 dispersion이다.
 
 <figure>
 <img src="/assets/fig/de-dispersion.svg" alt="푸아송과 음이항 count의 평균 대 분산, 그리고 축소 전후의 dispersion" loading="lazy" />
-<figcaption><b>왜 음이항이고, 왜 축소인가.</b> 반복 3개로 모사한 count이고, 유전자는 <b>(A)</b>가 4,000개, <b>(B)</b>가 900개다. <b>(A)</b> counting noise만 있는 count(파랑)는 분산 = 평균인 점선 주위에 흩어진다. 반복 간 변동이 더해지면(주황) 점선보다 훨씬 위로 올라가고, 그 간격이 과분산이다. <b>(B)</b> 반복이 3개면 유전자별 dispersion 추정치는 거의 쓸 수 없다(회색). 적합된 평균&ndash;dispersion 곡선 쪽으로 당기면 흩어짐이 40% 가까이 줄어든다.</figcaption>
+<figcaption><b>왜 음이항이고, 왜 축소인가.</b> 반복 3개로 모사한 count이고, 유전자는 <b>(A)</b>가 4,000개, <b>(B)</b>가 900개다. <b>(A)</b> counting noise만 있는 count (파랑)는 분산 = 평균인 점선 주위에 흩어진다. 반복 간 변동이 더해지면 (주황) 점선보다 훨씬 위로 올라가고, 그 간격이 과분산이다. <b>(B)</b> 반복이 3개면 유전자별 dispersion 추정치는 거의 쓸 수 없다 (회색). 적합된 평균&ndash;dispersion 곡선 쪽으로 당기면 흩어짐이 40% 가까이 줄어든다.</figcaption>
 </figure>
 
 ## DESeq2
 
 bulk RNA-seq에서 널리 쓰는 도구다. 핵심 아이디어 둘이 그 성능의 대부분을 설명한다.
 
-**dispersion 축소 (shrinkage).** 반복이 3개면 유전자 하나의 dispersion 추정이 매우 불안정하다. DESeq2는 전체 유전자의 "평균-분산 관계"를 먼저 적합한 뒤, 개별 유전자 추정치를 그 곡선 쪽으로 당겨온다. 혼자 튀는 추정을 막는다.
+**dispersion 축소 (shrinkage).** 반복이 3개면 유전자 하나의 dispersion 추정이 매우 불안정하다. DESeq2는 전체 유전자의 "평균–dispersion 관계"를 먼저 적합한 뒤, 개별 유전자 추정치를 그 곡선 쪽으로 당겨온다. 혼자 튀는 추정을 막는다.
 
-**log2 fold change 축소.** fold change는 두 조건 사이 발현량의 비이고 log2로 적는다. 발현이 낮은 유전자는 이 값이 과장되기 쉽다(0에 가까운 값으로 나누니까). 이쪽도 당겨서, 낮은 발현 유전자가 상위권을 차지하는 일을 막는다. DESeq2 1.16부터는 이 축소가 별도의 `lfcShrink()` 호출이고, `results()`만으로는 축소하지 않은 fold change가 나온다.
+**log2 fold change 축소.** fold change는 두 조건 사이 발현량의 비이고 log2로 적는다. 발현이 낮은 유전자는 이 값이 과장되기 쉽다 (0에 가까운 값으로 나누니까). 이쪽도 당겨서, 낮은 발현 유전자가 상위권을 차지하는 일을 막는다. DESeq2 1.16부터는 이 축소가 별도의 `lfcShrink()` 호출이고, `results()`만으로는 축소하지 않은 fold change가 나온다.
 
 ```r
 library(DESeq2)
@@ -126,7 +126,7 @@ pb = adata.to_df().groupby([adata.obs.sample_id, adata.obs.cell_type]).sum()
 ## 정리
 
 - count 데이터라서 t-검정이 아니라 **음이항 분포**를 쓴다
-- DESeq2의 힘은 분산과 fold change를 전체 추세 쪽으로 당기는 축소에 있다
+- DESeq2의 힘은 dispersion과 fold change를 전체 추세 쪽으로 당기는 축소에 있다
 - PyDESeq2는 Python 재구현 — 기능이 완전히 같지는 않으니 어느 쪽을 썼는지 밝힐 것
 - MAST는 0 문제를 hurdle 모델로 다루고 CDR을 공변량으로 넣는다
 - **세포를 표본으로 보면 거짓 양성이 많이 나온다** — 권장 기본값은 pseudobulk

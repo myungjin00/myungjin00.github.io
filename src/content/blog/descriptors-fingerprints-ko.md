@@ -1,7 +1,7 @@
 ---
 title: "분자 디스크립터와 지문"
 date: 2025-05-16
-description: "연속인 디스크립터와 이산인 지문 · ECFP와 해시 충돌 · 타니모토 0.85의 근거와 한계 · activity cliff에서 무너지는 지점"
+description: "연속인 디스크립터와 이산인 지문 · ECFP와 hash 충돌 · 타니모토 0.85의 근거와 한계 · activity cliff에서 무너지는 지점"
 category: concept
 updated: 2026-12
 lang: ko
@@ -14,7 +14,7 @@ tags: [cheminformatics, molecular representation]
 머신러닝은 숫자를 먹는다. 분자는 숫자가 아니다. 그 사이를 메우는 방법이 디스크립터 (descriptor)와 지문 (fingerprint)이고, 둘은 성격이 다르다.
 
 <figure>
-<svg viewBox="0 0 540 206" role="img" aria-label="A molecule turned into a continuous descriptor vector, a discrete fingerprint bit vector, and a learned embedding.">
+<svg viewBox="0 0 540 206" role="img" aria-label="한 분자를 연속적인 디스크립터 벡터, 이산적인 지문 bit 벡터, 학습된 embedding으로 바꾼 그림.">
   <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E4A39">
     <text x="16" y="20">descriptor</text><text x="16" y="88">fingerprint</text><text x="16" y="156">learned embedding</text>
   </g>
@@ -55,7 +55,7 @@ tags: [cheminformatics, molecular representation]
 | --- | --- |
 | 구성 | 분자량, 중원자 수, 고리 개수 |
 | 물리화학 | logP, TPSA (topological polar surface area), 몰 굴절도 |
-| 위상 | Balaban J, Wiener 지수, 차수 기반 지수 |
+| 위상 | Balaban J, Wiener 지수, 연결성 지수 |
 | 약물 유사성 (drug-likeness) | 수소결합 공여체/수용체 수, 회전 가능 결합 수 |
 
 RDKit 하나로 200개 넘게 바로 나오고, [깨끗하게 뽑아내는 것](../rdkit-practice-ko/)은 그 자체로 일이다.
@@ -108,9 +108,9 @@ $$
 T(A, B) = \frac{|A \cap B|}{|A \cup B|}
 $$
 
-둘 다 1인 bit 수를, 적어도 하나가 1인 bit 수로 나눈다. 0과 1 사이이고, 보통 **0.85 이상이면 비슷하다**고 본다. 다만 이 임계값은 관례이지 고정된 규칙이 아니다. 화합물 선별에서 오래 써 온 기준인데, Martin et al. (2002)이 Daylight 경로 지문으로 검증한 결과, 활성 화합물과 0.85 이상 비슷한 화합물이 실제로 활성일 확률은 30%에 그쳤다. 값의 척도도 지문마다 다르다. 무작위 분자 쌍의 유사도는 Morgan 반경 2 bit 지문에서 RDKit 경로 지문보다 뚜렷이 낮게 나오므로 ([Landrum](https://greglandrum.github.io/rdkit-blog/posts/2021-05-18-fingerprint-thresholds1.html)), 한 지문의 임계값을 다른 지문에 그대로 옮길 수 없다.
+둘 다 1인 bit 수를, 적어도 하나가 1인 bit 수로 나눈다. 0과 1 사이이고, 보통 **0.85 이상이면 비슷하다**고 본다. 다만 이 임계값은 관례이지 고정된 규칙이 아니다. 화합물 선별에서 오래 써 온 기준인데, Martin et al. (2002)이 Daylight 경로 지문으로 검증한 결과, 활성 화합물과 0.85 이상 비슷한 화합물이 실제로 활성일 확률은 30%에 그쳤다. 값의 척도도 지문마다 다르다. 무작위 분자 쌍의 유사도는 Morgan 반지름 2 bit 지문에서 RDKit 경로 지문보다 뚜렷이 낮게 나오므로 ([Landrum](https://greglandrum.github.io/rdkit-blog/posts/2021-05-18-fingerprint-thresholds1.html)), 한 지문의 임계값을 다른 지문에 그대로 옮길 수 없다.
 
-> **유사성 원리 (similarity principle)와 그 반례.** 약물 설계의 상당 부분이 "구조가 비슷하면 활성도 비슷하다"는 가정에 기댄다. 그런데 원자 하나 차이로 활성이 100배 바뀌는 쌍이 실제로 존재하고, 이를 **activity cliff**라고 한다. 지문 유사도가 0.9인데 활성이 전혀 다른 경우다. [MoleculeACE](https://github.com/molML/MoleculeACE) 벤치마크가 이 상황만 모아둔 것이다. MoleculeACE는 지문에 고전적인 회귀기를 붙인 모델이 그 쌍들에서 [message passing 모델과 대등하거나 더 낫다](../activity-cliff-ko/)고도 보고한다. 약점은 모델 입력으로서의 지문이 아니라 *유사도 가정* 쪽에 있다.
+> **유사성 원리 (similarity principle)와 그 반례.** 약물 설계의 상당 부분이 "구조가 비슷하면 활성도 비슷하다"는 가정에 기댄다. 그런데 원자 하나 차이로 활성이 100배 바뀌는 쌍이 실제로 존재하고, 이를 **activity cliff**라고 한다. 지문 유사도가 0.9인데 활성이 전혀 다른 경우다. [MoleculeACE](https://github.com/molML/MoleculeACE) 벤치마크가 이 상황만 모아둔 것이다. MoleculeACE는 지문에 고전적인 회귀기를 붙인 모델이 그 쌍들에서 [message passing 모델과 대등하거나 더 낫다](../activity-cliff-ko/)고도 보고한다. 약점은 모델 입력으로서의 지문이 아니라 *유사성 가정* 쪽에 있다.
 
 ## 디스크립터·지문·embedding 비교
 

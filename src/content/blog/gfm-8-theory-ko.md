@@ -23,7 +23,7 @@ tags: [review, graph foundation models, scaling, transfer learning, expressivene
 
 이 장은 지금의 그래프 scaling 연구가 주로 분자·원자 계 같은 잘 구조화된 도메인에 있다고 쓴다. 그 이유로 이런 그래프가 "구성 요소 하나하나가 고유한 의미를 지닌, 자연스럽게 미리 정해진 구조를 갖고 있어서 문법 규칙을 가진 언어의 구조적 성격과 비슷하다"는 점을 들고, 이런 구조적 일관성이 scaling을 돕는다고 본다.
 
-인용된 근거는 이렇다. JMP는 원자 구조 약 1억 2천만 개로 pretraining하고 downstream adaptation에 label이 적게 든다. DPA-2는 원자 구조 1000만 개로 multi-task pretraining을 한다. 이 장이 "emergence를 더 정량화하려는" 시도로 소개하는 연구 가운데 Frey et al.은 가장 큰 데이터셋에서 **0.17**, equivariant GNN 기반 원자 간 potential에서 **0.26**이라는 scaling 지수를 보고했고, 이는 pretraining loss의 개선으로 측정한 값이다. 또 다른 분석은 분자 scaling이 modality, 데이터 구간, split 전략, 모델 capacity에 따라 달라진다고 본다 (네 가지 결과는 [#7](../gfm-7-domain-specific-ko/)에 정리했다).
+인용된 근거는 이렇다. JMP는 원자 구조 약 1억 2천만 개로 pretraining하고 downstream adaptation에 label이 적게 든다. DPA-2는 원자 구조 1000만 개로 multi-task pretraining을 한다. 이 장이 "emergence를 더 정량화하려는" 시도로 소개하는 연구 가운데 Frey et al.은 가장 큰 데이터셋에서 **0.17**, equivariant GNN (graph neural network) 기반 원자 간 potential에서 **0.26**이라는 scaling 지수를 보고했고, 이는 pretraining loss의 개선으로 측정한 값이다. 또 다른 분석은 분자 scaling이 modality, 데이터 구간, split 전략, 모델 capacity에 따라 달라진다고 본다 (네 가지 결과는 [#7](../gfm-7-domain-specific-ko/)에 정리했다).
 
 분자 밖에서는 시간 그래프의 scaling을 보고한다. MiNT는 동적 거래 네트워크 84개 중 64개로 pretraining하고, 나머지 20개에서 zero-shot으로 데이터셋별 모델을 이기며, 학습 네트워크 수가 늘수록 성능이 일관되게 좋아진다.
 
@@ -37,7 +37,7 @@ tags: [review, graph foundation models, scaling, transfer learning, expressivene
 
 | 수준 | 일반화되어야 하는 것 | 어려운 이유 | 제안된 것 |
 | --- | --- | --- | --- |
-| node | homophily와 heterophily — 이웃이 닮는 경우와 닮지 않는 경우 | 표준 GNN (graph neural network)은 둘을 한꺼번에 처리하게 하면 일반화가 나빠진다 | 문맥용 서술문, 학습 가능한 예측 aggregation |
+| node | homophily와 heterophily — 이웃이 닮는 경우와 닮지 않는 경우 | 표준 GNN은 둘을 한꺼번에 처리하게 하면 일반화가 나빠진다 | 문맥용 서술문, 학습 가능한 예측 aggregation |
 | link | 국소 proximity와 전역 proximity | message passing에 link isomorphism을 담을 표현력이 없다 | labeling trick, positional embedding |
 | graph | motif 분포 | graph마다 motif 집합이 다르고, 1-WL (one-dimensional Weisfeiler-Leman)이 GNN이 담을 수 있는 범위를 제한한다 | disentangled representation learning, invariance learning, 표현력 높은 GNN |
 
@@ -49,7 +49,7 @@ graph 수준 줄에 대해 이 장은 공유 motif 집합을 찾아내더라도 
 
 **graphon.** graphon은 그래프 한 묶음을 그 표본으로 볼 수 있는 연속적인 생성 패턴이다. 두 그래프가 같은 graphon에서 나왔다면 topology 성질을 공유하고, 그 embedding에 대한 bound가 따라 나온다. pretraining한 그래프를 graphon 공간에 보내고 target이 그 안에서 생성될 수 있으면 전이를 보장하는 계열도 있다.
 
-**substructure.** 삼각형·별·k-clique는 도메인을 넘어 반복되고, subgraph 기반 틀은 표집한 subgraph를 GNN으로 encoding한다. 이론적 뒷받침은 안정성 쪽에서 온다. 제대로 된 전이라면 작은 교란에 민감하지 않아야 한다는 것, 그리고 두 그래프가 같은 바탕 공간을 이산화할 때 전이가 가능하며 ego-graph (node와 그 이웃) 분포가 비슷할수록 전이가 잘된다는 결과다.
+**substructure.** 삼각형·별·k-clique는 도메인을 넘어 반복되고, subgraph 기반 틀은 표집한 subgraph를 GNN으로 인코딩한다. 이론적 뒷받침은 안정성 쪽에서 온다. 제대로 된 전이라면 작은 교란에 민감하지 않아야 한다는 것, 그리고 두 그래프가 같은 바탕 공간을 이산화할 때 전이가 가능하며 ego-graph (node와 그 이웃) 분포가 비슷할수록 전이가 잘된다는 결과다.
 
 **subtree.** message passing GNN은 1-WL test에 제한되어 별·맞붙은 고리·k-clique를 구별하기 어렵다. subtree는 message passing이 온전히 담아낼 수 있다는 이유로 제안되었고, 안정성·전이성·일반화에 대한 이론적 보장도 세워져 있다.
 

@@ -128,7 +128,7 @@ counts |>
 
 두 번째 줄이 고전적인 버그다. factor를 바로 numeric으로 바꾸면 내부 코드가 나온다. 올바른 형태는 `as.numeric(as.character(f))`다.
 
-<mark>factor가 중요한 이유는 **첫 번째 수준이 모든 모델 공식에서 기준 수준(reference level)이 되기** 때문이다.</mark> `~ condition`은 나머지 수준을 전부 1번 수준과 비교하고, `levels()`의 기본 순서는 알파벳순이다. 그래서 "control" vs "treated"는 운 좋게 맞고, "KO" (knockout) vs "WT" (wild type)는 조용히 WT를 KO와 비교하게 된다. 명시적으로 정한다.
+<mark>factor가 중요한 이유는 **첫 번째 수준이 모든 모델 공식에서 기준 수준 (reference level)이 되기** 때문이다.</mark> `~ condition`은 나머지 수준을 전부 1번 수준과 비교하고, `levels()`의 기본 순서는 알파벳순이다. 그래서 "control" vs "treated"는 운 좋게 맞고, "KO" (knockout) vs "WT" (wild type)는 조용히 WT를 KO와 비교하게 된다. 명시적으로 정한다.
 
 ```r
 dds$condition <- relevel(dds$condition, ref = "control")

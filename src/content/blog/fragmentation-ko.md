@@ -16,7 +16,7 @@ tags: [BRICS, Murcko scaffold, junction tree, molecular representation]
 ## 같은 분자, 다섯 가지 방식
 
 <figure>
-<img src="/assets/fig/fragmentation.svg" alt="One molecule and the real output of all five schemes: Murcko scaffold, BRICS, RECAP, functional groups and a junction tree" loading="lazy" />
+<img src="/assets/fig/fragmentation.svg" alt="분자 하나와 다섯 방식의 실제 출력: Murcko scaffold, BRICS, RECAP, 작용기, junction tree" loading="lazy" />
 <figcaption><b>각각이 돌려주는 것.</b> 원자 28개짜리 같은 분자에 다섯 가지를 전부 RDKit으로 돌린 결과다. Murcko는 원자 27개짜리 조각 하나, BRICS는 여섯 조각, RECAP은 네 조각이다. BRICS 조각에 붙은 <code>*</code> 번호는 <b>붙임점 (attachment point) 종류</b>로, 어떤 절단이었는지를 기록해 둬서 조각을 규칙대로 다시 붙일 수 있게 한다. 작용기 줄은 자르지 않고 표시만 한다. 분자를 통째로 남기는 건 junction tree뿐이다. node 17개에 edge 16개. 고리는 전부 node 하나로 접히고, 세 개 이상의 clique에 걸친 원자는 자기 node를 받는다.</figcaption>
 </figure>
 
@@ -34,7 +34,7 @@ tags: [BRICS, Murcko scaffold, junction tree, molecular representation]
 
 BRICS를 돌리고 나면 손에 남는 건 서로 떨어진 조각 일곱 개이고, 분자 전체가 하던 일은 사라진다. 조각만 받은 모델은 그것들이 어떻게 배치돼 있었는지 복원할 수 없다. [HDN-DDI](../hdn-ddi-ko/)가 겨냥한 대가가 이것이고, 그 논문의 답은 층들을 한 그래프에 두는 것이었다.
 
-junction tree는 다른 일을 한다. 고리 하나하나와 결합 하나하나가 node가 되고, 겹치는 원자가 edge가 되어, **같은 분자를 덮는 트리**가 나온다. 버려지는 것이 없고 고리가 사라진다. junction tree VAE가 이 방식을 택한 이유도 여기에 있다. 고리가 있는 그래프보다 트리가 한 node씩 생성하기 쉽다.
+junction tree는 다른 일을 한다. 고리 하나하나와 비고리 결합 하나하나가 node가 되고, 겹치는 원자가 edge가 되어, **같은 분자를 덮는 트리**가 나온다. 버려지는 것이 없고 고리가 사라진다. junction tree VAE가 이 방식을 택한 이유도 여기에 있다. 고리가 있는 그래프보다 트리가 한 node씩 생성하기 쉽다.
 
 ## 주된 용도
 

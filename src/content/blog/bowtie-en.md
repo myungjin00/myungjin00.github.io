@@ -103,7 +103,7 @@ Of the reads either Bowtie or SOAP aligned, 99.7% were aligned by both. Against 
 - Exact search adds one query letter per step, at a cost independent of genome size
 - Mismatches come from greedy, quality-aware backtracking; the first hit is reported, not necessarily the best
 - **Double indexing** holds the first-matched half exact, so backtracking only happens in a narrow range
-- More than 25 million 35-bp reads per CPU hour in about 1.3 GB — over 35× Maq and about 300× SOAP, at similar sensitivity
+- More than 25 million 35-bp reads per CPU hour in about 1.3 GB — by the paper’s own summary more than 35× Maq and 300× SOAP (107× and 351× on the server in its Table 1), at similar sensitivity
 - Paired-end and gapped alignment are not yet supported; the authors plan both
 
 ## References

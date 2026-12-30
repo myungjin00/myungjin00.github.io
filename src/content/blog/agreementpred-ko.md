@@ -1,7 +1,7 @@
 ---
 title: "AgreementPred: 학습할 수 없으면 투표한다"
 date: 2025-06-24
-description: "천연물에는 약리 분류 라벨이 거의 없다 · 분자 표현 29가지 중 22가지의 유사도를 합친다 · 표현들이 얼마나 일치하는지를 신뢰도로 쓴다 · 라벨은 어디서 오나 · 그리고 precision에서는 여전히 이기는 기준 모델"
+description: "천연물에는 약리 분류 라벨이 거의 없다 · 분자 표현 29가지 중 22가지의 유사도를 합친다 · 표현들이 얼마나 일치하는지를 신뢰도로 쓴다 · 라벨은 어디서 오나 · 그리고 precision에서는 여전히 이기는 베이스라인"
 category: review
 updated: 2026-12
 lang: ko
@@ -55,8 +55,8 @@ annotation이 평균 101개인데 범주 쪽은 5.6개이고, headache·nausea �
 라벨 예측기를 학습하는 걸 포기하고 **유사도로 추천한다.** 단, 최근접 이웃 조회를 넘어서게 만드는 장치가 둘 있다.
 
 <figure>
-<img src="/assets/fig/agreementpred-f1.jpg" alt="The AgreementPred framework: similarity under many molecular representations, fused, then filtered by an agreement-score threshold" width="2012" height="874" loading="lazy">
-<figcaption><b>프레임워크 전체를 한 줄로.</b> 라벨이 붙은 화합물과 라벨이 없는 천연물을 각각 여러 표현으로 인코딩한다. 유사도 검색 결과를 모아 한 표현만으로는 놓쳤을 라벨을 되찾고, 그다음 <b>일치도 점수 임계값</b>으로 소수의 표현만 지지한 것을 버린다. <mark>합치는 단계가 recall을 사고, 임계값이 precision을 되산다.</mark>
+<img src="/assets/fig/agreementpred-f1.jpg" alt="AgreementPred 프레임워크: 여러 분자 표현으로 구한 유사도를 합친 뒤 agreement score 임계값으로 거른다" width="2012" height="874" loading="lazy">
+<figcaption><b>프레임워크 전체를 한 줄로.</b> annotation이 붙은 화합물과 annotation이 없는 천연물을 각각 여러 표현으로 인코딩한다. 유사도 검색 결과를 모아 한 표현만으로는 놓쳤을 annotation을 되찾고, 그다음 <b>agreement score 임계값</b>으로 소수의 표현만 지지한 것을 버린다. <mark>합치는 단계가 recall을 사고, 임계값이 precision을 되산다.</mark>
 <br><span class="credit">Sutcharitchan et al., <a href="https://doi.org/10.1039/d5dd00329f"><i>Digital Discovery</i> <b>4</b>, 3304&ndash;3319 (2025)</a>, Fig. 1 &#183; <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></span></figcaption>
 </figure>
 
@@ -78,11 +78,11 @@ annotation이 평균 101개인데 범주 쪽은 5.6개이고, headache·nausea �
 
 ## 규모, 그리고 근거 제시
 
-**annotation 없는 화합물 321,605개**에 적용했고, 그중 **321,596개**가 무언가를 받아 전체 약 **289만 건**의 범주 예측이 나왔다. 예측마다 **가장 유사한 화합물** (MSC)이 함께 나온다. 그 예측을 끌어낸, annotation이 붙은 분자다. 그래서 각 예측을 근거가 된 화합물까지 되짚어 갈 수 있다.
+**annotation 없는 화합물 321,605개**에 적용했고, 그중 **321,596개**가 무언가를 받아 전체 약 **289만 건**의 범주 예측이 나왔다. 예측마다 **가장 유사한 화합물** (most similar compound, MSC)이 함께 나온다. 그 예측을 끌어낸, annotation이 붙은 분자다. 그래서 각 예측을 근거가 된 화합물까지 되짚어 갈 수 있다.
 
 ## 무엇과 비교했나
 
-기준 모델 셋, 과제 셋이다. **SD-ATC**는 Klekota–Roth 부분구조 지문에서 network 기반 추론으로 ATC 분류를 예측하고,
+베이스라인 셋, 과제 셋이다. **SD-ATC**는 Klekota–Roth 부분구조 지문에서 network 기반 추론으로 ATC 분류를 예측하고,
 **iSEA**는 지문 세 개의 유사도를 평균 낸다. **EC1024**는 지문 하나로 하는 최근접 이웃 조회로,
 단일 표현 대조군으로 넣었다. ATC 벤치마크는 iSEA 논문이 쓴 승인 약물 1,151개이고 그중
 CID를 쓸 수 있는 1,107개를 썼다.
@@ -105,7 +105,7 @@ SD-ATC는 AnnoCom1000에서 가장 낮은데(0.374 / 0.173), ATC 분류를 위�
 논문이 내세우는 주장은 둘의 *균형*에서의 우위다.
 
 비교의 세부 사항 둘. iSEA는 어려운 두 과제에 값이 없다. 약물–분류 쌍마다 지문 세 개의 유사도를 천 번씩 순열로 돌려 평균 내야
-해서 저자들은 이 정도 라벨 공간에는 돌릴 수 없다고 판단했다. 그래서 있는 값 하나도 **다시 돌린 게 아니라 원 논문에서
+해서 저자들은 이 정도 라벨 공간에는 돌릴 수 없다고 판단했다. 그래서 있는 결과 하나도 **다시 돌린 게 아니라 원 논문에서
 인용한 것**이다. 그리고 단일 표현 대조군으로 EC1024를 고른 것은 단일 표현 분석에서 ECFP가 다른 표현 대부분과 비슷한 성능을 보였기 때문이다.
 
 ## 저자가 밝힌 한계

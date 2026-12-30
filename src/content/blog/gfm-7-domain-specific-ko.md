@@ -21,11 +21,11 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 7장은 한 도메인 안의 연관된 과제들에 걸쳐 공유 표현을 배우는 모델을 다루고, 설계 원칙 세 개로 시작한다.
 
-**도메인 전문성.** <mark class="blue">이 장은 모든 도메인의 특성을 한꺼번에 담는 보편적 inductive bias는 없으므로, 도메인별 GFM에는 그 도메인에 맞춘 아키텍처, pretraining 방식, adaptation 전략이 필요하다고 쓴다.</mark> 예로 드는 것이 분자 그래프다. 방향족 고리와 작용기 같은 의미 단위는 subgraph 수준에서 보존되므로 subgraph 수준 augmentation이 중요하고, 반면 knowledge graph는 triplet을 더 만들어 내기 위해 node나 edge 수준 augmentation이 필요한 경우가 많다.
+**도메인 전문성.** <mark class="blue">이 장은 모든 도메인의 특성을 한꺼번에 담는 보편적 inductive bias는 없으므로, 도메인별 GFM (graph foundation model)에는 그 도메인에 맞춘 아키텍처, pretraining 방식, adaptation 전략이 필요하다고 쓴다.</mark> 예로 드는 것이 분자 그래프다. 방향족 고리와 작용기 같은 의미 단위는 subgraph 수준에서 보존되므로 subgraph 수준 augmentation이 중요하고, 반면 knowledge graph는 triplet을 더 만들어 내기 위해 node나 edge 수준 augmentation이 필요한 경우가 많다.
 
 **과제에 중립적인 표현.** 한 도메인 안의 과제들은 서로 강하게 연관되어 있어서, multi-task learning, adversarial learning, augmentation, domain regularization으로 여러 과제에 쓰이는 공통 표현을 배울 수 있다. 비용으로는 과제 간 간섭과 negative transfer를, 완화 수단으로는 과제별 출력 head와 과제 정렬 전략을 든다.
 
-**해석 가능성과 신뢰성.** 내건 목표는 분자 GFM (graph foundation model)이 새로운 작용기나 반응 기제, 물리화학적 성질을 발견하는 데 도움이 될 수 있다는 것이고, 그러려면 설명 가능한 AI 기법, 불확실성 정량화, 도메인별 검증 장치가 필요하다고 쓴다.
+**해석 가능성과 신뢰성.** 내건 목표는 분자 GFM이 새로운 작용기나 반응 기제, 물리화학적 성질을 발견하는 데 도움이 될 수 있다는 것이고, 그러려면 설명 가능한 AI 기법, 불확실성 정량화, 도메인별 검증 장치가 필요하다고 쓴다.
 
 ## 분자: 이 도메인이 다른 이유
 
@@ -43,7 +43,7 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 ### 그래프 모델 계열
 
-**3D·equivariant.** [MACE](../mace-ko/)는 원자 단위 재료화학용 equivariant foundation model로 올라 있고 회전·평행이동 대칭을 보존한다. JMP (Joint Multi-domain Pre-training)는 GemNet-OC backbone을 쓰고 네 출처(OC20 1억, OC22 800만, ANI-1x 200만, Transition-1x 1000만)에서 모은 **원자 구조 약 1억 2천만 개**에 에너지와 힘을 supervision으로 pretraining한 뒤 downstream 원자 단위 과제로 파인튜닝한다. DPA-2는 대칭 보존 GNN (graph neural network) 층에 transformer attention을 얹어 원자 구조 1000만 개로 multi-task pretraining을 한다.
+**3D·equivariant.** [MACE](../mace-ko/)는 원자 단위 재료화학용 equivariant foundation model로 올라 있고 회전·평행이동 대칭을 보존한다. JMP (Joint Multi-domain Pre-training)는 GemNet-OC backbone을 쓰고 네 출처 (OC20 1억, OC22 800만, ANI-1x 200만, Transition-1x 1000만)에서 모은 **원자 구조 약 1억 2천만 개**에 에너지와 힘을 supervision으로 pretraining한 뒤 downstream 원자 단위 과제로 파인튜닝한다. DPA-2는 대칭 보존 GNN (graph neural network) 층에 transformer attention을 얹어 원자 구조 1000만 개로 multi-task pretraining을 한다.
 
 **2D·multi-task.** Mole-BERT는 GIN (graph isomorphism network) 위에 masked atom modeling과 contrastive 목적함수를 올린다. Graphium은 양자역학 데이터셋과 bioassay 데이터셋에 걸쳐 multi-task learning을 한다. Table 9에서 GNN backbone으로 분류된 GROVER는 message passing과 전역 self-attention을 합쳐 파라미터 1억 개로 label 없는 분자 1000만 개에 pretraining하고 성질 예측 벤치마크 11개에서 개선을 보고한다.
 
@@ -55,7 +55,7 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 ### hybrid 계열
 
-표에서 가장 큰 계열이다. MolCA와 UniMoT는 GNN embedding을 Q-Former로 통과시켜 고정된 LLM에 넣고, 글과 나란히 놓이는 이산적인 분자 단위를 만든다. GIT-Mol은 그래프·글·이미지 셋으로 늘린다. GIMLET은 그래프와 지시문을 한 모델에서 처리한다. InstructMol과 MoleculeSTM은 분자–글 contrastive pretraining을 쓰는데, MoleculeSTM은 구조–글 쌍 28만 개 이상으로 학습하고 zero-shot 구조–글 검색과 글 지시 기반 분자 편집으로 평가했다. CLAMP는 분자 encoder를 bioassay 서술과 정렬해 zero-shot 탐색에 쓴다. ReLM은 GNN으로 후보 생성물을 만들고 LLM으로 순위를 매긴다. MolGPS는 규모를 위해 MPNN (message-passing neural network)과 transformer module을 합친다. GALLON은 GNN과 LLM을 MLP (multilayer perceptron) 하나로 distillation해 성질 예측에 쓴다. Hybrid-LLM-GNN은 결정(crystal) 구조를 다룬다. 이 모델들은 더 넓은 [multimodal 표현](../multimodal-ko/) 연구와 겹친다.
+표에서 가장 큰 계열이다. MolCA와 UniMoT는 GNN embedding을 Q-Former로 통과시켜 고정된 LLM에 넣고, 글과 나란히 놓이는 이산적인 분자 단위를 만든다. GIT-Mol은 그래프·글·이미지 셋으로 늘린다. GIMLET은 그래프와 지시문을 한 모델에서 처리한다. InstructMol과 MoleculeSTM은 분자–글 contrastive pretraining을 쓰는데, MoleculeSTM은 구조–글 쌍 28만 개 이상으로 학습하고 zero-shot 구조–글 검색과 글 지시 기반 분자 편집으로 평가했다. CLAMP는 분자 encoder를 bioassay 서술과 정렬해 zero-shot 탐색에 쓴다. ReLM은 GNN으로 후보 생성물을 만들고 LLM으로 순위를 매긴다. MolGPS는 규모를 위해 MPNN (message-passing neural network)과 transformer module을 합친다. GALLON은 GNN과 LLM을 MLP (multilayer perceptron) 하나로 distillation해 성질 예측에 쓴다. Hybrid-LLM-GNN은 결정 (crystal) 구조를 다룬다. 이 모델들은 더 넓은 [multimodal 표현](../multimodal-ko/) 연구와 겹친다.
 
 ## 분자 그래프의 scaling 결과
 
@@ -99,7 +99,7 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 - **knowledge graph** — 시간 relation이나 n항 relation처럼 이항을 넘는 relation, 멀티모달 지식, 그리고 민감한 도메인을 위한 해석 가능성·제어 가능성·확장성
 - **시간 그래프** — 그래프 크기와 시간 밀도가 커질수록 LLM 성능이 떨어진다. 계층적 시간 추상화, 적응적 직렬화, GNN–LLM hybrid 아키텍처를 방향으로 든다
 - **학술 네트워크** — 시간에 따른 인용 패턴, 그림·표·수식 같은 멀티모달 신호, 과제 조합으로 넓힌 instruction tuning
-- **인과 그래프** — Causal-LLM은 간접 인과 연쇄에 약하다. 도메인 사전 지식을 넣은 인과 prompting, 노이즈 섞인 출처에서 얻은 불확실성 반영 embedding, 멀티모달 인과 추론을 방향으로 든다
+- **인과 그래프** — Causal-LLM은 간접 인과 연쇄에 약하다. 도메인 prior 지식을 넣은 인과 prompting, 노이즈 섞인 출처에서 얻은 불확실성 반영 embedding, 멀티모달 인과 추론을 방향으로 든다
 
 ## 정리
 

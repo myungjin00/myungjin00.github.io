@@ -64,7 +64,7 @@ tags: [senescence, SASP, aging, MASLD]
 | --- | --- |
 | SenMayo | 문헌 선별로 모은 125개 유전자. SASP 쪽에 가중. bulk와 single-cell 양쪽에서 검증 |
 | SHGS (senescent hepatocyte gene signature) | 100개 유전자. 문헌 큐레이션이 아니라 간세포에 세포노화를 직접 유도해서 뽑았다. 간 특이적이고, 논문은 bulk 데이터에서는 [GSVA (gene set variation analysis)](../gene-sets-ko/)로, single-nucleus 데이터에서는 AUCell로 점수를 낸다 |
-| CellAge | 조작했을 때 세포노화를 일으키거나 막는다고 확인된 유전자 279개를 큐레이션한 것. 발현 signature가 아니라 인과 목록이다 |
+| CellAge | 조작했을 때 세포노화를 일으키거나 막는다고 확인된 유전자를 큐레이션한 것. 첫 build는 279개, build 3은 866건이다. 발현 signature가 아니라 인과 목록이다 |
 | Reactome / MSigDB 세포노화 집합 | pathway에서 유도. 더 넓고 더 시끄럽다 |
 
 SenMayo는 전사체 데이터용으로 만들어졌고 대부분이 분비 인자다. 저자들은 *CDKN2A*가 노화세포에서도 발현이 낮아 scRNA-seq에서 안정적으로 검출되지 않을 수 있다고 적고, 이 유전자 집합을 single-cell 수준에서 그 한계를 우회하는 방법으로 제시했다.

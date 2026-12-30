@@ -27,7 +27,7 @@ Repeats make that path ambiguous in practice. A read from inside a repeat overla
 
 ## Cutting the pieces smaller
 
-The idea comes from sequencing by hybridization, where Pevzner had earlier reduced reconstruction from short probes to an Eulerian path. Idury and Waterman then treated each read of length *n* as its *n − l + 1* overlapping **l-tuples** (k-mers, in today's terms). The graph built from those is a **de Bruijn graph**:
+The idea comes from sequencing by hybridisation, where Pevzner had earlier reduced reconstruction from short probes to an Eulerian path. Idury and Waterman then treated each read of length *n* as its *n − l + 1* overlapping **l-tuples** (k-mers, in today's terms). The graph built from those is a **de Bruijn graph**:
 
 - a vertex for every (*l* − 1)-tuple
 - an edge for every *l*-tuple, from its first *l* − 1 letters to its last *l* − 1

@@ -32,7 +32,7 @@ MACE는 message passing 기반 interatomic potential이고, 논문의 논지는 
 ## 아이디어
 
 <figure>
-<svg viewBox="0 0 560 230" role="img" aria-label="Three panels. A pairwise message adds one term per neighbour. MACE first pools the neighbours into one atomic basis A for the centre atom, then multiplies A with itself, so one message depends on three neighbours jointly, a four-body term.">
+<svg viewBox="0 0 560 230" role="img" aria-label="세 패널. 쌍 단위 메시지는 이웃마다 항을 하나씩 더한다. MACE는 먼저 이웃을 중심 원자의 원자 기저 A 하나로 모은 뒤 A를 자기 자신과 곱한다. 그래서 메시지 하나가 이웃 셋에 함께 의존하는, 원자 넷을 보는 항이 된다.">
   <defs><marker id="mc1" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#46524D"/></marker></defs>
   <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E4A39" text-anchor="middle">
     <text x="95" y="22">pairwise message</text><text x="280" y="22">1. pool: atomic basis</text><text x="465" y="22">2. product: many-body</text>
@@ -75,7 +75,7 @@ MACE는 메시지를 atomic cluster expansion (ACE) 방식의 **곱 기저** (pr
 전부 **등변** (equivariant)으로 유지된다. 분자를 회전시키면 내부 특징이 같이 회전한다. 뒤섞이거나 버려지지 않는다. 에너지 같은 scalar뿐이라면 불변 (invariant)으로도 되겠지만 힘은 벡터이고, 등변 특징은 불변 특징이 버리는 방향 정보를 실어 나른다.
 
 <figure>
-<img src="/assets/fig/mace-layers.png" alt="Energy and force errors on 3BPA against the number of layers for MACE, NequIP and BOTNet" width="1098" height="558">
+<img src="/assets/fig/mace-layers.png" alt="3BPA에서 MACE, NequIP, BOTNet의 층 수에 따른 에너지와 힘 오차" width="1098" height="558">
 <figcaption><b>깊이 없이 얻는 도달 범위.</b> 3BPA에서 층 수에 따른 오차. 원자 넷을 보는 메시지를 쓰는 MACE는 <b>두 층</b>에서 수렴하고, 쌍 메시지 모델인 NequIP와 BOTNet은 다섯 층까지 쌓아야 수렴하는데도 그보다 위에 머문다. 논문은 이것을 이 모델이 빠르고 병렬화가 잘 되는 이유로 든다.
 <br><span class="credit">Batatia et al., <a href="https://arxiv.org/abs/2206.07697">MACE</a>, NeurIPS 2022 &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
@@ -86,10 +86,10 @@ MACE는 메시지를 atomic cluster expansion (ACE) 방식의 **곱 기저** (pr
 
 | 바꾼 것 | 학습 곡선에 대한 효과 |
 | --- | --- |
-| **고차 (다체) 메시지** | 거듭제곱 법칙의 **지수**가 바뀐다 |
-| **등변성** | 다체 메시지가 있는 상태에서는 곡선이 **평행이동**할 뿐 지수는 그대로 |
+| **원자 여러 개를 보는 고차 메시지** | 거듭제곱 법칙의 **지수**가 바뀐다 |
+| **등변성** | 원자 여러 개를 보는 메시지가 있는 상태에서는 곡선이 **평행이동**할 뿐 지수는 그대로 |
 
-<mark>둘은 서로 다른 종류의 개선이다.</mark> 앞선 NequIP 연구는 등변성을 더하면 지수가 바뀐다고 보고했고, MACE는 다체 메시지가 있으면 등변성이 곡선을 평행이동시킬 뿐이라고 보고한다. 평행이동은 상수배다. 필요한 표본이 어떤 비율만큼 줄고, 그 비율은 데이터가 늘어도 변하지 않는다. 지수가 바뀐다는 건 데이터가 늘수록 격차가 *벌어진다*는 뜻이다.
+<mark>둘은 서로 다른 종류의 개선이다.</mark> 앞선 NequIP 연구는 등변성을 더하면 지수가 바뀐다고 보고했고, MACE는 원자 여러 개를 보는 메시지가 있으면 등변성이 곡선을 평행이동시킬 뿐이라고 보고한다. 평행이동은 상수배다. 필요한 표본이 어떤 비율만큼 줄고, 그 비율은 데이터가 늘어도 변하지 않는다. 지수가 바뀐다는 건 데이터가 늘수록 격차가 *벌어진다*는 뜻이다.
 
 논문은 rMD17의 아스피린에서 상관 차수 $\nu$와 대칭 차수 $L$을 따로 바꿔 가며 두 효과를 실험으로 분리한다. 벤치마크는 작은 분자동역학 데이터셋인 rMD17·3BPA·AcAc이고, 그중 일부 시험 세트는 학습 분포 밖에 있어서 보간이 아니라 외삽을 해야 한다.
 
@@ -117,8 +117,8 @@ MACE는 메시지를 atomic cluster expansion (ACE) 방식의 **곱 기저** (pr
 낮고, 이면각 절단면에서는 에너지 오차가 절반 아래다.</mark> 저자들은 이를 MACE가 외삽 벤치마크에서
 더 잘 일반화한다는 근거로 제시한다.
 
-속도에서는 불변 MACE(L=0)가 비슷한 정확도에서 BOTNet·NequIP보다 열 배 가까이 빠르고,
-L=2도 네 배쯤 빠르다고 보고한다. 논문은 그 이유를 층이 두 개면 충분하고 비싼 등변 텐서곱을 한 번만 계산한다는 데서 찾는다.
+속도에서는 불변 MACE (L=0)가 비슷한 정확도에서 BOTNet·NequIP보다 열 배 가까이 빠르고,
+L=2도 네 배쯤 빠르다고 보고한다. 논문은 그 이유를 층이 두 개면 충분하고 비싼 등변 tensor product를 한 번만 계산한다는 데서 찾는다.
 
 ## 저자가 밝힌 한계
 
@@ -141,4 +141,4 @@ L=2도 네 배쯤 빠르다고 보고한다. 논문은 그 이유를 층이 두 
 
 - Batatia et al., [MACE: higher order equivariant message passing neural networks for fast and accurate force fields](https://arxiv.org/abs/2206.07697) (NeurIPS 2022) — 여기서 리뷰한 논문
 - Drautz, [Atomic cluster expansion for accurate and transferable interatomic potentials](https://doi.org/10.1103/PhysRevB.99.014104), *Phys. Rev. B* (2019) — 곱 기저
-- Batzner et al., [E(3)-equivariant graph neural networks for data-efficient and accurate interatomic potentials](https://doi.org/10.1038/s41467-022-29939-5), *Nat. Commun.* (2022) — 등변 baseline NequIP
+- Batzner et al., [E(3)-equivariant graph neural networks for data-efficient and accurate interatomic potentials](https://doi.org/10.1038/s41467-022-29939-5), *Nat. Commun.* (2022) — 등변 베이스라인 NequIP

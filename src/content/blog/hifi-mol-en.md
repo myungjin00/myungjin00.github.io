@@ -1,7 +1,7 @@
 ---
 title: "HiFi-Mol: two views pretrained apart, joined at the prediction head"
 date: 2026-12-17
-description: "A hierarchical graph branch masked by fragment rather than by atom · fingerprints tokenized and pretrained with masked language modelling · the two views never meet until fine-tuning · eleven MoleculeNet benchmarks under the scaffold split"
+description: "A hierarchical graph branch masked by fragment rather than by atom · fingerprints tokenised and pretrained with masked language modelling · the two views never meet until fine-tuning · eleven MoleculeNet benchmarks under the scaffold split"
 category: review
 updated: 2026-12
 lang: en
@@ -34,13 +34,13 @@ HiFi-Mol pretrains both sides, each with its own objective, and <mark>never puts
 
 The graph has three levels of node — atoms, fragments, and one global node for the molecule — connected by chemical bonds plus directed hierarchical edges (atom↔fragment, fragment↔fragment, fragment↔global).
 
-Fragments come from a two-stage [decomposition](../fragmentation-en/): BRICS cuts retrosynthetically meaningful bonds, then SSSR-based refinement splits coarse ring-containing fragments into smaller cyclic units. Each fragment is canonicalized to a SMILES string and mapped to a dictionary ID; anything appearing fewer than 10 times becomes `<UNK>`.
+Fragments come from a two-stage [decomposition](../fragmentation-en/): BRICS cuts retrosynthetically meaningful bonds, then SSSR-based refinement splits coarse ring-containing fragments into smaller cyclic units. Each fragment is canonicalised to a SMILES string and mapped to a dictionary ID; anything appearing fewer than 10 times becomes `<UNK>`.
 
 Fragment-aware masking (FAM) is the paper's masking scheme for the graph branch. The authors note that a masked atom can often be inferred from its local neighbourhood; FAM therefore samples **fragment** nodes at ratio 0.15 and masks every atom belonging to them, plus every bond incident to a masked atom. If that lands below a 25% atom-masking ratio, extra atoms are sampled at random to top it up. The 0.15 is the fraction of *fragments* selected, not of atoms hidden.
 
 Two independently masked views are generated per molecule, and both go through the same 5-layer GINE encoder (hidden dimension 300).
 
-## Five objectives at four resolutions
+## Five objectives across resolutions
 
 <figure>
 <img src="/assets/fig/hifimol-f2.jpg" alt="HiFi-Mol framework: graph pretraining with five heads, fingerprint pretraining with ChemFLM, and downstream concatenation" width="660" height="386">
@@ -102,7 +102,7 @@ The conclusion (§6) names two limitations and two directions for future work:
 
 ## Summary
 
-- Two views, each pretrained alone: a hierarchical atom–fragment–global graph, and seven fingerprint families tokenized into a joint SMILES–fingerprint sequence
+- Two views, each pretrained alone: a hierarchical atom–fragment–global graph, and seven fingerprint families tokenised into a joint SMILES–fingerprint sequence
 - Fragment-aware masking hides whole BRICS/SSSR fragments with their atoms and bonds, not isolated atoms
 - Five graph objectives — global contrastive, fragment ID, atom type, bond type, interatomic distance — balanced by uncertainty weighting; 3D is a pretraining target only
 - No cross-view contrast anywhere: the InfoNCE pairs are two maskings of the same graph, and the views meet only as concatenated vectors at fine-tuning

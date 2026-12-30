@@ -1,7 +1,7 @@
 ---
 title: "A distance for smell, and the metamers it predicts"
 date: 2024-07-19
-description: "Twenty-one physicochemical descriptors collapsed into a single angle, fitted on 49,788 similarity judgements — close enough that two mixtures with no molecules in common can be built to smell the same."
+description: "Twenty-one physicochemical descriptors collapsed into a single angle, refined on 49,788 pairwise similarity estimates — close enough that two mixtures with no molecules in common can be built to smell the same."
 category: review
 updated: 2026-12
 lang: en
@@ -89,7 +89,7 @@ participants could tell the two mixtures apart, and only barely.
 
 ## Limitations noted by the authors
 
-- **Unexplained variance.** A correlation of r = 0.76 captures 58% of the variance and leaves 42% unexplained. The authors note that variance in human colour perception at a given wavelength can reach 100%, and that predictions of auditory similarity from physical attributes show comparable variance.
+- **Unexplained variance.** A correlation of r = −0.76 captures 58% of the variance and leaves 42% unexplained. The authors note that variance in human colour perception at a given wavelength can reach 100%, and that predictions of auditory similarity from physical attributes show comparable variance.
 - **The JND estimate.** In the triangle tests behind the estimate each mixture was presented at one concentration, so intensity cues may have helped discrimination, and triangle tests carry a memory component. Experiment 5 used a same–different task with two concentrations per odorant to address both.
 - **Differences from colour vision.** Odours can only be smelled one after another, so the inter-stimulus interval affects the JND, and olfactory receptor repertoires differ by about 30% between individuals. The authors report that variability in olfactory metamerism (around 15%) was nonetheless not greater than in colour metamer matching.
 - **Behaviour at the smallest distances.** Between 0.025 and 0.0125 radians discriminability did not fall as the model predicts; the trend went the other way, and the authors have no explanation for it. They state that the framework does not yet explain all of the variance and needs further refinement.

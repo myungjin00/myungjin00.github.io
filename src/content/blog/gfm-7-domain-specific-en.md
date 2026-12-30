@@ -21,11 +21,11 @@ tags: [review, graph foundation models, molecular ML, pretraining]
 
 Chapter 7 covers models that learn shared representations across related tasks within one domain, and opens with three design principles.
 
-**Domain-specific expertise.** <mark class="blue">The chapter states that no universal inductive bias captures the characteristics of every domain, so domain-specific GFMs need customised architectures, pretraining paradigms and adaptation strategies.</mark> Its example: in molecular graphs subgraph-level augmentation is crucial, because aromatic rings and functional groups are preserved at the subgraph level, whereas knowledge graphs often need node- or edge-level augmentation to generate additional triplets.
+**Domain-specific expertise.** <mark class="blue">The chapter states that no universal inductive bias captures the characteristics of every domain, so domain-specific GFMs (graph foundation models) need customised architectures, pretraining paradigms and adaptation strategies.</mark> Its example: in molecular graphs subgraph-level augmentation is crucial, because aromatic rings and functional groups are preserved at the subgraph level, whereas knowledge graphs often need node- or edge-level augmentation to generate additional triplets.
 
 **Task-agnostic representations.** Tasks within one domain are strongly correlated, so a common representation can serve several of them through multi-task learning, adversarial learning, augmentation or domain regularisation. Task interference and negative transfer are named as the cost, with task-aware output heads and task alignment strategies as the mitigation.
 
-**Interpretability and trustworthiness.** The stated ambition is that a molecular GFM (graph foundation model) might help discover novel functional groups, reaction mechanisms or physicochemical properties, and the chapter names explainable AI techniques, uncertainty quantification and domain-specific validation as what that would require.
+**Interpretability and trustworthiness.** The stated ambition is that a molecular GFM might help discover novel functional groups, reaction mechanisms or physicochemical properties, and the chapter names explainable AI techniques, uncertainty quantification and domain-specific validation as what that would require.
 
 ## Molecules: what makes the domain different
 

@@ -56,7 +56,7 @@ OFA가 가장 또렷한 예다. 모든 task가 "prompt가 붙은 subgraph 하나
 
 ### pretrain 수준: 도메인 정렬
 
-논문이 출발점으로 드는 예는 GFT다. node·link·graph task에 공통되는 단위로 computation tree를 구성하고, 그 위에서 pretraining하고, tree 패턴의 공유 codebook으로 도메인을 정렬한다. GIT(*Graph Generality Identifier on Task-Trees*)는 이어서 task-tree가 왜 전이되는지를 이론으로 정리한다. 통합을 예측 head가 아니라 pretraining 단위 수준에 두는 수가 핵심이다.
+논문이 출발점으로 드는 예는 GFT다. node·link·graph task에 공통되는 단위로 computation tree를 구성하고, 그 위에서 pretraining하고, tree 패턴의 공유 codebook으로 도메인을 정렬한다. GIT (*Graph Generality Identifier on Task-Trees*)는 이어서 task-tree가 왜 전이되는지를 이론으로 정리한다. 통합을 예측 head가 아니라 pretraining 단위 수준에 두는 수가 핵심이다.
 
 ### adaptation 수준: downstream 적응
 
@@ -90,7 +90,7 @@ LangGFM이 이 입장을 끝까지 밀어붙인 쪽이다. 그래프 전용 모�
 ## 정리
 
 - universal GFM은 **서로 다른 그래프 구조를 하나의 latent space에 넣는 것**을 목표로 한다. 도메인을 정렬하면서 task별 세부는 남긴다
-- 설계 난점 셋(이질적인 그래프, task 충돌, positive transfer)을 model·pretrain·adaptation 세 수준에서 다루고, 4장의 세 칸과 같은 틀이다
+- 설계 난점 셋 (이질적인 그래프, task 충돌, positive transfer)을 model·pretrain·adaptation 세 수준에서 다루고, 4장의 세 칸과 같은 틀이다
 - 그래프 모델 기반: **explicit** 통합은 task를 공통 형식으로 다시 쓰고, **implicit** 통합은 아무것도 고쳐 쓰지 않고 아키텍처에 맡긴다
 - explicit 통합의 세 단위: link 수준 (GPPT, 클래스 node를 더해 link 예측), subgraph 수준 (OFA, prompt 붙은 subgraph 분류 후 최근접 prototype), tree 수준 (GFT, 이어서 GIT; task-tree를 공통 pretraining 단위로)
 - 언어 모델 기반: 그래프를 텍스트 시퀀스로 펼치고, post-training하고, adaptation한다 — LangGFM은 언어 모델만 쓰고, QueryRAG는 이웃과 label을 prompt에 적어 넣는다

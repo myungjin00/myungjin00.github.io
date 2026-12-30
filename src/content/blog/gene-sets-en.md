@@ -94,7 +94,7 @@ Before the test there is a cheaper look: mark the set on the volcano and see whe
 - A set whose members all shift slightly is invisible to ORA and obvious to GSEA — and that is what a pathway looks like
 - ORA's background should be expressed genes, not the genome
 - To score a set per cell, AUCell is common — it is rank-based and tolerates dropout; GSVA and ssGSEA are the bulk equivalents
-- Watch for redundancy, set-size bias, literature bias toward famous pathways, and annotation version drift
+- Watch for redundancy, set-size bias, literature bias towards famous pathways, and annotation version drift
 
 ## References
 

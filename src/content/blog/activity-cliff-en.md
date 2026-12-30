@@ -101,7 +101,7 @@ The first row applies to any model. <mark>A single aggregate RMSE does not show 
 
 - **Some cliffs are artefacts.** Activity values pooled across assays, labs, or readouts carry noise of roughly 0.5 log units. A 1-log "cliff" built from two different assays may be measurement error.
 - **Activity is not binding.** A potency difference can come from solubility or permeability rather than from the target.
-- **How many cliff compounds there are varies enormously.** Counting the benchmark’s own files it runs from 8.8% (CHEMBL4203) to 54.0% (CHEMBL4792), with CHEMBL214 at 36.8% and CHEMBL233 at 41.2%. On a small target the test-set cliff subset can be as few as 13 molecules, so the count is reported alongside the score.
+- **How many cliff compounds there are varies enormously.** Counting the benchmark's own files it runs from 8.8% (CHEMBL4203) to 54.0% (CHEMBL4792), with CHEMBL214 at 36.8% and CHEMBL233 at 41.2%. On a small target the test-set cliff subset can be as few as 13 molecules, so the count is reported alongside the score.
 
 ## Summary
 

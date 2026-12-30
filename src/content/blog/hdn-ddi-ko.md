@@ -44,7 +44,7 @@ $$
 ## 계층적 분자 그래프
 
 <figure>
-<img src="/assets/fig/hdn-ddi-fig1.png" alt="HDN-DDI framework: substructure extraction, six HDN blocks, and a co-attention decoder" width="1418" height="1324">
+<img src="/assets/fig/hdn-ddi-fig1.png" alt="HDN-DDI 전체 구조: 부분구조 추출, HDN 블록 6개, co-attention 디코더" width="1418" height="1324">
 <figcaption><b>Figure 1.</b> 전체 구조. <b>(A)</b> 약 둘을 부분구조로 분해해 계층적 분자 그래프로 만들고, HDN 블록 6개를 통과시킨 뒤 co-attention 디코더로 합쳐 DDI 확률을 낸다. <b>(B)</b> 블록 하나의 내부. 약마다 하나씩 도는 hierarchical-view layer, 두 약의 부분구조 node 사이 이분 그래프 위의 interactive-view layer, 그리고 둘을 합치는 update layer.
 <br><span class="credit">Sun &amp; Zheng, <a href="https://doi.org/10.1186/s12859-025-06052-0"><i>BMC Bioinformatics</i> <b>26</b>, 28 (2025)</a> &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
@@ -53,7 +53,7 @@ $$
 
 | 층 | node가 무엇인가 | 무엇을 모으나 |
 | --- | --- | --- |
-| 원자 (atomic) | 중원자(수소를 뺀 원자) 하나 | 국소 이웃 정보 |
+| 원자 (atomic) | 중원자 (수소를 뺀 원자) 하나 | 국소 이웃 정보 |
 | 부분구조 (substructure) | BRICS 조각 하나 | 작용기의 거동 |
 | 분자 (molecular) | 약 전체 | 분자의 전역 요약 |
 
@@ -62,7 +62,7 @@ $$
 실무적인 결과가 하나 따라온다. 인코딩 중에 분자 node가 모든 부분구조 node에서 정보를 모으므로, 약의 전역 표현이 그냥 그 node의 embedding이 된다. 별도의 pooling 단계가 필요 없고, 계층 없는 단층 그래프에 통상적인 readout을 돌리는 것보다 연산이 적다.
 
 <figure>
-<img src="/assets/fig/hdn-ddi-fig2.png" alt="Substructure extraction: BRICS decomposition, ring splitting, and the resulting three-level graph" width="1415" height="1075">
+<img src="/assets/fig/hdn-ddi-fig2.png" alt="부분구조 추출: BRICS 분해, 고리 쪼개기, 그 결과로 나오는 세 층짜리 그래프" width="1415" height="1075">
 <figcaption><b>Figure 2.</b> 부분구조 추출. <b>(A)</b> SMILES 문자열이 분자 그래프가 되고, BRICS가 자르고, BRICS가 그대로 둔 고리 조각은 한 번 더 쪼개진다. <b>(B)</b> 결과는 세 층짜리 그래프 — 원자, 부분구조, 그리고 분자 전체를 가리키는 node 하나.
 <br><span class="credit">Sun &amp; Zheng, <a href="https://doi.org/10.1186/s12859-025-06052-0"><i>BMC Bioinformatics</i> <b>26</b>, 28 (2025)</a> &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
@@ -148,10 +148,10 @@ S1은 두 약 모두 처음 보는 경우, S2는 하나만 처음 보는 경우�
 | with-SAG | 분자 node 대신 SAGPooling (self-attention graph pooling) | 78.20 | 75.41 | 87.67 | 87.60 |
 | **전체 모델** | — | 79.84 | 77.42 | 89.43 | 89.34 |
 
-부분구조 추출을 빼면 약 **10 포인트**, dual view를 되돌리면 **3.7**, 분자 수준 node를 어느 pooling으로 바꾸든 **1.3~1.6** 떨어진다. 부분구조 추출을 뺄 때 가장 크게 떨어지고, enhanced dual view는 그보다 작으며, 분자 node는 두 pooling 대안보다 작지만 일관되게 낫다.
+부분구조 추출을 빼면 약 **10 포인트**, dual view를 되돌리면 **3.7**, 분자 수준 node를 어느 pooling으로 바꾸든 **1.3~1.6** 떨어진다. 부분구조 추출을 뺄 때 가장 크게 떨어지고, enhanced dual view는 그보다 작으며, 분자 node는 두 pooling 대안과의 차이는 작지만 일관되게 낫다.
 
 <figure>
-<img src="/assets/fig/hdn-ddi-fig3.png" alt="ROC and precision-recall curves for HDN-DDI and baselines on newly approved drugs" width="1419" height="583">
+<img src="/assets/fig/hdn-ddi-fig3.png" alt="새로 승인된 약에 대한 HDN-DDI와 베이스라인들의 ROC 곡선과 precision-recall 곡선" width="1419" height="583">
 <figcaption><b>Figure 3.</b> 전향적 검증. 특정 시점 이전에 승인된 약으로 학습하고 이후 승인된 약으로 시험한다. <b>(A)</b> ROC, <b>(B)</b> precision&ndash;recall. 새로 승인된 약의 상호작용을 예측하는 상황에 대응하는 split이다.
 <br><span class="credit">Sun &amp; Zheng, <a href="https://doi.org/10.1186/s12859-025-06052-0"><i>BMC Bioinformatics</i> <b>26</b>, 28 (2025)</a> &#183; 논문 그림, Figure 3</span>
 </figcaption>
@@ -160,18 +160,18 @@ S1은 두 약 모두 처음 보는 경우, S2는 하나만 처음 보는 경우�
 **현실 검증.** 2015년 이전 승인 약으로 학습하고 이후 승인 약으로 시험한다. random split보다 어려운 프로토콜이고, HDN-DDI는 ROC-AUC와 PR-AUC 양쪽에서 우위를 유지한다.
 
 <figure>
-<img src="/assets/fig/hdn-ddi-fig4.png" alt="Attention over substructures for five drug pairs, with the top-contributing fragments shaded" width="1416" height="1932">
+<img src="/assets/fig/hdn-ddi-fig4.png" alt="약물 쌍 다섯 개의 부분구조 attention, 기여가 큰 조각을 음영으로 표시" width="1416" height="1932">
 <figcaption><b>Figure 4.</b> 상호작용하는 쌍 다섯 개. attention 기여 상위 40%에 해당하는 부분구조를 음영으로 표시했고, 진할수록 기여가 크다. 논문은 이 지도를 해석 가능성 주장의 근거로 쓴다. 모델이 짚는 것은 개별 원자도 분자 전체도 아닌 조각이다.
 <br><span class="credit">Sun &amp; Zheng, <a href="https://doi.org/10.1186/s12859-025-06052-0"><i>BMC Bioinformatics</i> <b>26</b>, 28 (2025)</a> &#183; 논문 그림, Figure 4</span>
 </figcaption>
 </figure>
 
-**사례 연구.** 혈압을 급격히 떨어뜨릴 수 있는 아밀 나이트라이트–바데나필 쌍에서, attention이 논문이 지목한 작용기에 모인다. 한쪽의 나이트로소기, 다른 쪽의 피리딘 고리와 아마이드 결합이다. 두 번째 사례는 아모바르비탈–디쿠마롤이다.
+**사례 연구.** 혈압을 급격히 떨어뜨릴 수 있는 아밀 나이트라이트 (amyl nitrite)–바데나필 (vardenafil) 쌍에서, attention이 논문이 지목한 작용기에 모인다. 한쪽의 나이트로소기 (nitroso), 다른 쪽의 피리딘 (pyridine) 고리와 아마이드 (amide) 결합이다. 두 번째 사례는 아모바르비탈 (amobarbital)–디쿠마롤 (dicoumarol)이다.
 
 ## 저자가 밝힌 한계
 
 - **분해.** 현재 분해 규칙으로는 일부 약 분자가 충분히 쪼개지지 않는다. 저자들은 규칙을 다듬고 부분구조 라이브러리를 넓혀 더 많은 약에서 부분구조를 뽑아낼 계획이다.
-- **edge 속성.** 결합(edge) 속성을 넣으면 성능이 떨어졌고, DSN-DDI에서도 같은 경향이 보였다. 저자들은 GAT 구조가 인코딩 중에 edge 속성을 쓰지 않기 때문이라고 보며, 이를 제대로 반영하려면 더 복잡한 네트워크가 필요하고 과적합 위험이 커진다고 적는다.
+- **edge 속성.** 결합 (edge) 속성을 넣으면 성능이 떨어졌고, DSN-DDI에서도 같은 경향이 보였다. 저자들은 GAT 구조가 인코딩 중에 edge 속성을 쓰지 않기 때문이라고 보며, 이를 제대로 반영하려면 더 복잡한 네트워크가 필요하고 과적합 위험이 커진다고 적는다.
 - **외부 지식.** 사례 연구는 DDI가 약물 대사에도 좌우된다는 점을 시사하는데, 모델은 이 정보를 보지 못한다. 저자들은 외부 지식 통합, edge 속성 활용, 더 효과적인 계층적 분자 그래프 구성을 향후 과제로 든다.
 
 ## 정리
@@ -180,7 +180,7 @@ S1은 두 약 모두 처음 보는 경우, S2는 하나만 처음 보는 경우�
 - HDN-DDI는 원자·부분구조·분자 전체를 **하나의 그래프**에 두어 층들이 서로 이야기하게 한다
 - 두 약 사이의 이분 그래프를 원자가 아니라 **부분구조** 수준에서 만든다
 - 분자 수준 node 덕분에 별도의 pooling 없이 전역 표현이 나온다
-- cold-start split (S1 / S2)에서 두 약이 모두 처음 보는 경우 HDN-DDI는 가장 강한 기준 모델보다 정확도가 4.96 포인트 높다
+- cold-start split (S1 / S2)에서 두 약이 모두 처음 보는 경우 HDN-DDI는 가장 강한 베이스라인보다 정확도가 4.96 포인트 높다
 - 저자들은 덜 쪼개지는 약, edge 속성을 넣을 때의 성능 하락, 외부 지식의 부재를 한계로 든다
 
 ## 참고

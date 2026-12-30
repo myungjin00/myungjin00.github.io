@@ -41,7 +41,7 @@ The node-level work splits cleanly by which heterogeneity it attacks.
 
 **Cross-domain alignment.** GCOPE trains one model on diverse datasets ("all in one and one for all"). GraphControl treats the target graph's own characteristics as conditional inputs in the manner of ControlNet. GraphLoRA aligns source and target feature distributions with a structure-aware maximum mean discrepancy (MMD) and injects a second small GNN during fine-tuning to bridge the structural gap without catastrophic forgetting. MDGFM refines each source domain with graph structure learning before alignment.
 
-**LLMs in the loop.** A separate line uses an LLM (large language model) not as the predictor but as a labeller or a feature source: LLM-GNN annotates a small fraction of nodes and trains a GNN on the rest, LOGIN consults the LLM only on low-confidence nodes, Cella selects representative nodes by label inharmonicity and entropy. The benchmark the paper cites, LLMNodeBed, reports that LLMs generalise across domains better while GNNs adapt to the task better; LangTopo and Dr.E align the two through vector quantisation.
+**LLMs in the loop.** A separate line uses an LLM (large language model) not as the predictor but as a labeller or a feature source: LLM-GNN annotates a small fraction of nodes and trains a GNN on those annotations to predict the rest, LOGIN consults the LLM only on low-confidence nodes, Cella selects representative nodes by label inharmonicity and entropy. The benchmark the paper cites, LLMNodeBed, reports that LLMs generalise across domains better while GNNs adapt to the task better; LangTopo and Dr.E align the two through vector quantisation.
 
 ## Link level
 

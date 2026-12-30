@@ -10,7 +10,7 @@ topic: Graphs
 tags: [attention, transformer, cross-attention, interpretability]
 ---
 
-[Message passing](../gnn-en/) lets a node gather from its neighbours, but it weights all of them the same way. Attention is the small change that lets the model decide, per pair, how much to listen — and it is the operation everything from GAT to a transformer is built out of.
+[Message passing](../gnn-en/) lets a node gather from its neighbours, but it weights all of them the same way. Attention is the small change that lets the model decide, per pair, how much to listen — and it is the operation everything from GAT (graph attention network) to a transformer is built out of.
 
 ## The idea in one line
 
@@ -84,7 +84,7 @@ It is two linear layers with a nonlinearity between them, applied identically to
 
 Attention as written has **no notion of order.** Permute the inputs and the outputs permute with them — self-attention is **permutation-equivariant**, and an order-independent pooling of its outputs is permutation-invariant. For text, where word order carries meaning, positional encoding adds the order back. A molecule is a set of atoms with bonds, not a sequence, so this symmetry matches the data: per-atom outputs should permute with the atoms and a molecule-level output should not change ([invariance and equivariance](../graph-data-en/)).
 
-That leaves the question of how bonds enter. Three answers are in use: restrict attention to bonded neighbours (this is **GAT** (graph attention network) — attention over a neighbourhood instead of over everything), add an edge term to the score, or bias the score by graph distance.
+That leaves the question of how bonds enter. Three answers are in use: restrict attention to bonded neighbours (this is **GAT** — attention over a neighbourhood instead of over everything), add an edge term to the score, or bias the score by graph distance.
 
 | | mixes over | cost | order |
 | --- | --- | --- | --- |

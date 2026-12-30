@@ -21,16 +21,16 @@ tags: [review, graph foundation models, pretraining, transfer learning]
 
 ## 모든 그래프를 하나의 모델로
 
-첫 주장은 결과가 아니라 목표다. **one-model-fits-all**, 즉 과제마다 구조를 설계하거나 따로 학습시키지 않고도 여러 도메인의 넓은 범위의 과제를 수행할 만큼 범용적인 모델이다.
+첫 주장은 결과가 아니라 목표다. **one-model-fits-all**, 즉 과제마다 아키텍처를 설계하거나 따로 학습시키지 않고도 여러 도메인의 넓은 범위의 과제를 수행할 만큼 범용적인 모델이다.
 
-거기까지 온 역사는 한 문단으로 압축되어 있고, 저자들은 그 곡선에서 그래프 학습이 놓인 지점을 다른 분야가 이미 지나간 자리로 잡는다. 결정 트리, support vector machine, k-최근접 이웃 같은 고전 모델은 차원이 낮고 정형화된 상황에서 잘 돌았고 고차원·비정형·멀티모달 데이터에서 막혔다. 딥러닝은 지각 과제의 성능을 끌어올렸다. 비전에는 convolutional network, 서열에는 recurrent network였다. 그래도 과제별 tuning, 구조 조정, 대규모 label은 여전히 필요했다. 전환은 **transfer learning**과 **self-supervised learning**에서 왔다. 대규모 unlabeled 데이터에서 널리 옮겨 쓸 수 있는 representation을 얻는 길이 열린 것이다. foundation model은 그 둘이 가능하게 만든 결과다.
+거기까지 온 역사는 한 문단으로 압축되어 있고, 저자들은 그 곡선에서 그래프 학습이 놓인 지점을 다른 분야가 이미 지나간 자리로 잡는다. 결정 트리, support vector machine, k-최근접 이웃 같은 고전 모델은 차원이 낮고 정형화된 상황에서 잘 돌았고 고차원·비정형·멀티모달 데이터에서 막혔다. 딥러닝은 지각 과제의 성능을 끌어올렸다. 비전에는 convolutional network, 서열에는 recurrent network였다. 그래도 과제별 tuning, 아키텍처 조정, 대규모 label은 여전히 필요했다. 전환은 **transfer learning**과 **self-supervised learning**에서 왔다. 대규모 unlabeled 데이터에서 널리 옮겨 쓸 수 있는 representation을 얻는 길이 열린 것이다. foundation model은 그 둘이 가능하게 만든 결과다.
 
-이 장이 쓰는 정의로 foundation model은 거대한 데이터로 학습해 범용 지식을 얻고 그것을 여러 downstream task에 맞춰 쓰는 모델이고, 특징은 세 가지다. 규모, 범용성, 그리고 성격이 다른 데이터를 한꺼번에 쓰는 pretraining이다. 대형 언어 모델은 글을 잘게 쪼개 넣고 번역·요약·추론을 다음 단위 예측 문제로 세운다. 대형 비전 모델은 이미지를 서열로 보고 같은 transformer 기제로 시각 질의응답, captioning, 생성을 한다. 둘 다 zero-shot·few-shot 일반화를 보고한다. label 예시가 하나도 없거나 몇 개뿐인 상태에서 새 task를 해내는 것이고, 이 장은 이 능력 덕분에 큰 파인튜닝 없이도 새 task에 빠르게 적응할 수 있다고 쓴다.
+이 장이 쓰는 정의로 foundation model은 거대한 데이터로 학습해 범용 지식을 얻고 그것을 여러 downstream task에 맞춰 쓰는 모델이고, 특징은 세 가지다. 규모, 범용성, 그리고 성격이 다른 데이터를 한꺼번에 쓰는 pretraining이다. 대형 언어 모델은 글을 token으로 쪼개고 번역·요약·추론을 다음 token 예측 문제로 바꾼다. 대형 비전 모델은 이미지를 token 서열로 보고 같은 transformer 기제로 시각 질의응답, captioning, 생성을 한다. 둘 다 zero-shot·few-shot 일반화를 보고한다. label 예시가 하나도 없거나 몇 개뿐인 상태에서 새 task를 해내는 것이고, 이 장은 이 능력 덕분에 큰 파인튜닝 없이도 새 task에 빠르게 적응할 수 있다고 쓴다.
 
 ## 그래프를 따로 떼어 다루는 이유
 
 <figure>
-<img src="/assets/fig/gfm-intro.png" alt="Task-specific graph models contrasted with general-purpose graph foundation models" width="1913" height="1159" loading="lazy">
+<img src="/assets/fig/gfm-intro.png" alt="task별 그래프 모델과 범용 graph foundation model의 대비" width="1913" height="1159" loading="lazy">
 <figcaption><b>이 논문이 말하는 전환.</b> <b>(a)</b> GFM은 여러 도메인의 그래프 말뭉치로 한 번 pretraining한 뒤, 파인튜닝·distillation·prompting·zero-shot 추론으로 node 분류, link 예측, graph 분류, graph-to-text 생성에 모두 적응시킨다. <b>(b)</b> 기존 GNN은 데이터셋 하나로 task 하나를 end-to-end로 학습한다. <mark>두 패널의 대비가 이 논문의 핵심 주장이다. 재학습 대신 adaptation을 한다는 것.</mark>
 <br><span class="credit">Wang et al., <a href="https://arxiv.org/abs/2505.15116">Graph Foundation Models: A Comprehensive Survey</a>, arXiv:2505.15116 &#183; 논문 그림, Figure 1</span></figcaption>
 </figure>
@@ -66,7 +66,7 @@ GFM (graph foundation model)은 같은 레시피를 그래프 데이터로 확�
 | Liu et al. | backbone: GNN, LLM (large language model), 혼합 | 응용과 이론적 이해 |
 | Zhao et al. | pretraining 목적함수 | 전체 시스템 설계, 이론 |
 | Mao et al. | 전이성 이론 | 구체적 방법론, 실증적 체계화 |
-| Wang et al. | 전이성과 emergent ability | 구조·알고리즘·응용 전반 |
+| Wang et al. | 전이성과 emergent ability | 아키텍처·알고리즘·응용 전반 |
 | Zhao et al. | 도메인을 넘는 그래프 학습 | 과제를 넘는 일반화, 구조 정렬 |
 | Wu et al. 및 GNN+LLM 리뷰들 | 도메인 하나, 또는 하위 분야 하나 | GNN+LLM을 GFM 틀의 일부가 아니라 별도 하위 분야로 취급 |
 
@@ -85,7 +85,7 @@ GFM (graph foundation model)은 같은 레시피를 그래프 데이터로 확�
 
 1장은 향후 방향 요약으로 끝난다. 거기서 GFM 개발이 "아직 초기 단계"라고 쓰고, 열린 과제를 다섯 영역으로 묶는다. 각 영역은 10장에서 자세히 다룬다.
 
-- **확장성** — 언어 모델·비전-언어 모델과 달리 GFM에는 확립된 scaling law가 없다. 저자들은 더 확장 가능한 구조, 더 높은 수준의 generative 목적함수, 통일된 학습 단위가 필요하다고 본다
+- **확장성** — 언어 모델·비전-언어 모델과 달리 GFM에는 확립된 scaling law가 없다. 저자들은 더 확장 가능한 아키텍처, 더 높은 수준의 generative 목적함수, 통일된 학습 단위가 필요하다고 본다
 - **데이터 확보** — 그래프 데이터는 부족하다. 자동 그래프 수집, 충실도 높은 합성 데이터 생성, 품질 중심의 데이터셋 구축을 대응책으로 든다
 - **평가** — 실제 과제를 반영하는 벤치마크와 일반화·robustness·신뢰성을 재는 지표가 필요하다
 - **활용** — zero-shot, prompt 기반 학습 같은 adaptation 방식을 개선하고, 기존 그래프 task를 넘어서는 영향력 큰 응용을 찾고, 멀티모달 지식을 통합해야 한다

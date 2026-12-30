@@ -166,7 +166,7 @@ Four sentences: two paraphrases of the same pharmacology (`para1`, `para2`), one
 
 PubMedBERT scores 0.988 on the paraphrase, which looks excellent until you read the next column: it also scores 0.957 on a sentence about zebra finches. <mark>The whole space is squeezed into a narrow band, so a high cosine on its own does not indicate similarity.</mark> The checkpoint is built as a starting point for fine-tuning, not as a similarity measure used as is.
 
-Each of the three biomedical checkpoints that separates the pair from the bird by more than 0.1 had further training with a sentence-level objective — retrieval pairs for MedCPT, question–passage pairs for the MS MARCO variant, synonym pairs from a biomedical vocabulary for SapBERT. For cosine similarity, those are the suitable checkpoints; for fine-tuning, the raw encoder is the usual starting point. This is the same distinction as [linear probing versus full fine-tuning](../transfer-learning-en/).
+Each of the three biomedical checkpoints that separate the pair from the bird by more than 0.1 had further training with a sentence-level objective — retrieval pairs for MedCPT, question–passage pairs for the MS MARCO variant, synonym pairs from a biomedical vocabulary for SapBERT. For cosine similarity, those are the suitable checkpoints; for fine-tuning, the raw encoder is the usual starting point. This is the same distinction as [linear probing versus full fine-tuning](../transfer-learning-en/).
 
 ## Housekeeping that changes the numbers
 

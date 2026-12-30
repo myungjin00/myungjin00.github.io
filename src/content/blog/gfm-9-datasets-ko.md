@@ -65,7 +65,7 @@ node classification은 node feature와 이웃 구조를 둘 다 제대로 encodi
 
 - **text-space graph foundation model** — text-attributed 벤치마크 13개. node 316K개인 Products에서 Cora까지, node·link prediction용
 - **knowledge base 벤치마크** — 의미 기반 link prediction을 위한 WN18RR·FB15K237의 글 보강판
-- **시간 그래프 벤치마크** — ICEWS1819 같은 변화하는 데이터셋
+- **시간 그래프 벤치마크** — ICEWS1819 같은 변화하는 데이터셋. survey의 표에서는 knowledge base 도메인으로 분류된다
 - **TAGLAS** — Chemblpre, PCBA를 포함한 text-attributed 분자 데이터셋. 그래프가 수십만 개다
 - **graph pattern recognition** — ENZYMES, MUTAG 같은 구조만 있는 벤치마크. 글 없이 topology 이해를 재려는 것이다
 - **특수 목적 데이터셋** — 뇌 연결 (ogbl-vessel), 추천 (MovieLens), 소셜 네트워크 (Reddit, Flickr)
@@ -74,9 +74,9 @@ node classification은 node feature와 이웃 구조를 둘 다 제대로 encodi
 
 표를 쓰기 전에 알아 둘 성질이 몇 가지 있다.
 
-**3D·양자 데이터셋이 없다.** JMP가 pretraining에 쓴 원자 데이터(OC20, OC22, ANI-1x, Transition-1x)는 줄이 없고, 3D 좌표를 담은 다른 데이터셋도 없다.
+**3D·양자 데이터셋이 없다.** JMP가 pretraining에 쓴 원자 데이터 (OC20, OC22, ANI-1x, Transition-1x)는 줄이 없고, 3D 좌표를 담은 다른 데이터셋도 없다.
 
-**분류와 link prediction뿐이다.** 표의 모든 과제가 node classification, link prediction, graph classification이다. 분자 줄은 전부 분류 데이터셋이고, [분자 성질 예측](../mpp-ko/)에서 쓰는 용해도, lipophilicity, 자유에너지 같은 회귀 지표는 들어 있지 않으며 ClinTox와 SIDER도 없다.
+**분류와 link prediction뿐이다.** 표의 모든 과제가 node classification, link prediction, graph classification이다. 분자 줄은 전부 분류 데이터셋이고, [분자 성질 예측](../mpp-ko/)에서 쓰는 용해도, lipophilicity, 자유에너지 같은 회귀 endpoint는 들어 있지 않으며 ClinTox와 SIDER도 없다.
 
 **줄이 없는 6장 과제.** question answering과 이상 탐지는 줄이 없고, 추천은 소셜 네트워크 아래 들어간 MovieLens 하나로만 나오며, 6장이 graph 수준 절 안에서 다룬 그래프 생성도 줄이 없다. 6장이 이름을 든 GraphQA 벤치마크는 목록에 없다. 7장 도메인 중에서는 알고리즘 그래프와 인과 그래프에 줄이 없다.
 
@@ -95,7 +95,7 @@ node classification은 node feature와 이웃 구조를 둘 다 제대로 encodi
 - 여덟 도메인에 데이터셋 45개쯤. 분자 줄이 가장 많고 link만 있는 도메인 중에서는 knowledge base가 가장 크다
 - 서술하는 과제는 셋이다. node classification, link prediction, graph classification
 - 출처 모음 여섯 개가 거의 모든 줄을 공급한다. text-attributed 벤치마크부터 구조만 있는 pattern recognition 데이터셋까지다
-- 표에는 3D·양자 데이터셋도 회귀 지표도 없고, 6장 과제 일부에는 줄이 없다
+- 표에는 3D·양자 데이터셋도 회귀 endpoint도 없고, 6장 과제 일부에는 줄이 없다
 - node·edge 칸이 전체 합계와 그래프당 평균을 섞어 쓰고, ToxCast는 두 방식으로 각각 한 번씩 올라 있다
 - 10.3절은 지금 그래프 벤치마크의 한계와 저자들이 필요하다고 보는 평가를 적는다. [#10](../gfm-10-open-questions-ko/)에서 다룬다
 

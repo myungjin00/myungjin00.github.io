@@ -16,8 +16,8 @@ export const GROUPS: Group[] = [
     key: 'core',
     en: 'Core',
     ko: '기본',
-    noteEn: 'Everything else in this list is built on these four.',
-    noteKo: '이 목록의 나머지는 전부 이 넷 위에 올라가 있다.',
+    noteEn: 'Everything else in this list is built on these five.',
+    noteKo: '이 목록의 나머지는 전부 이 다섯 위에 올라가 있다.',
     libs: [
       {
         name: 'NumPy', docs: 'https://numpy.org/doc/stable/',
@@ -169,13 +169,13 @@ export const GROUPS: Group[] = [
       {
         name: 'PyTorch', docs: 'https://pytorch.org/docs/stable/',
         en: 'Tensors, autograd, modules, optimisers. The training loop is yours to write.',
-        ko: 'tensor·autograd·module·optimizer. 학습 루프는 직접 쓴다.',
+        ko: 'tensor·autograd·module·optimiser. 학습 루프는 직접 쓴다.',
         parts: ['nn.Module', 'DataLoader', 'optim.AdamW', 'lr_scheduler', 'amp.autocast'],
       },
       {
         name: 'PyTorch Geometric', docs: 'https://pytorch-geometric.readthedocs.io/',
         en: 'Graph layers, batching of many small graphs, pooling and readout.',
-        ko: '그래프 레이어, 작은 그래프 여러 개의 배치, pooling과 readout.',
+        ko: '그래프 레이어, 작은 그래프 여러 개를 batch로 묶기, pooling과 readout.',
         parts: ['Data / Batch', 'GCNConv / GINConv / GATv2Conv', 'global_mean_pool', 'MessagePassing'],
         tag: 'graphs',
       },
@@ -239,7 +239,7 @@ export const GROUPS: Group[] = [
       {
         name: 'scVI-tools', docs: 'https://docs.scvi-tools.org/',
         en: 'Deep generative models for single-cell: batch integration, label transfer, denoising.',
-        ko: 'single-cell용 심층 생성 모델. 배치 통합, 라벨 전이, 노이즈 제거.',
+        ko: 'single-cell용 심층 생성 모델. batch 통합, 라벨 전이, 노이즈 제거.',
         parts: ['SCVI', 'SCANVI', 'get_latent_representation'],
       },
       {

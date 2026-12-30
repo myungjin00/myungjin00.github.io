@@ -112,7 +112,7 @@ ReLU (rectified linear unit)는 한 번에 세 가지를 한다.
 step을 밟을 때 bias도 다른 파라미터처럼 gradient를 받으므로, learning rate가 너무 높거나 이상한 batch 하나를 만나면 업데이트 한 번으로 bias가 충분히 음수 쪽으로 밀려 데이터셋의 어떤 입력도 pre-activation을 0 위로 올리지 못하게 된다. 해법도 거기서 나온다. **dying ReLU의 흔한 원인은 너무 높은 learning rate다.** 그래서 activation을 바꾸기 전에 learning rate부터 낮추는 것이 보통의 첫 대응이다.
 
 <figure>
-<img src="/assets/fig/activations.svg" alt="Five activation functions and their derivatives, plotted over the input range minus six to six" loading="lazy" />
+<img src="/assets/fig/activations.svg" alt="activation 함수 다섯 개와 그 도함수를 입력 범위 −6에서 6까지 그린 그림" loading="lazy" />
 <figcaption><b>오른쪽 패널이 도함수다.</b> 고전적인 둘 (점선)은 원점에서 멀어지면 도함수가 0으로 떨어지고, sigmoid는 가장 좋은 지점에서도 0.25를 넘지 못한다 &mdash; 깊은 층을 따라 곱해지면 0에 가까워진다. ReLU는 양수 입력 전 구간에서 1을 평평하게 유지한다. 아래에서 다룰 GELU와 SiLU는 꺾인 모서리 대신 매끄러운 모서리로 같은 일을 한다. 이 글을 쓰면서 torch autograd로 계산했다.</figcaption>
 </figure>
 

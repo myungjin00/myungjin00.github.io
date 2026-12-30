@@ -42,7 +42,7 @@ export const SHELL_GROUPS: ShellGroup[] = [
     en: 'Text and pipes',
     ko: '텍스트와 pipe',
     noteEn: 'Each tool does one thing. The power is in the joins, and in remembering that stderr is a separate stream.',
-    noteKo: '도구 하나가 한 가지 일만 한다. 힘은 이것들을 잇는 데서, 그리고 stderr이 별개의 스트림이라는 것을 잊지 않는 데서 나온다.',
+    noteKo: '도구 하나가 한 가지 일만 한다. 힘은 이것들을 잇는 데서, 그리고 stderr가 별개의 스트림이라는 것을 잊지 않는 데서 나온다.',
     cmds: [
       { cmd: 'grep -rn "pattern" src/', en: 'recursive, with line numbers', ko: '하위 디렉터리까지, 줄 번호와 함께' },
       { cmd: 'grep -v  /  -i  /  -c', en: 'invert / ignore case / count matches', ko: '반전 / 대소문자 무시 / 개수 세기' },
@@ -120,7 +120,7 @@ export const SHELL_GROUPS: ShellGroup[] = [
     cmds: [
       { cmd: 'ssh-keygen -t ed25519', en: 'make a key pair; never copy the private half anywhere', ko: '키 쌍을 만든다. 개인키는 어디에도 복사하지 않는다' },
       { cmd: 'ssh-copy-id host', en: 'install the public key so the password stops being asked', ko: '공개키를 올려 비밀번호를 묻지 않게 한다' },
-      { cmd: 'Host gpu\\n  HostName …\\n  User …\\n  IdentityFile …', en: 'one entry in ~/.ssh/config, and afterwards ssh gpu is the whole command', ko: '~/.ssh/config에 항목 하나. 그 뒤로는 ssh gpu 한 줄이면 된다' },
+      { cmd: 'Host gpu\n  HostName …\n  User …\n  IdentityFile …', en: 'one entry in ~/.ssh/config, and afterwards ssh gpu is the whole command', ko: '~/.ssh/config에 항목 하나. 그 뒤로는 ssh gpu 한 줄이면 된다' },
       { cmd: 'ssh -L 8888:localhost:8888 gpu', en: 'forward a port — Jupyter or TensorBoard in your own browser', ko: '포트 포워딩. Jupyter나 TensorBoard를 내 브라우저에서 연다' },
       { cmd: 'rsync -avh --partial gpu:run/ckpt .', en: 'pull a checkpoint back, resumable', ko: '체크포인트를 가져온다. 끊겨도 이어받는다' },
       { cmd: 'rsync -avhn a/ b/', en: '-n first — print what would move, move nothing', ko: '먼저 -n. 무엇이 옮겨질지 출력만 하고 옮기지 않는다' },

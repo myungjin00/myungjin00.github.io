@@ -1,7 +1,7 @@
 ---
-title: "전이학습: pre-training과 fine-tuning"
+title: "전이학습: 사전학습과 파인튜닝"
 date: 2025-01-17
-description: "사전학습과 fine-tuning의 두 단계 · pretext task의 답이 목적이 아닌 이유 · 학습률과 치명적 망각 · negative transfer와 백본 고르는 기준"
+description: "사전학습과 파인튜닝의 두 단계 · pretext task의 답이 목적이 아닌 이유 · 학습률과 치명적 망각 · negative transfer와 백본 고르는 기준"
 category: concept
 updated: 2026-12
 lang: ko
@@ -22,7 +22,7 @@ tags: [transfer learning, pre-training, fine-tuning]
 두 단계로 나뉜다.
 
 <figure>
-<svg viewBox="0 0 540 196" role="img" aria-label="Pre-training on a large unlabeled corpus, then fine-tuning the same encoder on small labeled tasks.">
+<svg viewBox="0 0 540 196" role="img" aria-label="라벨 없는 큰 코퍼스로 사전학습한 뒤, 같은 encoder를 라벨 있는 작은 과제로 파인튜닝한다.">
   <g fill="none" stroke="#D3D8CE"><rect x="16" y="24" width="228" height="148" rx="6"/><rect x="296" y="24" width="228" height="148" rx="6"/></g>
   <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E4A39"><text x="30" y="46">1. pre-training</text><text x="310" y="46">2. fine-tuning</text></g>
   <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#6E7873">
@@ -38,10 +38,10 @@ tags: [transfer learning, pre-training, fine-tuning]
   <path d="M84 138 C 84 180, 364 180, 364 138" fill="none" stroke="#1E4A39" stroke-width="1.4" stroke-dasharray="4 4"/>
   <text x="206" y="190" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1E4A39">the weights carry over</text>
 </svg>
-<figcaption><b>사전학습 다음 fine-tuning.</b> encoder만 넘어가고 head는 버린다. 사전학습에서 풀던 문제와 최종 과제가 다르기 때문이다.</figcaption>
+<figcaption><b>사전학습 다음 파인튜닝.</b> encoder만 넘어가고 head는 버린다. 사전학습에서 풀던 문제와 최종 과제가 다르기 때문이다.</figcaption>
 </figure>
 
-## 1단계 — pre-training
+## 1단계 — 사전학습
 
 큰 데이터에서 **pretext task**를 풀게 한다. 그 과제의 답 자체는 이후에 쓰지 않는다. 과제를 푸는 과정에서 생기는 **표현**이 목적이다.
 
@@ -55,7 +55,7 @@ tags: [transfer learning, pre-training, fine-tuning]
 
 masking은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있고, 그렇게 만든 것이 [화학 언어 모델](../chemical-language-models-ko/)이다.
 
-## 2단계 — fine-tuning
+## 2단계 — 파인튜닝
 
 사전학습된 encoder, 즉 다음 단계로 넘어가는 부분인 **백본** (backbone)을 가져와 pretext task용 head를 떼고 실제 과제용 head를 붙인 뒤 라벨 데이터로 학습한다.
 
@@ -64,9 +64,9 @@ masking은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있�
 | 방식 | encoder | 언제 |
 | --- | --- | --- |
 | **linear probing** | 고정 | 라벨이 수백 개 수준일 때, 또는 도착지가 사전학습 도메인과 가까울 때 — 표현 자체를 평가하는 방법이기도 하다 |
-| **전체 fine-tuning** | 함께 학습 | 라벨이 수천 개 이상일 때, 또는 도착지가 사전학습 도메인과 멀 때 — 보통의 경우이고, 학습률은 낮게 |
+| **전체 파인튜닝** | 함께 학습 | 라벨이 수천 개 이상일 때, 또는 도착지가 사전학습 도메인과 멀 때 — 보통의 경우이고, 학습률은 낮게 |
 
-라벨이 충분하면 전체 fine-tuning의 점수가 더 높은 경우가 많지만, 학습률이 크면 사전학습으로 얻은 것을 **덮어써 버린다**. 사전학습 때보다 작은 학습률에서 시작하는 것이 일반적이고, 정확한 값은 validation 데이터로 조정한다.
+라벨이 충분하면 전체 파인튜닝의 점수가 더 높은 경우가 많지만, 학습률이 크면 사전학습으로 얻은 것을 **덮어써 버린다**. 사전학습 때보다 작은 학습률에서 시작하는 것이 일반적이고, 정확한 값은 validation 데이터로 조정한다.
 
 ## 왜 되는가
 
@@ -93,10 +93,10 @@ masking은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있�
 용어가 섞여 쓰이는데 정리하면 이렇다.
 
 - **전이학습 (transfer learning)** — 한 과제에서 얻은 것을 다른 과제에 쓰는 것 전반
-- **사전학습 + fine-tuning** — 그 전이를 구현하는 가장 흔한 방식
+- **사전학습 + 파인튜닝** — 그 전이를 구현하는 가장 흔한 방식
 - **자기지도 사전학습** — 사전학습의 라벨을 데이터 자신에게서 얻는 방식
 
-즉 포함 관계다. 전이학습 ⊃ 사전학습·fine-tuning ⊃ 자기지도 사전학습.
+즉 포함 관계다. 전이학습 ⊃ 사전학습·파인튜닝 ⊃ 자기지도 사전학습.
 
 > **일반적으로 보면.** 의료 영상이 가까운 비유다. 라벨 붙은 흉부 X-ray는 가장 큰 공개 데이터도 수십만 장이고 대부분의 임상 데이터는 훨씬 적어서, 모델을 보통 학습시키는 수백만 장에 못 미친다. 그래도 ImageNet 120만 장으로 사전학습한 모델은 이미 모서리·질감·형태를 알고 있어서 "이 음영이 병변인가"만 배우면 된다. 라벨 없는 분자로 먼저 사전학습하는 것도 같은 논리다.
 
@@ -104,11 +104,11 @@ masking은 그래프뿐 아니라 SMILES 문자열에도 그대로 걸 수 있�
 
 - 라벨 없는 큰 데이터로 표현을 배우고, 라벨 있는 작은 데이터로 마무리한다
 - encoder만 옮기고 head는 새로 붙인다
-- fine-tuning은 학습률을 낮게 — 높으면 배운 걸 지운다
+- 파인튜닝은 학습률을 낮게 — 높으면 배운 걸 지운다
 - 도메인 간 거리를 살피고, 겹침을 확인하고, 백본은 downstream 성능으로 고른다
 
 ## 참고
 
 - Pan & Yang, [A Survey on Transfer Learning](https://doi.org/10.1109/TKDE.2009.191), *IEEE TKDE* (2010) — 용어를 정리한, 널리 인용되는 서베이
 - Hu et al., [Strategies for Pre-training Graph Neural Networks](https://arxiv.org/abs/1905.12265) (ICLR 2020) — negative transfer를 분자 그래프에서 보고한 논문
-- Kornblith et al., [Do Better ImageNet Models Transfer Better?](https://arxiv.org/abs/1805.08974) (CVPR 2019) — 강한 상관이지만 (고정 feature에서 $r = 0.99$, fine-tuning에서 $0.96$), ImageNet 정확도를 올리는 정규화가 전이에 더 나쁜 feature를 남길 수 있다는 단서가 붙는다
+- Kornblith et al., [Do Better ImageNet Models Transfer Better?](https://arxiv.org/abs/1805.08974) (CVPR 2019) — 강한 상관이지만 (고정 feature에서 $r = 0.99$, 파인튜닝에서 $0.96$), ImageNet 정확도를 올리는 정규화가 전이에 더 나쁜 feature를 남길 수 있다는 단서가 붙는다

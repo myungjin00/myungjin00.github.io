@@ -32,7 +32,7 @@ These move independently. A gene measured in thousands of reads can have a tiny,
 
 Effect size on x, confidence on y. The broken lines are the conventional cuts — adjusted $p$ below 0.05, fold change beyond twofold — and they are conventions, not findings.
 
-Each corner means something different:
+Each region means something different:
 
 - **top right and top left** — large change, measured confidently. The genes people quote.
 - **top middle** — a small change you can trust. Often a real biological effect in a highly expressed gene, and removed by a fold-change filter.

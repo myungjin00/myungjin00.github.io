@@ -56,7 +56,7 @@ length(x); sum(x); mean(x)
 | Want to know | Call |
 | --- | --- |
 | structure of anything | `str(x)` |
-| first rows | `head(x)`, `tail(x)` |
+| first / last rows | `head(x)`, `tail(x)` |
 | dimensions | `dim(x)`, `nrow(x)`, `ncol(x)` |
 | column / row names | `colnames(x)`, `rownames(x)` |
 | type | `class(x)` |

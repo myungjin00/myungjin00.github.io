@@ -82,7 +82,7 @@ Every difference lives in $\bigoplus$ — **how the neighbours get combined.**
 
 | | how it aggregates | what it adds |
 | --- | --- | --- |
-| **GCN** | degree-normalised sum, $\frac{1}{\sqrt{d_i d_j}}$ | the simplest baseline |
+| **GCN** | degree-normalised sum, $\frac{1}{\sqrt{d_v d_u}}$ | the simplest baseline |
 | **GraphSAGE** | samples neighbours, then mean or max, concatenated with self | large graphs, unseen nodes |
 | **GAT** | attention-weighted sum | a learned weight per neighbour |
 | **GATv2** | $a$ applied after the nonlinearity | fixes GAT's static attention |
@@ -172,7 +172,7 @@ A CNN (convolutional neural network) stacks dozens of layers. GNNs usually stop 
 - **Stereochemistry.** A 2D graph cannot tell enantiomers apart. When activity depends on it, you need 3D information or explicit features.
 - **Data size.** Labelled sets are usually a few thousand molecules, which is why [pre-training](../transfer-learning-en/) is widely used.
 
-> **The general view.** Graphs are not a molecular idea — social networks, recommendation, knowledge graphs and road networks are all graphs. What differs is **scale**. Molecules give you millions of small graphs of 20–50 nodes; a social network is one graph with hundreds of millions. So molecular work centres on graph-level prediction and readout, and theirs on node-level prediction and sampling.
+> **The general view.** Graphs are not a molecular idea — social networks, recommendation, knowledge graphs and road networks are all graphs. What differs is **scale**. Molecules give you millions of small graphs of 20–50 nodes; a social network is one graph with hundreds of millions. So molecular work centres on graph-level prediction and readout, and social-network work on node-level prediction and sampling.
 
 
 <figure>

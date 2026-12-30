@@ -24,7 +24,7 @@ tags: [git, github]
 GitLab, Bitbucket, 또는 연구실 자체 서버도 GitHub 자리를 대신할 수 있다. <mark class="blue">**Git이 본체이고 GitHub는 선택지 중 하나다.**</mark>
 
 <figure>
-<svg viewBox="0 0 540 190" role="img" aria-label="Working directory, staging area and local repository live on your machine; the remote lives on a server.">
+<svg viewBox="0 0 540 190" role="img" aria-label="working directory, staging area, local repository는 내 컴퓨터에 있고, 원격은 서버에 있다.">
   <rect x="16" y="28" width="330" height="142" rx="6" fill="none" stroke="#D3D8CE"/>
   <rect x="378" y="28" width="146" height="142" rx="6" fill="none" stroke="#2E5878" stroke-opacity=".5"/>
   <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E4A39"><text x="28" y="22">your machine</text></g>
@@ -179,7 +179,7 @@ Git에는 없고 GitHub가 얹은 것들이다.
 
 **commit 메시지.** 현재형 명령문으로 짧게 쓰는 것이 관례다. `Fix data loader` 쪽이 `fixed the data loader bug`보다 낫다. 한 줄 제목 다음 빈 줄, 그 아래 이유를 적으면 충분하다.
 
-**실수로 큰 파일을 commit했을 때.** 아직 push하지 않았고 직전 commit이라면 `git reset HEAD~1`(파일은 디스크에 남는다) 후 `.gitignore`에 추가하면 된다. 이미 push했다면 기록을 다시 쓰는 작업이 필요하고 간단하지 않다. 첫 commit 전에 `.gitignore`를 써 두면 이런 상황을 피할 수 있다.
+**실수로 큰 파일을 commit했을 때.** 아직 push하지 않았고 직전 commit이라면 `git reset HEAD~1` (파일은 디스크에 남는다) 후 `.gitignore`에 추가하면 된다. 이미 push했다면 기록을 다시 쓰는 작업이 필요하고 간단하지 않다. 첫 commit 전에 `.gitignore`를 써 두면 이런 상황을 피할 수 있다.
 
 저장소는 배포 단위이기도 하다. [Dockerfile](../docker-ko/)이 그 안에 들어 있고, image가 무엇으로 빌드되는지는 그 commit 시점의 저장소 내용이 정한다.
 

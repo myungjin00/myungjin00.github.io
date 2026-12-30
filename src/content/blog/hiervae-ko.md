@@ -20,11 +20,11 @@ tags: [review, generative models, motifs, molecular representation]
 
 ## 큰 분자에서 무너지는 이유
 
-기존 두 계열 — 원자를 하나씩 붙여 만드는 쪽(예: CG-VAE, constrained graph variational autoencoder)과 고리·결합 단위 부분구조로 만드는 쪽(JT-VAE) — 모두 소분자에서는 되고 큰 분자에서 성능이 떨어진다. 논문 Figure 1은 폴리머 크기가 커질수록 재구성 정확도가 떨어지는 모습을 보여 준다. CG-VAE는 원자 80개가 넘는 분자를 재구성하지 못하고, 폴리머 데이터셋에는 그런 분자가 수천 개 있다.
+기존 두 계열 — 원자를 하나씩 붙여 만드는 쪽(예: CG-VAE, constrained graph variational autoencoder)과 고리·결합 단위 부분구조로 만드는 쪽 (JT-VAE) — 모두 소분자에서는 되고 큰 분자에서 성능이 떨어진다. 논문 Figure 1은 폴리머 크기가 커질수록 재구성 정확도가 떨어지는 모습을 보여 준다. CG-VAE는 원자 80개가 넘는 분자를 재구성하지 못하고, 폴리머 데이터셋에는 그런 분자가 수천 개 있다.
 
 <mark class="blue">논문은 실패의 원인을 생성 단계 수에서 찾는다. 구성 단위가 작으면 큰 분자 하나에 디코딩 단계가 많아지고, 틀릴 기회가 늘며, gradient는 반복 단계 전부를 거슬러 가야 한다.</mark> motif 단위로 생성하면 디코딩 단계 수를 크게 줄일 수 있다.
 
-JT-VAE에는 규모에서 생기는 문제가 하나 더 있다. 디코더가 한 부분구조의 이웃 전체를 **한 번에** 조합적 열거로 조립하는데, 그 비용이 부분구조 크기에 지수적으로 늘어난다. 이 열거는 고리 하나나 결합 하나를 전제하며, 논문에 따르면 실제로는 원자 10개가 넘는 고리에서 자주 실패한다(메모리 오류).
+JT-VAE에는 규모에서 생기는 문제가 하나 더 있다. 디코더가 한 부분구조의 이웃 전체를 **한 번에** 조합적 열거로 조립하는데, 그 비용이 부분구조 크기에 지수적으로 늘어난다. 이 열거는 고리 하나나 결합 하나를 전제하며, 논문에 따르면 실제로는 원자 10개가 넘는 고리에서 자주 실패한다 (메모리 오류).
 
 ## 생성 단위: 원자, 부분구조, motif
 
@@ -39,7 +39,7 @@ JT-VAE에는 규모에서 생기는 문제가 하나 더 있다. 디코더가 �
 JT-VAE에서 조각은 *정의상* 고리 하나 아니면 결합 하나다. motif는 데이터가 반복된다고 말하는 것이면 무엇이든 된다. 고리에 융합된 고리, 치환기까지 붙은 고리, 폴리머의 반복 단위.
 
 <figure>
-<img src="/assets/fig/hiervae-motif.png" alt="Extracting structural motifs from a molecule" width="870" height="392">
+<img src="/assets/fig/hiervae-motif.png" alt="분자에서 구조 motif를 뽑아내는 과정" width="870" height="392">
 <figcaption><b>motif 예시.</b> motif를 규칙으로 고정하지 않고 학습 데이터에서 캐낸다. 그래서 vocabulary가 다루는 화학에 맞춰진다. 약물 같은 분자에는 작은 고리들이, 폴리머에는 반복 단위가 나온다.
 <br><span class="credit">Jin, Barzilay &amp; Jaakkola, <a href="https://arxiv.org/abs/2002.03230">Hierarchical Generation of Molecular Graphs using Structural Motifs</a>, ICML 2020 &#183; 논문 그림, Figure 4</span></figcaption>
 </figure>
@@ -49,7 +49,7 @@ JT-VAE에서 조각은 *정의상* 고리 하나 아니면 결합 하나다. mot
 ## 거친 것에서 세밀한 것으로, 세 층
 
 <figure>
-<img src="/assets/fig/hiervae-encoder.png" alt="The hierarchical encoder: atom layer, attachment layer, motif layer" width="1134" height="1196">
+<img src="/assets/fig/hiervae-encoder.png" alt="계층 인코더: 원자 층, 붙임 층, motif 층" width="1134" height="1196">
 <figcaption><b>계층.</b> 분자를 motif, motif 사이의 붙임 구성, 원자 — 세 수준에서 동시에 표현하고, 인코딩과 디코딩이 한 수준에 머물지 않고 수준 사이를 오간다.
 <br><span class="credit">Jin, Barzilay &amp; Jaakkola, <a href="https://arxiv.org/abs/2002.03230">Hierarchical Generation of Molecular Graphs using Structural Motifs</a>, ICML 2020 &#183; 논문 그림, Figure 2</span></figcaption>
 </figure>
@@ -87,8 +87,8 @@ JT-VAE는 이 중 둘이 하나의 조합적 조립 단계로 뭉쳐 있었다. 
 **작은 분자.** Jin et al. (2019)의 graph translation 네 과제로, 변환된 분자가 입력과 일정 수준 이상 유사해야 한다.
 격차는 과제마다 다르다. QED (quantitative estimate of drug-likeness) 성공률은 76.9% 대 AtomG2G 73.6%이고
 sim ≥ 0.4의 logP에서는 AtomG2G와 3.98로 같다. 반면 DRD2는 85.9% 대 가장 좋은 베이스라인 77.8%다.
-논문의 ablation(Table 3)에서 motif 기반 디코더를 AtomG2G의 원자 기반 디코더로 바꾸면 QED는 0.8%p(76.1%), DRD2는 10.9%p(75.0%) 떨어진다.
-저자들은 생물학적 표적 결합이 특정 작용기의 존재에 좌우되는 경우가 많아서 DRD2가 motif 기반 디코딩의 덕을 더 보는 것으로 추정한다. 인코더·디코더 MPN을 원자 층 하나로 줄인 경우(one-layer encoder, motif 층과 붙임 층 제거)에는 두 과제 모두 크게 떨어진다(67.8% / 74.1%).
+논문의 ablation (Table 3)에서 motif 기반 디코더를 AtomG2G의 원자 기반 디코더로 바꾸면 QED는 0.8%p(76.1%), DRD2는 10.9%p(75.0%) 떨어진다.
+저자들은 생물학적 표적 결합이 특정 작용기의 존재에 좌우되는 경우가 많아서 DRD2가 motif 기반 디코딩의 덕을 더 보는 것으로 추정한다. 인코더·디코더 MPN을 원자 층 하나로 줄인 경우 (one-layer encoder, motif 층과 붙임 층 제거)에는 두 과제 모두 크게 떨어진다 (67.8% / 74.1%).
 
 ## 정리
 
