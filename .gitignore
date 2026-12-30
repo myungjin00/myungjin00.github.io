@@ -6,5 +6,7 @@ dist
 _raw/
 /*.pdf
 
-# one-off figure generation; the figures it produces are committed, the scripts carry local paths
-scripts/figures/
+# working material kept on the author's machine: checks, figure generation, the terminology standard
+/scripts/
+src/_internal/
+src/data/glossary.ts
