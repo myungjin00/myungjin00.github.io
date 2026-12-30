@@ -4,7 +4,7 @@ Run from the repo root after `npm run build`:
     python scripts/check.py
 Exit status is the number of checks that found something.
 """
-import pathlib, re, sys, os, json, collections, datetime
+import pathlib, posixpath, re, sys, os, json, collections, datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 B, DIST = ROOT / 'src/content/blog', ROOT / 'dist'
@@ -194,17 +194,17 @@ def _():
 @check('20 built site has no broken links')
 def _():
     if not DIST.exists(): return ['dist/ missing — run npm run build']
-    pages = {('' if str(p.parent.relative_to(DIST)) == '.' else str(p.parent.relative_to(DIST)) + '/')
+    pages = {('' if p.parent == DIST else p.parent.relative_to(DIST).as_posix() + '/')
              for p in DIST.rglob('index.html')}
-    assets = {str(p.relative_to(DIST)) for p in DIST.rglob('*') if p.is_file()}
+    assets = {p.relative_to(DIST).as_posix() for p in DIST.rglob('*') if p.is_file()}
     out = []
     for f in DIST.rglob('*.html'):
-        base = f.parent.relative_to(DIST)
+        base = f.parent.relative_to(DIST).as_posix()
         body = re.sub(r'<script.*?</script>', '', f.read_text(), flags=re.S)
         for href in re.findall(r'(?:href|src)="([^"#?]+)"', body):
             if href.startswith(('http', 'mailto:', 'data:', '//')): continue
             t = href[len('/site-lab/'):] if href.startswith('/site-lab/') else \
-                os.path.normpath(str(base / href)) + ('/' if href.endswith('/') else '')
+                posixpath.normpath(posixpath.join(base, href)) + ('/' if href.endswith('/') else '')
             t = re.sub(r'^\./', '', t).lstrip('/')
             if t in assets or t in pages or t.rstrip('/') + '/' in pages or (DIST / t).exists(): continue
             out.append(f'{f.relative_to(DIST)} -> {href}')
